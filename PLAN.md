@@ -3,7 +3,7 @@
 ## Goal
 
 - For: anyone with a phone who is curious or starting to shop, with no sign-up
-- Moves: after 20 swipes the user sees the styles they like, why, and up to 10 suggested models
+- Moves: the deck slowly narrows to the few body styles the user likes; after 20 swipes the user sees the styles they like, why, and up to 10 suggested models
 - Must not get worse: swiping stays instant, works offline, and suggestions never degrade with more swipes
 
 ## Scope
@@ -32,7 +32,9 @@
 - [ ] M2 Swipe deck: drag, buttons, arrow keys, undo, saved swipes
       Done when: browser tests swipe each way, undo works, and a reload keeps progress
 - [ ] M3 First taste engine and simple results, with 50-60 cars, tried on 3-5 people
-      Done when: simulated fans beat a random deck at 20 swipes and don't drop at 40 or 80; and people like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled
+      Narrowing: the deck starts with every body style, then shows fewer and fewer styles as likes build up, until most cards come from the user's top 2-3. A few cards from other styles stay in, so an early pass isn't final.
+      Results: the top 2-3 body styles, each with its recommended cars
+      Done when: for simulated fans, the share of cards from their styles rises from the first 10 swipes to the next 10 and again by 40; suggestions beat a random deck at 20 swipes and don't drop at 40 or 80; and people like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled
 - [ ] M4 Like totals: "72% liked this", through a small API and Turso
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
 - [ ] M5 Full catalog: about 150 cars, 10-12 per body style where the US market allows

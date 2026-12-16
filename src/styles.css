@@ -1,15 +1,62 @@
 @import 'tailwindcss';
 
-/* Placeholder look. The real design comes with the swipe deck. */
-@theme {
-  --color-page: #eef0ec;
-  --color-card: #ffffff;
-  --color-ink: #18211d;
-  --color-ink-soft: #55605a;
+/* Overpass is an open typeface drawn from US highway sign lettering. */
+@font-face {
+  font-family: 'Overpass';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2') format('woff2');
 }
 
-body {
-  background: var(--color-page);
-  color: var(--color-ink);
-  min-height: 100dvh;
+/* Room for the whole sign: bigger lettering and two more facts. */
+@custom-variant tall (@media (min-height: 780px));
+
+/* Colors from US road signs: guide-sign green, warning yellow, concrete and asphalt. */
+@theme {
+  --font-sans: 'Overpass', system-ui, sans-serif;
+  --color-concrete: #d9e0e4;
+  --color-asphalt: #2b3136;
+  --color-slate: #4a555d;
+  --color-guide: #00634a;
+  --color-caution: #ffcc00;
+  --radius-sign: 1.25rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-concrete);
+    color: var(--color-asphalt);
+    /* Stops a drag on the card from also pulling the page to refresh. */
+    overscroll-behavior-y: contain;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-asphalt);
+  outline-offset: 4px;
+}
+
+/* A guide sign: green, with the white line set in from the edge. */
+.guide-sign {
+  background: var(--color-guide);
+  color: white;
+  position: relative;
+}
+
+.guide-sign::after {
+  content: '';
+  position: absolute;
+  inset: 0.375rem;
+  border: 2px solid white;
+  border-radius: calc(var(--radius-sign) - 0.375rem);
+  pointer-events: none;
 }

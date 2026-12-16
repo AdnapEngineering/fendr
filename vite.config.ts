@@ -20,8 +20,8 @@ export default defineConfig({
         description: 'Swipe on real cars to find your kind of car.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#eef0ec',
-        theme_color: '#eef0ec',
+        background_color: '#d9e0e4',
+        theme_color: '#d9e0e4',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -34,7 +34,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html}', 'icons/*'],
+        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
