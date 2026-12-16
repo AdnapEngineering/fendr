@@ -63,6 +63,23 @@ const atRest = (page: Page) =>
 const seen = (page: Page, count: number, liked: number) =>
   expect(page.getByText(`${count} of ${cars.length} cars seen, ${liked} liked`)).toBeVisible();
 
+/** Starts the deck with all but the last few cars already passed, however many cars there are. */
+async function skipToLast(page: Page, left: number) {
+  await page.evaluate(
+    ids =>
+      localStorage.setItem(
+        'fendr:swipes',
+        JSON.stringify({
+          version: 1,
+          seed: 1,
+          swipes: ids.map(car => ({ car, liked: false, at: 1 })),
+        })
+      ),
+    cars.slice(left).map(car => car.id)
+  );
+  await page.reload();
+}
+
 test.describe('swiping', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -89,9 +106,13 @@ test.describe('swiping', () => {
     await expect(page.getByText(/cars seen/)).toHaveCount(0);
   });
 
-  test('a quick flick counts even when it is short', async ({ page }) => {
-    await drag(page, 70, { pace: 0, hold: 0 });
-    await seen(page, 1, 1);
+  test.describe('flicks', () => {
+    // Speed can't be staged exactly: on an overloaded computer the touches arrive too late to be one.
+    test.describe.configure({ retries: 2 });
+    test('a quick flick counts even when it is short', async ({ page }) => {
+      await drag(page, 70, { pace: 0, hold: 0 });
+      await seen(page, 1, 1);
+    });
   });
 
   test('a drag the browser takes over does not count', async ({ page, browserName }) => {
@@ -226,9 +247,10 @@ test.describe('swiping', () => {
   });
 
   test('the end is announced, lists the likes and can be undone', async ({ page }) => {
+    await skipToLast(page, 3);
     const liked = await carName(page);
     await button(page, 'Like').click();
-    for (let i = 2; i < cars.length; i++) await button(page, 'Pass').click();
+    await button(page, 'Pass').click();
     const last = await carName(page);
     await button(page, 'Pass').click();
     await expect(page.getByRole('heading', { name: 'You’ve seen every car' })).toBeVisible();
@@ -244,7 +266,8 @@ test.describe('swiping', () => {
   });
 
   test('starting over asks first', async ({ page }) => {
-    for (let i = 0; i < cars.length; i++) await button(page, 'Pass').click();
+    await skipToLast(page, 1);
+    await button(page, 'Pass').click();
     await button(page, 'Start over').click();
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
@@ -284,6 +307,7 @@ for (const [width, height] of [
   [412, 915],
 ] as const) {
   test(`every car fits a ${width}x${height} screen`, async ({ page }) => {
+    test.slow(); // Goes through the whole catalog.
     await page.setViewportSize({ width, height });
     await page.goto('/');
     for (let i = 0; i < cars.length; i++) {
@@ -295,7 +319,10 @@ for (const [width, height] of [
             sign.getBoundingClientRect().bottom - sign.parentElement!.getBoundingClientRect().bottom
         );
       expect(hidden, name).toBeLessThanOrEqual(1);
-      await button(page, 'Pass').click();
+      await page.keyboard.press('ArrowLeft');
+      await expect
+        .poll(() => topCard(page).or(page.getByText('You’ve seen every car')).first().textContent())
+        .not.toContain(name);
     }
   });
 }

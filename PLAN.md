@@ -3,7 +3,7 @@
 ## Goal
 
 - For: anyone with a phone who is curious or starting to shop, with no sign-up
-- Moves: the deck slowly narrows to the few body styles the user likes; after 20 swipes the user sees the styles they like, why, and up to 10 suggested models
+- Moves: the deck slowly narrows to the few body styles the user likes; after as few swipes as it takes, usually 12-20, the user sees the styles they like, why, and up to 10 suggested models
 - Must not get worse: swiping stays instant, works offline, and suggestions never degrade with more swipes
 
 ## Scope
@@ -37,13 +37,15 @@
   - **Narrowing:** the deck starts with every body style, then shows fewer and fewer as likes build up, until most cards come from the user's top 2-3. A few cards from other styles stay in, and one pass never rules out a style.
   - **Steady cards:** the next two cards never change, because the next one is already on screen. Narrowing applies from the third.
   - **Held back:** once a style is leading, its best 2-3 unseen cars are kept for the results.
-  - **Results:** from 20 swipes on, the top 2-3 body styles, each with its recommended cars, then "keep swiping" to sharpen them. This replaces "x of 30 cars seen" and "You've seen every car".
+  - **As few swipes as possible:** results come as soon as a style is clearly ahead, never before 12 swipes. After 20, show the best answer so far, or say there is no clear pattern yet.
+  - **Results:** the top 2-3 body styles, each with its best unseen cars, then the ones already liked so that a style with few cars left still looks full. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
   - **Scoring:** each swipe can record where the card came from (deck, suggestion or random), so the test with people can be scored.
 
   Done when:
   - A simulated fan likes 90% of cars in their 1-3 styles and 10% of the rest. Averaged over 200 decks of the real catalog, the share of cards from their styles is higher in swipes 11-20 than in 1-10.
   - On a made-up catalog of 150 cars, that share rises again by swipe 40. The share of suggestions in their styles at 20 swipes is higher than with a random deck, and no lower at 40 and 80.
-  - Someone who swipes at random gets "no clear pattern yet".
+  - Half of simulated fans get results within 16 swipes, and the top style is right at least 95% of the time.
+  - At most 10% of people who swipe at random get a result by 20 swipes. A first try at the rule gave 67%, so it needs to be stricter.
   - People like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled.
 
 - [ ] M4 Like totals: "72% liked this", through a small API and Turso

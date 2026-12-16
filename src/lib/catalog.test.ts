@@ -13,6 +13,7 @@ const car: CarInput = {
   fuels: ['gas'],
   price: 2,
   traits: ['boxy', 'rugged'],
+  photoYear: 2023,
   photoFile: 'Bronco.jpg',
   photoAlt: 'Green Ford Bronco seen from the front left',
 };
@@ -38,12 +39,19 @@ describe('buildCatalog', () => {
   });
 
   it('keeps an older design that was still sold in 2016', () => {
-    expect(build({ firstYear: 2010, lastYear: 2016 })).toHaveLength(1);
+    expect(build({ firstYear: 2010, lastYear: 2016, photoYear: 2012 })).toHaveLength(1);
   });
 
   it('rejects years in the wrong order', () => {
     expect(() => build({ firstYear: 2021, lastYear: 2019 })).toThrow(/Ends before it starts/);
   });
+
+  it.each([{ photoYear: 2019 }, { photoYear: 2025, lastYear: 2024 }])(
+    'rejects a photo from another generation: %j',
+    change => {
+      expect(() => build(change)).toThrow(/another generation/);
+    }
+  );
 
   it('rejects a trait outside the fixed list', () => {
     expect(() => build({ traits: ['boxy', 'cool'] })).toThrow(/ford-bronco: traits\.1/);
