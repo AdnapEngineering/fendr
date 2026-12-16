@@ -132,14 +132,14 @@ export function SwipeDeck({
           <div className="road pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] [--road-rise:6rem] tall:[--road-rise:9rem] short:pt-2 phone:flex-2 phone:pt-3">
             {progress}
             {/* On a phone these lie see-through over the foot of the sign; see styles.css. */}
-            <div className="sign-buttons grid grid-cols-[1fr_auto_1fr] items-end pt-3 font-semibold short:pt-1">
+            <div className="sign-buttons grid grid-cols-[1fr_auto_1fr] items-end pt-3 font-semibold short:pt-1 phone-roomy:text-[min(1.125rem,5.8vw)]">
               <button
                 type="button"
                 onClick={() => swipe(false)}
                 className="group mr-6 flex flex-col items-center gap-3 justify-self-end rounded-lg px-1 short:gap-2"
               >
                 <span className="m-2.5 transition-transform group-active:scale-90 short:m-2 phone:m-1">
-                  <PassSign className="size-13 short:size-11 phone:size-5.5 phone:bg-transparent phone:text-caution" />
+                  <PassSign className="size-13 short:size-11 phone:size-5.5 phone:bg-transparent phone-roomy:size-[28px] phone:text-caution" />
                 </span>
                 Pass
               </button>
@@ -149,8 +149,8 @@ export function SwipeDeck({
                 disabled={!canUndo}
                 className="group flex flex-col items-center gap-3 rounded-lg px-1 disabled:cursor-default disabled:opacity-40 short:gap-2"
               >
-                <span className="grid size-12 place-items-center rounded-md bg-white text-asphalt transition-transform group-active:scale-90 short:size-11 phone:size-6 phone:bg-transparent phone:text-white">
-                  <UndoIcon className="size-7 phone:size-6" />
+                <span className="grid size-12 place-items-center rounded-md bg-white text-asphalt transition-transform group-active:scale-90 short:size-11 phone:size-6 phone:bg-transparent phone:text-white phone-roomy:size-[32px]">
+                  <UndoIcon className="size-7 phone:size-6 phone-roomy:size-[32px]" />
                 </span>
                 Undo
               </button>
@@ -160,7 +160,7 @@ export function SwipeDeck({
                 className="group ml-6 flex flex-col items-center gap-2 justify-self-start rounded-lg px-1 short:gap-1"
               >
                 <span className="transition-transform group-active:scale-90">
-                  <LikeSign className="size-18 short:size-15 phone:size-7 phone:border-2 phone:bg-transparent" />
+                  <LikeSign className="size-18 short:size-15 phone:size-7 phone:border-2 phone:bg-transparent phone-roomy:size-[36px]" />
                 </span>
                 Like
               </button>
