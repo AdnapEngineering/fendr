@@ -39,8 +39,9 @@ npm run dev
 ## Adding a car
 
 1. Add it to `data/cars.ts`. The rules are in `src/lib/catalog.ts`.
-2. Run `npm run photos`. It fails if the photo is missing from Wikimedia Commons, has no author, or its license does not allow reuse.
-3. Run `npm test`.
+2. Give it the next number in `data/car-numbers.ts`. Numbers are never reused, because shared links contain them.
+3. Run `npm run photos`. It fails if the photo is missing from Wikimedia Commons, has no author, or its license does not allow reuse.
+4. Run `npm test`.
 
 ## Adding a model to the results
 

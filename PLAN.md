@@ -66,7 +66,7 @@
 - Catalog in the repo, because it is hand-reviewed and an outage can't block a build; trade-off: a change needs a deploy
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
 - The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
-- A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: long links, and no way to take one back
+- A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: no way to take one back. Each car is a permanent number in `data/car-numbers.ts`, two letters in the link, so 20 swipes make a link of about 85 characters
 - Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
 - Cards show three facts: years, price and what it runs on. Seats are in the details, because more on the card slows the swiping; no transmission, because nearly every car would say automatic
 - A car still sold lists only the fuels it can be bought new with today, because people read it as a choice they have

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import type { Plugin } from 'vite';
+import { carNumbers } from '../data/car-numbers.ts';
 import { cars } from '../data/cars.ts';
 import { buildCatalog, type Car, type Photo } from '../src/lib/catalog.ts';
 
@@ -21,7 +22,9 @@ export function loadCatalog(root: string): Car[] {
     if (!existsSync(path)) throw new Error(`${car.id}: photo file is missing; run npm run photos`);
     // The hash changes the address when a photo is swapped, so no phone keeps showing the old one.
     const hash = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 8);
-    return { ...car, photoUrl: `/photos/${car.id}.avif?v=${hash}` };
+    const number = carNumbers[car.id];
+    if (!number) throw new Error(`${car.id}: give it the next number in data/car-numbers.ts`);
+    return { ...car, number, photoUrl: `/photos/${car.id}.avif?v=${hash}` };
   });
 }
 

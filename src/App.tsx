@@ -72,7 +72,7 @@ export function App() {
         <Route path="/cars">
           <CarList cars={cars} />
         </Route>
-        <Route path="/shared">
+        <Route path="/s">
           <SharedScreen cars={cars} state={state} store={store} />
         </Route>
         <Route path="/restore">

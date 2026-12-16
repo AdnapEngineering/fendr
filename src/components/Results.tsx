@@ -278,9 +278,7 @@ export function Results({
           Keep swiping
         </button>
       )}
-      {answers.some(({ liked }) => liked) && (
-        <ShareButton swipes={answers.map(({ car, liked }) => ({ car: car.id, liked }))} />
-      )}
+      {answers.some(({ liked }) => liked) && <ShareButton answers={answers} />}
       <button type="button" onClick={onUndo} className={button}>
         Undo last swipe
       </button>
