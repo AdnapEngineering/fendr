@@ -57,8 +57,8 @@
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
 - [ ] M5 Full deck: about 150 cars, 10-12 per body style where the US market allows, with every major brand represented
       Done when: every photo and tag has been reviewed on one page, and a test fails if a major brand sells a main body style (compact SUV, large SUV, truck, sedan) and has no car of it in the deck. It works from the full model list, and any exception is written down with a reason.
-- [ ] M6 Filters, garage, details, link previews, full offline photos, accessibility. Done early: share links, the install offer, and carrying swipes to the installed iPhone app by pasting a link
-      Done when: swipes survive installing on a real iPhone, airplane mode works with photos, and axe finds no violations
+- [ ] M6 Filters and garage. Done early: car details, share links, link previews, the install offer, and carrying swipes to the installed iPhone app by pasting a link
+      Done when: swipes survive installing on a real iPhone, airplane mode works on a real phone, and axe finds no violations
 
 ## Decisions
 
@@ -68,6 +68,9 @@
 - The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
 - A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: long links, and no way to take one back
 - Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
+- Cards show three facts: years, price and what it runs on. Seats are in the details, because more on the card slows the swiping; no transmission, because nearly every car would say automatic
+- A car still sold lists only the fuels it can be bought new with today, because people read it as a choice they have
+- Not every photo is saved for offline, because most people see 12-20 cars; trade-off: a car first seen offline shows its silhouette
 - The deck and the full model list are separate, because swiping needs good photos but results should not miss a model for lack of one; trade-off: details for hundreds of models to write and check
 - Photos are committed, because builds must not depend on Wikimedia; trade-off: a larger repo
 - Totals start at a minimum number of votes, because "100% liked this" from one person is misleading
@@ -86,5 +89,4 @@
 ## Open questions
 
 - Which brands count as major? Suggested: the 20 that sell the most in the US
-- Prices, fuels, body styles and traits of the 396 models outside the deck come from general knowledge. Only their names and years are checked, against NHTSA's list
-- Deck cars are checked against sources in data/sources.json, but the details of the other models come from general knowledge. EPA data could check their years and fuels; fueleconomy.gov was down on 2026-12-16, and web.archive.org has a copy
+- Deck cars are checked against the sources in `data/sources.json`, but for the models outside the deck only names and years are checked, against NHTSA's list. Their prices, fuels, body styles and traits come from general knowledge. EPA data could check the fuels; fueleconomy.gov was down on 2026-12-16, and web.archive.org has a copy

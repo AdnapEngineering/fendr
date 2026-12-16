@@ -2,7 +2,23 @@
 
 Swipe on real cars to find your kind of car. Fendr is a mobile-first web app that learns which styles you like and suggests makes and models, covering cars sold new in the US since 2016.
 
-**Status:** early. You swipe on 61 cars, and after 12 to 20 swipes Fendr names the body styles you like and suggests cars. It installs as an app and works offline. The results also list every other model that fits, out of 457. Next is trying it on a few people; see [PLAN.md](PLAN.md).
+**Try it: [fendr.adnapengineering.workers.dev](https://fendr.adnapengineering.workers.dev/)**. It works best on a phone, and there is no sign-up.
+
+![Three phone screens: a card for a Ford Bronco with Pass, Undo and Like buttons, results showing a taste for trucks, and the details of a Nissan Frontier](docs/screens.webp)
+
+## How it works
+
+- **The deck adapts.** You see one typical car of each body style, then more of what you like. Other styles still come up, so one pass never rules a style out.
+- **Results come when they are clear:** after 12 to 20 swipes. If nothing stands out, Fendr says so instead of guessing.
+- **You get a list to shop from:** up to 10 suggestions with a reason for each, then every other model that fits, out of 457.
+- **Your swipes stay on your phone.** There are no accounts. Swipes are saved in the browser, and a results link carries them in the part that browsers never send to a server.
+- **It installs and works offline**, as a progressive web app.
+
+The scoring is plain code with no AI, in `src/lib/taste.ts` and `src/lib/deck.ts`. Tests run it on simulated people and fail if it gets worse: the top style has to be right for 95% of them, and at most 10% of those who swipe at random may get a result.
+
+**Built with** React 19, TypeScript, Vite, Tailwind, Vitest and Playwright, on Cloudflare. Browser tests run in Chromium and WebKit with accessibility checks, and every merge to `main` deploys.
+
+**Status:** early. Next is trying it on a few people. The plan and the reasons behind it are in [PLAN.md](PLAN.md), and the design rules in [BRAND.md](BRAND.md).
 
 ## Run it
 
@@ -32,4 +48,4 @@ The results can name models that are not in the deck. Add them to `data/models.t
 
 ## Photos
 
-Photos come from Wikimedia Commons and are resized. Each keeps its own license, recorded with its author and source in `data/photos.json`.
+Photos come from Wikimedia Commons and are resized. Each keeps its own license, recorded with its author and source in `data/photos.json` and shown on the app's Photo credits page. The screenshots above include photos by Elise240SX and Alexander Migl, both CC BY-SA 4.0.

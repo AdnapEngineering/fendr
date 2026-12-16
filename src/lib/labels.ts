@@ -49,9 +49,12 @@ export const priceTerm = ({ lastYear }: Pick<Car, 'lastYear'>): string =>
 /** Rough starting price. */
 export const priceLabel = (price: Car['price']): string => PRICES[price];
 
-/** "Gas", "Gas or hybrid", "Gas, hybrid or diesel". */
+/** "Gas", "Gas or hybrid", "Gas, hybrid or plug-in": short enough for one line on a small phone. */
 export function fuelLabel(fuels: Fuel[]): string {
-  return sentence(listed(fuels, 'or'));
+  const names = fuels.map(fuel =>
+    fuel === 'plug-in hybrid' && fuels.includes('hybrid') ? 'plug-in' : fuel
+  );
+  return sentence(listed(names, 'or'));
 }
 
 /** Splits a long name into its two most even lines; a short one stays whole. */

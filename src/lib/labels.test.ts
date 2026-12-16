@@ -17,6 +17,7 @@ it.each([
   [['electric'], 'Electric'],
   [['gas', 'hybrid'], 'Gas or hybrid'],
   [['gas', 'plug-in hybrid', 'diesel'], 'Gas, plug-in hybrid or diesel'],
+  [['gas', 'hybrid', 'plug-in hybrid'], 'Gas, hybrid or plug-in'],
 ] as const)('labels fuels %j', (fuels, label) => {
   expect(fuelLabel([...fuels])).toBe(label);
 });

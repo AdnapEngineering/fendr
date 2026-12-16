@@ -3,6 +3,7 @@ import type { Car, Model } from '../lib/catalog';
 import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
 import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
 import { button, heading } from './buttons';
+import { CarDetails } from './CarDetails';
 import { CarPhoto } from './CarPhoto';
 import { InstallCard } from './InstallCard';
 import { ShareButton } from './ShareButton';
@@ -39,19 +40,29 @@ function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boo
 }
 
 function ResultCar({ car, reason }: { car: Car; reason?: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <li className="text-sm leading-snug">
+    <li className="relative text-sm leading-snug">
       <div className="relative mb-2 aspect-[25/12] overflow-hidden rounded-md bg-slate">
         <CarPhoto car={car} className="absolute inset-0 size-full object-cover" />
       </div>
       <h4 className="text-base leading-tight font-bold">
-        {car.make} {car.model}
+        {/* Reaches over the whole tile, photo included. */}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+          className="text-left after:absolute after:inset-0"
+        >
+          {car.make} {car.model}
+        </button>
       </h4>
       <p>
         {priceLabel(car.price)}
         {car.lastYear !== null && ' when new'}
       </p>
       {reason && <p className="text-gravel">{reason}</p>}
+      {open && <CarDetails car={car} onClose={() => setOpen(false)} />}
     </li>
   );
 }

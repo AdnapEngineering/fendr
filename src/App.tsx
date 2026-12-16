@@ -57,15 +57,15 @@ export function App() {
         </Link>
         <nav className="flex gap-5">
           {atResults && <InstallLink />}
-          {canRestore ? (
+          {canRestore && (
             <Link href="/restore" className={headerLink}>
               Bring my likes
             </Link>
-          ) : (
-            <Link href={onCars ? '/' : '/cars'} className={headerLink}>
-              {onCars ? 'Back to swiping' : 'Photo credits'}
-            </Link>
           )}
+          {/* Always here: the licenses ask for credit, and the cards no longer have any. */}
+          <Link href={onCars ? '/' : '/cars'} className={headerLink}>
+            {onCars ? 'Back to swiping' : canRestore ? 'Credits' : 'Photo credits'}
+          </Link>
         </nav>
       </header>
       <Switch>

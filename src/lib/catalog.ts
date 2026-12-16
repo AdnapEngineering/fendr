@@ -51,6 +51,7 @@ export const carSchema = z
     size: z.enum(SIZES),
     /** The most seats offered on any version. */
     seats: z.int().min(2).max(9),
+    /** What it can be bought new with today, or for a discontinued car, what it was sold with. */
     fuels: z.array(z.enum(FUELS)).min(1).refine(unique, 'Fuels repeat'),
     /** Rough starting price, today's if still sold, otherwise when new: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 over $70k. */
     price: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
