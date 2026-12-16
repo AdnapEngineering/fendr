@@ -32,11 +32,11 @@ Overpass, drawn from US highway lettering, is the only typeface. Model names are
 
 ## The car card
 
-The photo space (25:12) and the sign are the same height on every card, so nothing jumps from car to car. Photos taller than the space lose sky and road. When choosing one, check that the roof and wheels survive.
+The photo space (12:7, so 200px high on a 375px phone) and the sign are the same height on every card, so nothing jumps from car to car. Photos taller than the space lose sky and road. When choosing one, check that the roof and wheels survive. Wider photos are shown whole, and a blurred copy of the same photo fills the strips above and below.
 
 Top to bottom: body style on the tab, photo, make, model name, facts as label and value rows, photo credit. A short line about the photo, such as "2022 model shown", goes right under the photo: 12px, right-aligned on the same line as the make (`absolute top-5 right-6 text-xs short:top-4`). It is about the picture, so it never joins the facts, and there it takes no height from the photo on a small phone.
 
-On a phone (under 640px wide) the sign is as small as its text allows, so the progress below it is always in view. Pass, Undo and Like lie along its foot as see-through buttons: a white outline, with the diamond and the circle drawn as outlines too. They cover none of the text, and fade while a card is dragged so the answer can fill the sign.
+On a phone (under 640px wide) the photo and the sign take most of the screen, but never so much that the progress below them is out of view. On a short screen the text and buttons get smaller, then the photo gives up height. Pass, Undo and Like lie along its foot as see-through buttons: a white outline, with the diamond and the circle drawn as outlines too. They cover none of the text, and fade while a card is dragged so the answer can fill the sign.
 
 ## Motion
 

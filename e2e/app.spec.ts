@@ -382,6 +382,7 @@ test('cards do not fly for people who turn motion off', async ({ page }) => {
 
 for (const [width, height] of [
   [320, 568],
+  [375, 553], // An iPhone SE with Safari's toolbars showing.
   [375, 667],
   [412, 915],
 ] as const) {
@@ -430,6 +431,40 @@ for (const [width, height] of [
   });
 }
 
+test('a photo fills its space or is shown whole, and never loses its sides', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  for (const [id, whole] of [
+    ['audi-a6-allroad', true], // The widest photo.
+    ['hyundai-palisade', false], // The tallest one.
+  ] as const) {
+    await page.goto('/');
+    await page.evaluate(
+      car =>
+        localStorage.setItem(
+          'fendr:swipes',
+          JSON.stringify({ version: 1, seed: 1, swipes: [{ car, liked: true, at: 1 }] })
+        ),
+      id
+    );
+    await page.reload();
+    await button(page, 'Undo').click();
+    await atRest(page);
+    const { photo, space } = await topCard(page)
+      .getByRole('img')
+      .evaluate(element => ({
+        // Not the bounding boxes: those grow while the card is tilted.
+        photo: { width: element.clientWidth, height: element.clientHeight },
+        space: {
+          width: element.parentElement!.clientWidth,
+          height: element.parentElement!.clientHeight,
+        },
+      }));
+    expect(space.height, id).toBe(200);
+    expect(photo.width, id).toBe(space.width);
+    expect(photo.height <= space.height, id).toBe(whole);
+  }
+});
+
 test('on a phone the buttons lie on the sign, clear of its text, and are easy to hit', async ({
   page,
 }) => {
@@ -461,7 +496,8 @@ test('large text keeps the buttons on the sign and the heading clear of it', asy
     expect(box.x, name).toBeGreaterThanOrEqual(sign.x);
     expect(box.x + box.width, name).toBeLessThanOrEqual(sign.x + sign.width);
   }
-  const photo = (await topCard(page).getByRole('img').boundingBox())!;
+  // The space for the photo: a tall photo itself starts above it, out of sight.
+  const photo = (await topCard(page).getByRole('img').locator('..').boundingBox())!;
   const heading = await page.getByRole('heading', { level: 1 }).evaluate(element => {
     const text = document.createRange();
     text.selectNodeContents(element);

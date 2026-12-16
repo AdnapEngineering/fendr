@@ -14,6 +14,8 @@
 @custom-variant short (@media (max-height: 720px));
 /* A small sign with the buttons on it. Last, so that it wins over the two above. */
 @custom-variant phone (@media (width < 40rem));
+/* A phone with height to spare once the toolbars are counted: larger text and buttons. */
+@custom-variant phone-roomy (@media (width < 40rem) and (min-height: 640px));
 
 /* Signs stand against the sky; cars and controls are on the road. See BRAND.md. */
 @theme {
@@ -124,21 +126,35 @@
 }
 
 /*
- * On a phone the sign is only as tall as its text and one row of buttons, so that the progress below
- * it is always in view. The buttons stay put while cards come and go underneath them. Spare height is
- * split between the sky and the road, which keeps the buttons near the thumb.
+ * On a phone the photo and the sign grow with the screen, but only as far as keeps the progress below
+ * them in view: on a short one the photo gives way first. The buttons stay put while cards come and go
+ * underneath them. Spare height is split between the sky and the road, which keeps the buttons near
+ * the thumb.
  */
 @media (width < 40rem) {
-  .pile {
-    --photo: calc((min(100vw, 26rem) - 2rem) * 12 / 25);
+  :root {
     --sign: 12rem;
+    --sign-button: 2.75rem;
+
+    @media (min-height: 640px) {
+      --sign: 15.5rem;
+      --sign-button: 4rem;
+    }
+
+    @media (min-height: 820px) {
+      --sign: 19rem;
+      --sign-button: 4.5rem;
+    }
+  }
+
+  .pile {
+    --width: calc(min(100vw, 26rem) - 2rem);
+    /* What the header, the tab and the progress leave. */
+    --room: calc(100svh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --photo: clamp(var(--width) * 12 / 25, var(--room) - var(--sign), var(--width) * 7 / 12);
     flex: none;
     /* The tab, the photo and the sign. */
     height: calc(2.25rem + var(--photo) + var(--sign));
-
-    @media (min-height: 820px) {
-      --sign: 14.5rem;
-    }
   }
 
   .sign-buttons {
@@ -157,7 +173,7 @@
     justify-content: center;
     gap: 0.25rem;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: var(--sign-button);
     margin: 0;
     padding-inline: 0;
     border: 2px solid rgb(255 255 255 / 0.7);
