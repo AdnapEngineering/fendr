@@ -23,8 +23,9 @@ function Fact({ label, value, roomy }: { label: string; value: string; roomy?: b
 
 /**
  * A highway sign with the body style on its exit tab. Every photo gets the same space, so the sign
- * is the same height on every card. The space is as wide as our widest photos: taller ones give up
- * some sky and road, and no car loses its nose or tail.
+ * is the same height on every card. Photos taller than the space
+ * give up some sky and road. Wider ones are shown whole, over a blurred copy that fills what they
+ * leave, so no car loses its nose or tail.
  */
 export const CarCard = memo(function CarCard({
   car,
@@ -50,24 +51,34 @@ export const CarCard = memo(function CarCard({
         {BODY_LABELS[car.body]}
       </p>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-sign rounded-tr-none bg-guide shadow-[0_3px_10px_rgb(0_0_0/0.3)]">
-        <div className="relative aspect-[25/12] min-h-0 w-full shrink bg-slate">
+        <div className="relative aspect-[12/7] min-h-0 w-full shrink overflow-hidden bg-slate">
           {showPhoto && (
-            <img
-              className="absolute inset-0 size-full object-cover"
-              src={car.photoUrl}
-              alt={car.photoAlt}
-              width={car.photo.width}
-              height={car.photo.height}
-              fetchPriority={urgent ? 'high' : 'low'}
-              draggable={false}
-              onLoad={onPhoto}
-              onError={onPhoto}
-            />
+            <>
+              {car.backdrop && (
+                <img
+                  className="absolute inset-0 size-full object-cover"
+                  src={car.backdrop}
+                  alt=""
+                  draggable={false}
+                />
+              )}
+              <img
+                className="absolute inset-x-0 top-1/2 h-auto w-full -translate-y-1/2"
+                src={car.photoUrl}
+                alt={car.photoAlt}
+                width={car.photo.width}
+                height={car.photo.height}
+                fetchPriority={urgent ? 'high' : 'low'}
+                draggable={false}
+                onLoad={onPhoto}
+                onError={onPhoto}
+              />
+            </>
           )}
         </div>
-        <div className="guide-sign flex shrink-0 grow flex-col overflow-hidden px-6 pt-5 pb-4 short:pt-4 short:pb-3 phone:px-5 phone:pt-4 phone:pb-[4.25rem]">
+        <div className="guide-sign flex shrink-0 grow flex-col overflow-hidden px-6 pt-5 pb-4 short:pt-4 short:pb-3 phone:px-5 phone:pt-4 phone:pb-[calc(var(--sign-button)+1.5rem)]">
           <h2 className="leading-none">
-            <span className="block text-lg font-semibold phone:text-sm phone:leading-none">
+            <span className="block text-lg font-semibold phone:text-sm phone:leading-none phone-roomy:text-base phone-roomy:leading-none">
               {car.make}{' '}
             </span>
             <span className="model-name mt-1 block leading-none font-extrabold tracking-tight whitespace-nowrap short:mt-0 phone:mt-1">
@@ -81,7 +92,7 @@ export const CarCard = memo(function CarCard({
           <p className="absolute top-5 right-6 text-xs short:top-4 phone:top-4 phone:right-5 phone:leading-none">
             {car.photoYear} model shown
           </p>
-          <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base phone:gap-0 phone:pt-1 phone:text-sm">
+          <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base phone:gap-0 phone:pt-1 phone:text-sm phone-roomy:grid phone-roomy:gap-1 phone-roomy:text-base phone-roomy:leading-snug">
             <Fact label="Sold new" value={yearsLabel(car)} />
             <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
             <Fact label="Seats, at most" value={String(car.seats)} roomy />
