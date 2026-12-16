@@ -12,7 +12,8 @@ export default defineConfig({
     VitePWA({
       // Swipes are saved as they happen, so swapping in a new version never loses anything.
       registerType: 'autoUpdate',
-      injectRegister: 'script-defer',
+      // src/main.tsx registers it, so the page can reload itself when a new version takes over.
+      injectRegister: false,
       manifest: {
         id: '/',
         name: 'Fendr',
@@ -34,6 +35,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Without this a new version waits, and normal reloads keep showing the old one.
+        skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
