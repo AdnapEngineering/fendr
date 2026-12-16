@@ -26,6 +26,33 @@
     "width": 960,
     "height": 584
   },
+  "subaru-crosstrek": {
+    "file": "2024 Subaru Crosstrek Onyx in Sapphire Blue Pearl, Front Left, 07-12-2023.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Subaru_Crosstrek_Onyx_in_Sapphire_Blue_Pearl,_Front_Left,_07-12-2023.jpg",
+    "width": 960,
+    "height": 502
+  },
+  "tesla-model-y": {
+    "file": "2024 Tesla Model Y Long Range, front left, 08-21-2026.jpg",
+    "author": "BuickRiviera99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Tesla_Model_Y_Long_Range,_front_left,_08-21-2026.jpg",
+    "width": 960,
+    "height": 477
+  },
+  "genesis-gv70": {
+    "file": "2023 Genesis GV70 Advance 2.5T in Vik Black, Front Right, 09-04-2022.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Genesis_GV70_Advance_2.5T_in_Vik_Black,_Front_Right,_09-04-2022.jpg",
+    "width": 960,
+    "height": 467
+  },
   "toyota-grand-highlander": {
     "file": "2026 Toyota Grand Highlander Hybrid XLE in Wind Chill Pearl, front left, 07-10-2026.jpg",
     "author": "Cutlass",
@@ -52,6 +79,33 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Volvo_XC90_B6_Inscription_AWD_MHEV_in_Crystal_White_Pearl,_front_left,_06-21-2024.jpg",
     "width": 960,
     "height": 660
+  },
+  "kia-ev9": {
+    "file": "2025 Kia EV9 Land AWD Plus Pkg in Flare Red, front left, 2025-04-18.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Kia_EV9_Land_AWD_Plus_Pkg_in_Flare_Red,_front_left,_2025-04-18.jpg",
+    "width": 960,
+    "height": 602
+  },
+  "cadillac-escalade": {
+    "file": "2025 Cadillac Escalade ESV, front 8.21.25.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Cadillac_Escalade_ESV,_front_8.21.25.jpg",
+    "width": 960,
+    "height": 599
+  },
+  "hyundai-palisade": {
+    "file": "2026 Hyundai Palisade Calligraphy, front right, 09-12-2026.jpg",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026_Hyundai_Palisade_Calligraphy,_front_right,_09-12-2026.jpg",
+    "width": 960,
+    "height": 730
   },
   "ford-bronco": {
     "file": "2023 Ford Bronco 4-Door Outer Banks in Eruption Green, Front Left, 03-17-2023.jpg",
@@ -80,6 +134,33 @@
     "width": 960,
     "height": 537
   },
+  "land-rover-defender": {
+    "file": "2020 Land Rover Defender 110 X being tested, front left.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Land_Rover_Defender_110_X_being_tested,_front_left.jpg",
+    "width": 960,
+    "height": 601
+  },
+  "mercedes-benz-g-class": {
+    "file": "Mercedes-Benz G 580 with EQ Technology DSC 8256.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G_580_with_EQ_Technology_DSC_8256.jpg",
+    "width": 960,
+    "height": 642
+  },
+  "jeep-renegade": {
+    "file": "2022 Jeep Renegade Trailhawk in Bikini Pearl, front right, 2025-09-06.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Jeep_Renegade_Trailhawk_in_Bikini_Pearl,_front_right,_2025-09-06.jpg",
+    "width": 960,
+    "height": 620
+  },
   "ford-f-150": {
     "file": "2021 Ford F-150 SuperCrew, front 4.28.21.jpg",
     "author": "Kevauto",
@@ -106,6 +187,33 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Toyota_Tacoma_TRD_Sport_front_view.jpg",
     "width": 960,
     "height": 540
+  },
+  "ford-maverick": {
+    "file": "2025 Ford Maverick XLT, front 4.15.25.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Ford_Maverick_XLT,_front_4.15.25.jpg",
+    "width": 960,
+    "height": 638
+  },
+  "ram-1500": {
+    "file": "2019 Ram 1500 Laramie, front 2.26.20.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_Ram_1500_Laramie,_front_2.26.20.jpg",
+    "width": 960,
+    "height": 512
+  },
+  "tesla-cybertruck": {
+    "file": "2024 Tesla Cybertruck, front left, 07-27-2024.jpg",
+    "author": "Cutlass",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Tesla_Cybertruck,_front_left,_07-27-2024.jpg",
+    "width": 960,
+    "height": 554
   },
   "toyota-camry": {
     "file": "2025 Toyota Camry LE, front left, 05-24-2025.jpg",
@@ -134,6 +242,33 @@
     "width": 960,
     "height": 720
   },
+  "honda-civic": {
+    "file": "2022 Honda Civic Touring in Lunar Silver Metallic, Front Left, 05-10-2022.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Honda_Civic_Touring_in_Lunar_Silver_Metallic,_Front_Left,_05-10-2022.jpg",
+    "width": 960,
+    "height": 501
+  },
+  "chrysler-300": {
+    "file": "2017 Chrysler 300C Platinum AWD in Granite Crystal Metallic, front left, 2024-10-28.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Chrysler_300C_Platinum_AWD_in_Granite_Crystal_Metallic,_front_left,_2024-10-28.jpg",
+    "width": 960,
+    "height": 527
+  },
+  "lucid-air": {
+    "file": "2022 Lucid Air Grand Touring in Zenith Red, front left.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Lucid_Air_Grand_Touring_in_Zenith_Red,_front_left.jpg",
+    "width": 960,
+    "height": 499
+  },
   "volkswagen-golf-gti": {
     "file": "2022 Volkswagen Golf GTI in Oryx White Pearl, Front Left, 04-24-2022.jpg",
     "author": "Elise240SX",
@@ -160,6 +295,33 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mini_Hatch_(F66)_IMG_8765.jpg",
     "width": 960,
     "height": 639
+  },
+  "mazda-3": {
+    "file": "2025 Mazda3 2.5 S Carbon Edition hatchback, front right, 05-25-2025.jpg",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Mazda3_2.5_S_Carbon_Edition_hatchback,_front_right,_05-25-2025.jpg",
+    "width": 960,
+    "height": 679
+  },
+  "fiat-500e": {
+    "file": "Fiat 500 42 kWh (2021) (52207506273).jpg",
+    "author": "Charles from Port Chester, New York",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiat_500_42_kWh_(2021)_(52207506273).jpg",
+    "width": 960,
+    "height": 720
+  },
+  "kia-soul": {
+    "file": "2020 Kia Soul EX in Space Green, front left, 2023-08-17.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Kia_Soul_EX_in_Space_Green,_front_left,_2023-08-17.jpg",
+    "width": 960,
+    "height": 543
   },
   "ford-mustang": {
     "file": "2024 Ford Mustang 5.0 GT in Race Red, front left.jpg",
@@ -188,6 +350,33 @@
     "width": 960,
     "height": 639
   },
+  "chevrolet-corvette": {
+    "file": "2023 Chevrolet Corvette Stingray, front right, 06-01-2024.jpg",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Chevrolet_Corvette_Stingray,_front_right,_06-01-2024.jpg",
+    "width": 960,
+    "height": 611
+  },
+  "dodge-challenger": {
+    "file": "2017 Dodge Challenger SXT in Octane Red Pearl Coat, Front Left, 05-13-2022.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Dodge_Challenger_SXT_in_Octane_Red_Pearl_Coat,_Front_Left,_05-13-2022.jpg",
+    "width": 960,
+    "height": 479
+  },
+  "nissan-z": {
+    "file": "2023 Nissan Z Performance 6MT in Passion Red TriCoat, Front Left, 05-17-2023.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Nissan_Z_Performance_6MT_in_Passion_Red_TriCoat,_Front_Left,_05-17-2023.jpg",
+    "width": 960,
+    "height": 565
+  },
   "mazda-mx-5-miata": {
     "file": "2016 Mazda MX-5 Miata Grand Touring, front left, 06-13-2026.jpg",
     "author": "MercurySable99",
@@ -214,6 +403,33 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Fiat_124_Spider,_Front_Left,_10-01-2021.jpg",
     "width": 960,
     "height": 443
+  },
+  "volkswagen-beetle-convertible": {
+    "file": "2013 Volkswagen Beetle 2.5L Convertible, front left, 09-06-2022.jpg",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2013_Volkswagen_Beetle_2.5L_Convertible,_front_left,_09-06-2022.jpg",
+    "width": 960,
+    "height": 553
+  },
+  "porsche-718-boxster": {
+    "file": "Porsche 718 Boxster GTS 4.0 1X7A0320.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porsche_718_Boxster_GTS_4.0_1X7A0320.jpg",
+    "width": 960,
+    "height": 484
+  },
+  "mercedes-benz-cle-cabriolet": {
+    "file": "Mercedes-Benz CLE 300 4MATIC Cabriolet AMG Line (A 236) – f 08122024.jpg",
+    "author": "© M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_CLE_300_4MATIC_Cabriolet_AMG_Line_(A_236)_%E2%80%93_f_08122024.jpg",
+    "width": 960,
+    "height": 456
   },
   "volkswagen-golf-sportwagen": {
     "file": "2019 Volkswagen Golf SportWagen Highline 4Motion in Pure White, Front Left, 05-20-2023.jpg",
@@ -242,6 +458,33 @@
     "width": 960,
     "height": 459
   },
+  "mini-clubman": {
+    "file": "Mini Clubman (F54) John Cooper Works IMG 9715.jpg",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mini_Clubman_(F54)_John_Cooper_Works_IMG_9715.jpg",
+    "width": 960,
+    "height": 639
+  },
+  "porsche-taycan-cross-turismo": {
+    "file": "2024 Porsche Taycan Cross Turismo DSC 7028.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Porsche_Taycan_Cross_Turismo_DSC_7028.jpg",
+    "width": 960,
+    "height": 475
+  },
+  "audi-a6-allroad": {
+    "file": "2020 Audi A6 Allroad.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Audi_A6_Allroad.jpg",
+    "width": 960,
+    "height": 441
+  },
   "honda-odyssey": {
     "file": "2018 Honda Odyssey Touring 3.5L, front 8.18.19.jpg",
     "author": "Kevauto",
@@ -268,5 +511,32 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Kia_Carnival_Hybrid_EX,_front_right,_10-12-2025.jpg",
     "width": 960,
     "height": 682
+  },
+  "toyota-sienna": {
+    "file": "2021 Toyota Sienna LE, front 7.2.22.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Sienna_LE,_front_7.2.22.jpg",
+    "width": 960,
+    "height": 529
+  },
+  "volkswagen-id-buzz": {
+    "file": "2025 Volkswagen ID.Buzz 1st Edition 4MOTION in Candy White & Pomelo Yellow Metallic two-tone, front left, 2025-03-14.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Volkswagen_ID.Buzz_1st_Edition_4MOTION_in_Candy_White_%26_Pomelo_Yellow_Metallic_two-tone,_front_left,_2025-03-14.jpg",
+    "width": 960,
+    "height": 641
+  },
+  "dodge-grand-caravan": {
+    "file": "2019 Dodge Grand Caravan SXT in Granite Crystal Metallic, front left, 2025-06-14.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_Dodge_Grand_Caravan_SXT_in_Granite_Crystal_Metallic,_front_left,_2025-06-14.jpg",
+    "width": 960,
+    "height": 672
   }
 }
