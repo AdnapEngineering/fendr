@@ -87,13 +87,12 @@ export function SwipeScreen({
             onResults={favoriteStyles(answers).length > 0 ? () => store.showResults() : undefined}
           />
         }
-        finished={undo => (
+        finished={() => (
           <Results
             cars={cars}
             answers={answers}
             canContinue={cards.length > 0}
             onContinue={() => store.keepSwiping(answers.length)}
-            onUndo={undo}
             onStartOver={() => {
               setUndone(undefined);
               store.startOver();

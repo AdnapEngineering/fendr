@@ -56,25 +56,32 @@ export function SharedScreen({
   const mine = state.swipes.length;
   return (
     <main className={page}>
-      <ResultsView cars={cars} answers={answers} shared>
-        <Link href="/" onClick={toTop} className={link}>
-          {mine ? 'Back to my own' : 'Find my kind of car'}
-        </Link>
-        <button
-          type="button"
-          onClick={() => {
-            if (mine && !sure) return setSure(true);
-            store.replace(swipes);
-            go('/');
-            toTop();
-          }}
-          className={button}
-        >
-          {sure
-            ? `Replace my ${mine} ${mine === 1 ? 'swipe' : 'swipes'}`
-            : 'These are mine: continue'}
-        </button>
-      </ResultsView>
+      <ResultsView
+        cars={cars}
+        answers={answers}
+        shared
+        next={
+          <>
+            <Link href="/" onClick={toTop} className={link}>
+              {mine ? 'Back to my own' : 'Find my kind of car'}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                if (mine && !sure) return setSure(true);
+                store.replace(swipes);
+                go('/');
+                toTop();
+              }}
+              className={button}
+            >
+              {sure
+                ? `Replace my ${mine} ${mine === 1 ? 'swipe' : 'swipes'}`
+                : 'These are mine: continue'}
+            </button>
+          </>
+        }
+      />
     </main>
   );
 }
@@ -97,7 +104,7 @@ export function RestoreScreen({ cars, store }: { cars: Car[]; store: SwipeStore 
     <main className={page}>
       <h1 className={heading}>Bring your likes</h1>
       <p className="mt-3 mb-8">
-        In Safari, open your results in Fendr, tap Share my results and choose Copy. Then paste the
+        In Safari, open your results in Fendr, tap Share results and choose Copy. Then paste the
         link here.
       </p>
       <form onSubmit={submit} className={`${road} grid content-start gap-3`}>

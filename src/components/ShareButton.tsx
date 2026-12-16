@@ -16,15 +16,18 @@ export function ShareButton({ answers }: { answers: Answer<Car>[] }) {
           setDone(undefined);
           setDone(await share(url));
         }}
-        className={button}
+        className={`${button} flex-1`}
       >
-        Share my results
+        Share results
       </button>
-      <p aria-live="polite" className={done === 'copied' ? 'text-center font-semibold' : 'sr-only'}>
+      <p
+        aria-live="polite"
+        className={done === 'copied' ? 'basis-full text-center font-semibold' : 'sr-only'}
+      >
         {done === 'copied' && 'Link copied.'}
       </p>
       {done === 'failed' && (
-        <label className="block text-sm">
+        <label className="basis-full block text-sm">
           Copy this link:
           <input
             readOnly

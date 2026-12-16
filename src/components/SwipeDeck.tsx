@@ -30,7 +30,7 @@ export function SwipeDeck({
   onUndo: () => Move | undefined;
   progress: ReactNode;
   /** What to show once there are no cards and the last one has gone. */
-  finished: (undo: () => void) => ReactNode;
+  finished: () => ReactNode;
 }) {
   const [leaving, setLeaving] = useState<Move[]>([]);
   const [returned, setReturned] = useState<Move | null>(null);
@@ -111,7 +111,7 @@ export function SwipeDeck({
     <>
       {done ? (
         <div ref={screen} tabIndex={-1} key="finished" className="flex flex-1 flex-col rounded-lg">
-          {finished(undo)}
+          {finished()}
         </div>
       ) : (
         <>
