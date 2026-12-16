@@ -3,6 +3,7 @@ import type { Car, Model } from '../lib/catalog';
 import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
 import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
 import { button, heading } from './buttons';
+import { CarPhoto } from './CarPhoto';
 import { InstallCard } from './InstallCard';
 import { ShareButton } from './ShareButton';
 import { PassSign } from './signs';
@@ -40,13 +41,9 @@ function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boo
 function ResultCar({ car, reason }: { car: Car; reason?: string }) {
   return (
     <li className="text-sm leading-snug">
-      <img
-        className="mb-2 aspect-[25/12] w-full rounded-md object-cover"
-        src={car.photoUrl}
-        alt={car.photoAlt}
-        width={car.photo.width}
-        height={car.photo.height}
-      />
+      <div className="relative mb-2 aspect-[25/12] overflow-hidden rounded-md bg-slate">
+        <CarPhoto car={car} className="absolute inset-0 size-full object-cover" />
+      </div>
       <h4 className="text-base leading-tight font-bold">
         {car.make} {car.model}
       </h4>
