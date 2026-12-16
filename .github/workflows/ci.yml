@@ -28,7 +28,35 @@ jobs:
         run: npm run check
       - name: Unit tests
         run: npm test
-      - name: Install test browsers
-        run: npx playwright install --with-deps chromium webkit
+
+  # Each browser gets its own machine, so the two sets of tests run side by side.
+  browser-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: android
+            browser: chromium
+          - project: iphone
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Keep the test browser between runs
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
+      # Skips the download when the browser is there already. The system packages can't be kept.
+      - name: Install the test browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Browser tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=${{ matrix.project }}
