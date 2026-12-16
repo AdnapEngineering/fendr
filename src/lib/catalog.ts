@@ -75,6 +75,24 @@ export const carSchema = z
     path: ['photoYear'],
   });
 
+/**
+ * A model outside the deck, as written in data/models.ts. It is described the same way as a deck
+ * car so that both are scored alike, but needs no photo.
+ */
+export const modelSchema = z.strictObject({
+  id: carSchema.shape.id,
+  make: carSchema.shape.make,
+  model: carSchema.shape.model,
+  /** Last US model year, or null while it is still sold new. */
+  lastYear: z.int().min(MIN_MODEL_YEAR).nullable(),
+  body: carSchema.shape.body,
+  size: carSchema.shape.size,
+  fuels: carSchema.shape.fuels,
+  price: carSchema.shape.price,
+  traits: z.array(z.enum(TRAITS)).min(1).max(4).refine(unique, 'Traits repeat'),
+});
+export type Model = z.infer<typeof modelSchema>;
+
 /** Credit for one photo, written by scripts/build-photos.ts from Commons' own records. */
 export const photoSchema = z.strictObject({
   /** The Commons file this credit is for, so a swapped photo cannot keep the old credit. */

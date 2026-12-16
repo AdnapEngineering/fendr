@@ -15,6 +15,8 @@ const MOST_STYLES = 3;
 /** Swipes between one look at the results and the next. */
 const MORE_SWIPES = 10;
 const MOST_SUGGESTIONS = 10;
+/** Puts a model still on sale ahead of a discontinued one that fits about as well. */
+const DISCONTINUED = 0.04;
 
 /**
  * How much better "likes these styles more" must explain the swipes than "likes cars at random".
@@ -50,7 +52,8 @@ export function scorer(answers: Answer[]): (car: TasteCar) => number {
   }
   return car => {
     let total = 0;
-    let weights = 0;
+    // Starts above zero so that a car with one trait, which happens to match, does not win on it.
+    let weights = 2;
     for (const [name, weight] of features(car)) {
       const { seen, liked } = tally.get(name) ?? { seen: 0, liked: 0 };
       const others = (likes - liked + 1) / (answers.length - seen + 2.5);
@@ -168,6 +171,24 @@ export function results<T extends TasteCar>(cars: T[], answers: Answer<T>[]): St
     suggestions: best.filter(car => car.body === body).map(car => ({ car, ...reason(car, liked) })),
     liked: liked.filter(car => car.body === body),
   }));
+}
+
+/**
+ * Every other model in a style, the closest to their taste first. Leaves out cars they have swiped
+ * on and ones already suggested, and prefers ones still sold when two fit about as well.
+ */
+export function moreThatFit<T extends TasteCar & Pick<Car, 'lastYear'>>(
+  models: T[],
+  answers: Answer[],
+  { body, suggestions }: Pick<StyleResult<TasteCar>, 'body' | 'suggestions'>
+): T[] {
+  const gone = new Set([...answers, ...suggestions].map(({ car }) => car.id));
+  const score = scorer(answers);
+  return models
+    .filter(model => model.body === body && !gone.has(model.id))
+    .map(model => ({ model, score: score(model) - (model.lastYear === null ? 0 : DISCONTINUED) }))
+    .sort((a, b) => b.score - a.score || a.model.id.localeCompare(b.model.id))
+    .map(({ model }) => model);
 }
 
 /** The liked car with the most in common with this one, the same body style breaking ties. */
