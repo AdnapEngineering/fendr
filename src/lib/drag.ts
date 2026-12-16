@@ -1,5 +1,8 @@
-/** How far, in pixels, a card must be dragged to count as a swipe. */
-export const SWIPE_DISTANCE = 100;
+/**
+ * How far, in pixels, a card must be dragged to count as a swipe at any speed. Slow swipes on a phone
+ * are short, often under a quarter of the screen.
+ */
+export const SWIPE_DISTANCE = 64;
 /** How fast, in pixels per millisecond, a shorter flick must be going. A relaxed flick is about 0.4. */
 const FLICK_SPEED = 0.3;
 const FLICK_DISTANCE = 24;

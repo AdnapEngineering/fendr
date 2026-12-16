@@ -24,7 +24,8 @@ function guess(random: () => number, likes: number, passes: number): number {
 }
 
 /**
- * Picks the next card. Every body style gets one card first. After that, styles with more likes come
+ * Picks the next card. Every body style gets one card first, a typical one, so
+ * that the answer is about the style and not about an odd car. After that, styles with more likes come
  * up more often, but by chance, so the others still appear and one pass never rules a style out.
  */
 function pick<T extends TasteCar>(
@@ -49,7 +50,9 @@ function pick<T extends TasteCar>(
   const fresh = [...byStyle.keys()].filter(body => !dealt.has(body));
   if (fresh.length) {
     const body = fresh[Math.floor(random() * fresh.length)];
-    return any(byStyle.get(body!)!);
+    const pile = byStyle.get(body!)!;
+    const typical = pile.filter(car => car.typical);
+    return any(typical.length ? typical : pile);
   }
 
   const leading = new Set(leadingStyles(answers).styles);

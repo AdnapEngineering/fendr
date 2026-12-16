@@ -12,18 +12,18 @@
     ],
     "unverified": []
   },
-  "mazda-cx-50": {
+  "toyota-rav4": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/mazda/cx-50",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.cars.com/research/toyota-rav4-2026",
+        "fields": ["lastYear", "body", "fuels", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Mazda_CX-50",
+        "url": "https://en.wikipedia.org/wiki/Toyota_RAV4",
         "fields": ["firstYear"]
       }
     ],
-    "unverified": []
+    "unverified": ["seats"]
   },
   "hyundai-ioniq-5": {
     "sources": [
@@ -51,6 +51,16 @@
     ],
     "unverified": []
   },
+  "subaru-outback": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/subaru/outback",
+        "fields": ["firstYear", "lastYear", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["body"],
+    "note": "Car and Driver calls it a wagon. Listed as an SUV because the 2026 redesign looks like one."
+  },
   "tesla-model-y": {
     "sources": [
       {
@@ -65,31 +75,37 @@
     "unverified": [],
     "note": "The seven-seat option was dropped for 2025, so the version in the photo may only seat five."
   },
-  "genesis-gv70": {
+  "nissan-rogue": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/genesis/gv70",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.kbb.com/nissan/rogue-plug-in-hybrid/2026/specs/",
+        "fields": ["seats"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Genesis_GV70",
-        "fields": ["firstYear"]
+        "url": "https://kbb.com/nissan/rogue/2026/",
+        "fields": ["body", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Nissan_Rogue",
+        "fields": ["firstYear", "lastYear"]
       }
     ],
-    "unverified": []
+    "unverified": [],
+    "note": "A new generation arrives for 2027 as the Rogue Hybrid; Wikipedia has this one sold through 2027. Seven seats only in the plug-in hybrid. Starts at $30,635 with delivery."
   },
-  "toyota-grand-highlander": {
+  "ford-explorer": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/toyota/grand-highlander",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.cars.com/articles/how-much-is-the-2026-ford-explorer-519275",
+        "fields": ["lastYear", "body", "seats", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Toyota_Grand_Highlander",
+        "url": "https://en.wikipedia.org/wiki/Ford_Explorer",
         "fields": ["firstYear"]
       }
     ],
-    "unverified": []
+    "unverified": ["fuels"],
+    "note": "The hybrid was offered early in this generation; no source checked for it yet."
   },
   "chevrolet-tahoe": {
     "sources": [
@@ -157,14 +173,14 @@
     "unverified": ["seats"],
     "note": "Car and Driver lists seven seats. Eight with the second-row bench is from general knowledge. The photo shows the longer ESV. The diesel has been dropped."
   },
-  "hyundai-palisade": {
+  "lexus-rx": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/hyundai/palisade",
+        "url": "https://www.cars.com/articles/how-much-is-the-2026-lexus-rx-514744/",
         "fields": ["lastYear", "body", "seats", "fuels", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Hyundai_Palisade",
+        "url": "https://en.wikipedia.org/wiki/Lexus_RX",
         "fields": ["firstYear"]
       }
     ],
@@ -255,23 +271,19 @@
     "unverified": [],
     "note": "The 2025 update is treated as the same generation."
   },
-  "jeep-renegade": {
+  "jeep-grand-cherokee": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/jeep/renegade",
-        "fields": ["lastYear", "body", "seats", "fuels"]
+        "url": "https://www.kbb.com/jeep/grand-cherokee/",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Jeep_Renegade",
-        "fields": ["firstYear", "lastYear"]
-      },
-      {
-        "url": "https://www.motortrend.com/cars/jeep/renegade/2020",
-        "fields": ["price"]
+        "url": "https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee",
+        "fields": ["firstYear"]
       }
     ],
     "unverified": [],
-    "note": "Discontinued: price band uses its price when new, not the used price."
+    "note": "The two-row model. The plug-in hybrid ended after 2025. Calling it an off-road SUV is our judgement."
   },
   "ford-f-150": {
     "sources": [
@@ -287,18 +299,19 @@
     "unverified": [],
     "note": "The diesel was only sold in 2021."
   },
-  "rivian-r1t": {
+  "chevrolet-silverado-1500": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/rivian/r1t",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://gmauthority.com/blog/2026/09/2027-chevy-silverado-1500-pricing-announced/",
+        "fields": ["price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Rivian_R1T",
-        "fields": ["firstYear"]
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Silverado",
+        "fields": ["firstYear", "lastYear", "body"]
       }
     ],
-    "unverified": []
+    "unverified": ["seats", "fuels"],
+    "note": "A new generation arrives for 2027."
   },
   "toyota-tacoma": {
     "sources": [
@@ -412,23 +425,18 @@
     ],
     "unverified": []
   },
-  "chrysler-300": {
+  "toyota-corolla": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/chrysler/300",
-        "fields": ["lastYear", "body", "seats", "fuels"]
+        "url": "https://www.cars.com/research/toyota-corolla-2026",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Chrysler_300",
-        "fields": ["firstYear", "lastYear"]
-      },
-      {
-        "url": "https://www.motortrend.com/cars/chrysler/300/2021",
-        "fields": ["price"]
+        "url": "https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)",
+        "fields": ["firstYear"]
       }
     ],
-    "unverified": [],
-    "note": "Discontinued: price band uses its price when new, not the used price."
+    "unverified": []
   },
   "lucid-air": {
     "sources": [
@@ -498,19 +506,22 @@
     "unverified": [],
     "note": "Also sold as a sedan; the card is for the hatchback."
   },
-  "fiat-500e": {
+  "acura-integra": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/fiat/500e",
-        "fields": ["firstYear", "lastYear", "body", "fuels", "price"]
+        "url": "https://www.cars.com/articles/how-much-is-the-2026-acura-integra-514475",
+        "fields": ["lastYear", "price"]
       },
       {
-        "url": "https://www.motortrend.com/cars/fiat/500e/2026",
-        "fields": ["seats", "price"]
+        "url": "https://autofinder.com/cars/acura/integra/2026",
+        "fields": ["seats"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Acura_Integra_(2023)",
+        "fields": ["firstYear", "body", "fuels"]
       }
     ],
-    "unverified": [],
-    "note": "The current price is an estimate by Car and Driver. European-market car in the photo."
+    "unverified": []
   },
   "kia-soul": {
     "sources": [
@@ -641,23 +652,18 @@
     ],
     "unverified": []
   },
-  "fiat-124-spider": {
+  "ford-mustang-convertible": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/fiat/124-spider",
-        "fields": ["lastYear", "body", "seats", "fuels"]
+        "url": "https://www.edmunds.com/ford/mustang/2026/convertible/st-402073766/features-specs",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Fiat_124_Spider_(2016)",
-        "fields": ["firstYear", "lastYear"]
-      },
-      {
-        "url": "https://www.motortrend.com/cars/fiat/124-spider/2019",
-        "fields": ["price"]
+        "url": "https://en.wikipedia.org/wiki/Ford_Mustang_(seventh_generation)",
+        "fields": ["firstYear"]
       }
     ],
-    "unverified": [],
-    "note": "Discontinued: price band uses its price when new, not the used price."
+    "unverified": []
   },
   "volkswagen-beetle-convertible": {
     "sources": [
@@ -891,15 +897,5 @@
     ],
     "unverified": [],
     "note": "Discontinued: price band uses its price when new, not the used price."
-  },
-  "subaru-outback": {
-    "sources": [
-      {
-        "url": "https://www.caranddriver.com/subaru/outback",
-        "fields": ["firstYear", "lastYear", "seats", "fuels", "price"]
-      }
-    ],
-    "unverified": ["body"],
-    "note": "Car and Driver calls it a wagon. Listed as an SUV because the 2026 redesign looks like one."
   }
 }

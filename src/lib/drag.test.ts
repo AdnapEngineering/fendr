@@ -8,20 +8,25 @@ const drag = (x: number, time: number, recent: { x: number; time: number }[] = [
 it.each([
   ['a long slow drag right is a like', drag(310, 900), true],
   ['a long slow drag left is a pass', drag(90, 900), false],
+  [
+    'a slow drag that stops at 70 pixels is a like',
+    drag(270, 1500, [{ x: 270, time: 1200 }]),
+    true,
+  ],
   ['a short slow drag is neither', drag(250, 900), null],
   ['a quick flick right is a like', drag(250, 60), true],
   ['a quick flick left is a pass', drag(150, 60), false],
-  ['a relaxed flick is a like', drag(270, 170, [{ x: 235, time: 88 }]), true],
+  ['a relaxed flick is a like', drag(260, 170, [{ x: 225, time: 88 }]), true],
   [
     'a flick on a busy phone, with few and late events, is a like',
-    drag(270, 140, [
-      { x: 235, time: 40 },
-      { x: 253, time: 74 },
-      { x: 270, time: 106 },
+    drag(260, 140, [
+      { x: 225, time: 40 },
+      { x: 243, time: 74 },
+      { x: 260, time: 106 },
     ]),
     true,
   ],
-  ['a short unhurried drag is neither', drag(270, 600, [{ x: 250, time: 505 }]), null],
+  ['a short unhurried drag is neither', drag(255, 600, [{ x: 240, time: 505 }]), null],
   ['a tap that slips a little is neither', drag(210, 10), null],
   [
     'a fast start that stops is neither',

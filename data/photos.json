@@ -8,14 +8,14 @@
     "width": 960,
     "height": 503
   },
-  "mazda-cx-50": {
-    "file": "2023 Mazda CX-50 GT in Zircon Sand Metallic, Front Left, 06-18-2022.jpg",
+  "toyota-rav4": {
+    "file": "2026 Toyota Rav4 XLE Premium in Wind Chill Pearl, front right, 2026-10-27.jpg",
     "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Mazda_CX-50_GT_in_Zircon_Sand_Metallic,_Front_Left,_06-18-2022.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026_Toyota_Rav4_XLE_Premium_in_Wind_Chill_Pearl,_front_right,_2026-10-27.jpg",
     "width": 960,
-    "height": 548
+    "height": 608
   },
   "hyundai-ioniq-5": {
     "file": "2022 Hyundai Ioniq 5 SEL AWD in Shooting Star, front left.jpg",
@@ -53,23 +53,23 @@
     "width": 960,
     "height": 540
   },
-  "genesis-gv70": {
-    "file": "2023 Genesis GV70 Advance 2.5T in Vik Black, Front Right, 09-04-2022.jpg",
+  "nissan-rogue": {
+    "file": "2024 Nissan Rogue SV Moonroof in Gun Metallic, front right, 2026-06-14.jpg",
     "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Genesis_GV70_Advance_2.5T_in_Vik_Black,_Front_Right,_09-04-2022.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Nissan_Rogue_SV_Moonroof_in_Gun_Metallic,_front_right,_2026-06-14.jpg",
     "width": 960,
-    "height": 467
+    "height": 572
   },
-  "toyota-grand-highlander": {
-    "file": "2026 Toyota Grand Highlander Hybrid XLE in Wind Chill Pearl, front left, 07-10-2026.jpg",
-    "author": "Cutlass",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026_Toyota_Grand_Highlander_Hybrid_XLE_in_Wind_Chill_Pearl,_front_left,_07-10-2026.jpg",
+  "ford-explorer": {
+    "file": "2025 Ford Explorer Active (facelift), front 12.20.24.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Ford_Explorer_Active_(facelift),_front_12.20.24.jpg",
     "width": 960,
-    "height": 594
+    "height": 533
   },
   "chevrolet-tahoe": {
     "file": "25 Chevrolet Tahoe High Country.jpg",
@@ -107,14 +107,14 @@
     "width": 960,
     "height": 599
   },
-  "hyundai-palisade": {
-    "file": "2026 Hyundai Palisade Calligraphy, front right, 09-12-2026.jpg",
-    "author": "MercurySable99",
+  "lexus-rx": {
+    "file": "2023 Lexus RX 350 Executive Package in Iridium, Front Left, 01-16-2023.jpg",
+    "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026_Hyundai_Palisade_Calligraphy,_front_right,_09-12-2026.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Lexus_RX_350_Executive_Package_in_Iridium,_Front_Left,_01-16-2023.jpg",
     "width": 960,
-    "height": 730
+    "height": 555
   },
   "ford-bronco": {
     "file": "2023 Ford Bronco 4-Door Outer Banks in Eruption Green, Front Left, 03-17-2023.jpg",
@@ -161,14 +161,14 @@
     "width": 960,
     "height": 642
   },
-  "jeep-renegade": {
-    "file": "2022 Jeep Renegade Trailhawk in Bikini Pearl, front right, 2025-09-06.jpg",
+  "jeep-grand-cherokee": {
+    "file": "2022 Jeep Grand Cherokee Summit Reserve 4x4 in Bright White, Front Left, 01-16-2022.jpg",
     "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Jeep_Renegade_Trailhawk_in_Bikini_Pearl,_front_right,_2025-09-06.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Jeep_Grand_Cherokee_Summit_Reserve_4x4_in_Bright_White,_Front_Left,_01-16-2022.jpg",
     "width": 960,
-    "height": 620
+    "height": 589
   },
   "ford-f-150": {
     "file": "2024 Ford F-150 King Ranch front view.jpg",
@@ -179,14 +179,14 @@
     "width": 960,
     "height": 540
   },
-  "rivian-r1t": {
-    "file": "2025 Rivian R1T Adventure in LA Silver with the Road Trip Package, front left.jpg",
-    "author": "Mr.choppers",
+  "chevrolet-silverado-1500": {
+    "file": "2022 Chevrolet Silverado 1500 LT in Summit White, Front Left, 06-26-2022.jpg",
+    "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Rivian_R1T_Adventure_in_LA_Silver_with_the_Road_Trip_Package,_front_left.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Chevrolet_Silverado_1500_LT_in_Summit_White,_Front_Left,_06-26-2022.jpg",
     "width": 960,
-    "height": 583
+    "height": 530
   },
   "toyota-tacoma": {
     "file": "2024 Toyota Tacoma TRD Sport front view.jpg",
@@ -260,12 +260,12 @@
     "width": 960,
     "height": 514
   },
-  "chrysler-300": {
-    "file": "2017 Chrysler 300C Platinum AWD in Granite Crystal Metallic, front left, 2024-10-28.jpg",
-    "author": "Elise240SX",
+  "toyota-corolla": {
+    "file": "2020 Toyota Corolla LE standard front, 5.25.19.jpg",
+    "author": "Kevauto",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Chrysler_300C_Platinum_AWD_in_Granite_Crystal_Metallic,_front_left,_2024-10-28.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Toyota_Corolla_LE_standard_front,_5.25.19.jpg",
     "width": 960,
     "height": 527
   },
@@ -314,14 +314,14 @@
     "width": 960,
     "height": 679
   },
-  "fiat-500e": {
-    "file": "Fiat 500e La Prima – f 15022025.jpg",
-    "author": "© M 93",
-    "license": "CC BY-SA 3.0 de",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiat_500e_La_Prima_%E2%80%93_f_15022025.jpg",
+  "acura-integra": {
+    "file": "2023 Acura Integra A-Spec, front 12.29.22.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Acura_Integra_A-Spec,_front_12.29.22.jpg",
     "width": 960,
-    "height": 558
+    "height": 503
   },
   "kia-soul": {
     "file": "2020 Kia Soul EX in Space Green, front left, 2023-08-17.jpg",
@@ -404,14 +404,14 @@
     "width": 960,
     "height": 473
   },
-  "fiat-124-spider": {
-    "file": "2017 Fiat 124 Spider, Front Left, 10-01-2021.jpg",
-    "author": "Elise240SX",
+  "ford-mustang-convertible": {
+    "file": "2024 Ford Mustang GT Premium convertible, front left, 09-28-2024.jpg",
+    "author": "MercurySable99",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Fiat_124_Spider,_Front_Left,_10-01-2021.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Ford_Mustang_GT_Premium_convertible,_front_left,_09-28-2024.jpg",
     "width": 960,
-    "height": 443
+    "height": 656
   },
   "volkswagen-beetle-convertible": {
     "file": "2013 Volkswagen Beetle 2.5L Convertible, front left, 09-06-2022.jpg",

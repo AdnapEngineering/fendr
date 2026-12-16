@@ -41,7 +41,7 @@
   - **Full model list:** every mainstream model sold new in the US from 2016 on, whether or not it is in the deck. Each has the same details and traits as a deck car, so both are scored the same way. A photo is optional.
   - **Results:** the top 2-3 body styles. First the best matches, up to 10 in all, with photos and a reason for each. Then, under each style, every other model that fits, closest first, including ones that were never in the deck. Cars already liked are marked, and passed ones are left out. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
   - **What fits:** the right body style, then ranked by size, price and traits, so someone who likes compact SUVs gets an order and not a wall of names.
-  - **Brands before testing:** add the most obvious missing cars to the deck, such as the Chevrolet Silverado, before trying it on people.
+  - **Brands before testing:** nine less typical cars made way for common ones, such as the Toyota RAV4 and Chevrolet Silverado, before trying it on people. They moved to the full model list. The first card of each body style is now a typical one, so the first answer is about the style.
   - **Scoring:** each swipe can record where the card came from (deck, suggestion or random), so the test with people can be scored.
 
   Done when:

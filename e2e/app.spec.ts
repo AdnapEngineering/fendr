@@ -9,7 +9,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const photosLoaded = (page: Page) =>
   page.evaluate(() => [...document.images].every(img => img.complete && img.naturalWidth > 0));
 
-type Drag = { pace?: number; hold?: number; end?: 'release' | 'cancel' | 'keep' };
+type Drag = { drift?: number; pace?: number; hold?: number; end?: 'release' | 'cancel' | 'keep' };
 
 /**
  * Drags the top card sideways. Chromium gets real touches through its own gesture handling;
@@ -17,17 +17,21 @@ type Drag = { pace?: number; hold?: number; end?: 'release' | 'cancel' | 'keep' 
  */
 async function drag(page: Page, distance: number, options: Drag = {}) {
   // Holding still before letting go means only the distance counts, not the speed.
-  const { pace = 16, hold = 150, end = 'release' } = options;
+  const { drift = 0, pace = 16, hold = 150, end = 'release' } = options;
   const box = (await topCard(page).boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 3;
   const steps = 8;
   const touch = page.context().browser()!.browserType().name() === 'chromium';
   const client = touch ? await page.context().newCDPSession(page) : null;
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', at?: number) =>
+  const send = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    at?: number,
+    down = 0
+  ) =>
     client!.send('Input.dispatchTouchEvent', {
       type,
-      touchPoints: at === undefined ? [] : [{ x: at, y }],
+      touchPoints: at === undefined ? [] : [{ x: at, y: y + down }],
     });
 
   if (client) await send('touchStart', x);
@@ -37,12 +41,15 @@ async function drag(page: Page, distance: number, options: Drag = {}) {
   }
   for (let step = 1; step <= steps; step++) {
     const at = x + (distance * step) / steps;
-    await (client ? send('touchMove', at) : page.mouse.move(at, y));
+    const down = (drift * step) / steps;
+    await (client ? send('touchMove', at, down) : page.mouse.move(at, y + down));
     if (pace) await page.waitForTimeout(pace);
   }
   if (hold) {
     await page.waitForTimeout(hold);
-    await (client ? send('touchMove', x + distance) : page.mouse.move(x + distance, y));
+    await (client
+      ? send('touchMove', x + distance, drift)
+      : page.mouse.move(x + distance, y + drift));
   }
   const release = () => (client ? send('touchEnd') : page.mouse.up());
   if (end === 'release') await release();
@@ -111,6 +118,26 @@ test.describe('swiping', () => {
     });
   }
 
+  for (const [how, drift] of [
+    ['straight', 0],
+    ['drifting down', 60],
+    ['drifting up', -60],
+  ] as const) {
+    test(`a slow swipe counts, ${how}`, async ({ page }) => {
+      // A small phone, where the page can scroll and compete for the finger.
+      await page.setViewportSize({ width: 375, height: 500 });
+      await drag(page, 75, { drift, pace: 100 });
+      await seen(page, 1, 1);
+    });
+  }
+
+  test('a scroll that wanders sideways leaves the card alone', async ({ page }) => {
+    const first = await carName(page);
+    await drag(page, 30, { drift: -120, pace: 30 });
+    await atRest(page);
+    expect(await carName(page)).toBe(first);
+  });
+
   test('a short drag puts the card back', async ({ page }) => {
     const first = await carName(page);
     await drag(page, 50);
@@ -123,7 +150,7 @@ test.describe('swiping', () => {
     // Speed can't be staged exactly: on an overloaded computer the touches arrive too late to be one.
     test.describe.configure({ retries: 2 });
     test('a quick flick counts even when it is short', async ({ page }) => {
-      await drag(page, 70, { pace: 0, hold: 0 });
+      await drag(page, 55, { pace: 0, hold: 0 });
       await seen(page, 1, 1);
     });
   });
@@ -442,7 +469,7 @@ test('a photo fills its space or is shown whole, and never loses its sides', asy
   await page.setViewportSize({ width: 375, height: 667 });
   for (const [id, whole] of [
     ['audi-a6-allroad', true], // The widest photo.
-    ['hyundai-palisade', false], // The tallest one.
+    ['chevrolet-tahoe', false], // The tallest one.
   ] as const) {
     await page.goto('/');
     await page.evaluate(

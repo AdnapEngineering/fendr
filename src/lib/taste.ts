@@ -3,7 +3,7 @@ import type { BodyStyle, Car, Trait } from './catalog';
 export type TasteCar = Pick<
   Car,
   'id' | 'make' | 'model' | 'body' | 'size' | 'price' | 'fuels' | 'traits'
->;
+> & { typical?: true };
 export type Answer<T extends TasteCar = TasteCar> = { car: T; liked: boolean };
 
 /** No result before this many swipes: ten show each body style once, and two start to narrow. */
