@@ -65,33 +65,29 @@ export const CarCard = memo(function CarCard({
             />
           )}
         </div>
-        <div className="guide-sign flex shrink-0 grow flex-col overflow-hidden px-6 pt-5 pb-4 short:pt-4 short:pb-3">
+        <div className="guide-sign flex shrink-0 grow flex-col overflow-hidden px-6 pt-5 pb-4 short:pt-4 short:pb-3 phone:px-5 phone:pt-4 phone:pb-[4.25rem]">
           <h2 className="leading-none">
-            <span className="block text-lg font-semibold ">{car.make} </span>
-            <span
-              className="model-name mt-1 block leading-none font-extrabold tracking-tight whitespace-nowrap short:mt-0"
-              style={
-                {
-                  '--letters': car.model.length,
-                  '--letters-split': Math.max(...lines.map(line => line.length)),
-                } as CSSProperties
-              }
-            >
+            <span className="block text-lg font-semibold phone:text-sm phone:leading-none">
+              {car.make}{' '}
+            </span>
+            <span className="model-name mt-1 block leading-none font-extrabold tracking-tight whitespace-nowrap short:mt-0 phone:mt-1">
               {lines.map(line => (
-                <span key={line} className="inline tall:block">
+                <span key={line} className="inline tall:block phone:inline">
                   {line}{' '}
                 </span>
               ))}
             </span>
           </h2>
-          <p className="absolute top-5 right-6 text-xs short:top-4">{car.photoYear} model shown</p>
-          <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base">
+          <p className="absolute top-5 right-6 text-xs short:top-4 phone:top-4 phone:right-5 phone:leading-none">
+            {car.photoYear} model shown
+          </p>
+          <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base phone:gap-0 phone:pt-1 phone:text-sm">
             <Fact label="Sold new" value={yearsLabel(car)} />
             <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
             <Fact label="Seats, at most" value={String(car.seats)} roomy />
             <Fact label="Runs on" value={fuelLabel(car.fuels)} roomy />
           </dl>
-          <p className="truncate pt-2 text-xs tall:pt-3">
+          <p className="truncate pt-2 text-xs tall:pt-3 phone:pt-1">
             Photo: {car.photo.author}, {car.photo.license}
           </p>
           <Answer side={1} className="answer-like justify-start bg-go text-white">

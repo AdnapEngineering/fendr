@@ -14,7 +14,7 @@ export const PassSign = ({ className }: { className: string }) => (
   <span
     className={`grid rotate-45 place-items-center rounded-[14%] bg-caution text-asphalt ${className}`}
   >
-    <span className="grid size-[88%] place-items-center rounded-[10%] border-[3px] border-asphalt">
+    <span className="grid size-[88%] place-items-center rounded-[10%] border-[3px] border-current in-[.sign-buttons]:phone:border-2">
       <PassIcon className="size-4/5 -rotate-45" />
     </span>
   </span>

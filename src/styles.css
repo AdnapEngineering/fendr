@@ -12,6 +12,8 @@
 @custom-variant tall (@media (min-height: 820px));
 /* Most phone browsers: tighter spacing, so the photo keeps its height. */
 @custom-variant short (@media (max-height: 720px));
+/* A small sign with the buttons on it. Last, so that it wins over the two above. */
+@custom-variant phone (@media (width < 40rem));
 
 /* Signs stand against the sky; cars and controls are on the road. See BRAND.md. */
 @theme {
@@ -106,27 +108,66 @@
 }
 
 /*
- * The model name is as big as its length lets it be, like the lettering on a real sign. The biggest
- * size is set by the height every sign has, so a short name such as 911 never makes its own taller.
+ * Every car's name is the same size: the biggest at which the longest name still fits on its line.
+ * A browser test checks that they all do, so a longer name in the catalog can't slip through.
  */
 .model-name {
-  /* The column in SwipeScreen, less its padding and the sign's. Cheaper than a container query. */
+  /* The column in SwipeScreen, less its padding and the sign's. */
   --line: calc(min(100vw, 26rem) - 5rem);
-  --biggest: 2.25rem;
-  --longest: var(--letters);
+  font-size: min(1.75rem, var(--line) / 11);
 
-  @media (min-width: 360px) and (min-height: 640px) {
-    --biggest: min(4rem + (100vh - 640px) / 2, 6rem);
+  /* Room for long names to take two lines, and for short ones to leave the second empty. */
+  @media (width >= 40rem) and (min-height: 820px) {
+    font-size: 2.75rem;
+    min-height: 2lh;
+  }
+}
+
+/*
+ * On a phone the sign is only as tall as its text and one row of buttons, so that the progress below
+ * it is always in view. The buttons stay put while cards come and go underneath them. Spare height is
+ * split between the sky and the road, which keeps the buttons near the thumb.
+ */
+@media (width < 40rem) {
+  .pile {
+    --photo: calc((min(100vw, 26rem) - 2rem) * 12 / 25);
+    --sign: 12rem;
+    flex: none;
+    /* The tab, the photo and the sign. */
+    height: calc(2.25rem + var(--photo) + var(--sign));
+
+    @media (min-height: 820px) {
+      --sign: 14.5rem;
+    }
   }
 
-  @media (min-width: 360px) and (min-height: 820px) {
-    --biggest: min(3.5rem + (100vh - 820px) / 2, 7rem);
-    --longest: var(--letters-split);
+  .sign-buttons {
+    position: absolute;
+    z-index: 20;
+    inset: auto 14px calc(100% + 0.875rem);
+    /* In pixels where it can be: with large text, the words need the width more. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0;
+    transition: opacity 0.15s;
   }
 
-  font-size: min(var(--biggest), var(--line) / (var(--longest) * 0.6));
-  /* Keeps the room a big name would take, so a long one in smaller letters fills the same sign. */
-  min-height: var(--biggest);
+  .sign-buttons button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding-inline: 0;
+    border: 2px solid rgb(255 255 255 / 0.7);
+    border-radius: 0.75rem;
+  }
+
+  /* The answer fills the sign during a drag, and nothing should lie over it. */
+  .pile:has([data-dragged]) + .road .sign-buttons {
+    opacity: 0;
+  }
 }
 
 /*
