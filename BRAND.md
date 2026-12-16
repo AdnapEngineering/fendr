@@ -1,0 +1,55 @@
+# Fendr brand
+
+**The idea:** Fendr is the road signs on the way to your kind of car. Every body style is an exit, and the deck slowly narrows to the two or three you would take.
+
+**One rule for every screen:** signs stand against the sky, cars and controls are on the road. The page is flat sky above and flat asphalt below, with a painted white line at the edge of the road (`.road`).
+
+## Logo
+
+- The symbol is an F made from a right-turn arrow with one bar added. Right means yes in Fendr.
+- The wordmark starts with the symbol, so never put the two side by side. Use `Logo.tsx` in the app and `public/icons/icon.svg` for icons.
+- On sky, the F is guide green and the rest is asphalt. On green or asphalt, all of it is white. Keep it at least 20px tall, with half its height clear on all sides.
+
+## Color
+
+| Name      | Hex       | Role                                                                  |
+| --------- | --------- | --------------------------------------------------------------------- |
+| Sky       | `#cde0eb` | Top of every page, the phone's status bar                             |
+| Asphalt   | `#2b3136` | Road; text on sky and yellow                                          |
+| Guide     | `#00634a` | Signs about cars, the Like button                                     |
+| Go        | `#00805f` | Only the Like answer that rises over a sign                           |
+| Caution   | `#ffcc00` | Only Pass, and passed cars in the lane line                           |
+| White     | `#ffffff` | Lettering on green and asphalt, sign borders, other buttons           |
+| Reflector | `#5fd3a8` | Liked cars in the lane line                                           |
+| Others    |           | Gravel `#c5d0d7`: quiet text on the road. Slate `#4a555d`: sign posts |
+
+Like is always round and green, Pass is always a yellow diamond. Nothing covers, tints or crops the sides of a car photo.
+
+## Type
+
+Overpass, drawn from US highway lettering, is the only typeface. Model names are extra bold and as large as the sign allows (`.model-name`). Headings are extra bold, 36px, tight. Facts are regular with a bold value. Sentence case everywhere.
+
+## The car card
+
+Top to bottom: body style on the tab, photo, make, model name, facts as label and value rows, photo credit. A short line about the photo, such as "2022 model shown", goes right under the photo: 12px, right-aligned on the same line as the make (`absolute top-5 right-6 text-xs short:top-4`). It is about the picture, so it never joins the facts, and there it takes no height from the photo on a small phone.
+
+## Motion
+
+It answers the person: the answer rises as they drag and fills the sign when letting go will count, and the small car moves one dash per swipe. The one exception is the first card, which leans each way once. Nothing loops.
+
+## Voice
+
+Short, plain, warm, a little dry. Jokes never go in buttons or errors.
+
+| Do                                    | Don't                                |
+| ------------------------------------- | ------------------------------------ |
+| You passed on every one. Fair enough. | Oops! Looks like you stalled out!    |
+| Erase my swipes and start over        | Hit the brakes                       |
+| Seats, at most: 5                     | 5-passenger capacity, trim dependent |
+
+## Building the results screen
+
+- **Sky:** a heading such as "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs"), then one distance sign like the finished screen's: a `Silhouette`, the body style, and a number on the right.
+- **Road:** one section per body style, best first, headed by its silhouette and name as on `/cars`. Cars go under it two to a row, photo uncropped, then make and model in bold and the price when new.
+- **End:** white buttons, with "Keep swiping" first.
+- **No pattern yet:** no sign to show. Say so plainly and offer "Keep swiping".

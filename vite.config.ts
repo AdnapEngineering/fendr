@@ -20,8 +20,8 @@ export default defineConfig({
         description: 'Swipe on real cars to find your kind of car.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#d9e0e4',
-        theme_color: '#d9e0e4',
+        background_color: '#cde0eb',
+        theme_color: '#cde0eb',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
