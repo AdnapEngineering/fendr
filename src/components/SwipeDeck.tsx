@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Car } from '../lib/catalog';
 import { preload } from '../lib/preload';
 import { DeckCard } from './DeckCard';
@@ -63,7 +63,8 @@ export function SwipeDeck({
     setMessage(`Back to ${back.make} ${back.model}.`);
   }
 
-  useEffect(() => {
+  // In a layout effect so that a second quick press never finds the listener for the last card.
+  useLayoutEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key === 'ArrowLeft') swipe(false);
