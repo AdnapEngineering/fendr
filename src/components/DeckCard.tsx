@@ -20,6 +20,7 @@ export function DeckCard({
   leaving,
   entering,
   showPhoto,
+  hint,
   onSwipe,
   onGone,
   onPhoto,
@@ -32,6 +33,7 @@ export function DeckCard({
   /** Which way an undone card comes back from, or null. */
   entering: boolean | null;
   showPhoto: boolean;
+  hint: boolean;
   onSwipe: (liked: boolean) => void;
   onGone: (car: Car) => void;
   /** The photo has loaded, or failed to. */
@@ -143,6 +145,8 @@ export function DeckCard({
     <div
       ref={element}
       data-testid={top ? 'top-card' : undefined}
+      // Shows the answer on its way out, even when a button or key gave it.
+      data-leaving={leaving ?? undefined}
       // Scrolling and zooming stay with the browser; sideways drags are ours.
       className={`absolute inset-0 touch-pan-y touch-pinch-zoom select-none [-webkit-touch-callout:none] ${
         gone
@@ -158,7 +162,7 @@ export function DeckCard({
       onPointerUp={event => endDrag(event, false)}
       onPointerCancel={event => endDrag(event, true)}
     >
-      <CarCard car={car} showPhoto={showPhoto} urgent={top} onPhoto={onPhoto} />
+      <CarCard car={car} showPhoto={showPhoto} urgent={top} hint={hint} onPhoto={onPhoto} />
     </div>
   );
 }

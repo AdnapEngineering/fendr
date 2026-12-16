@@ -18,6 +18,7 @@
     "prepare": "git config core.hooksPath .githooks",
     "photos": "tsx scripts/build-photos.ts",
     "icons": "tsx scripts/build-icons.ts",
+    "preview-image": "tsx scripts/build-preview-image.tsx",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

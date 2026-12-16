@@ -2,7 +2,7 @@
 
 Swipe on real cars to find your kind of car. Fendr is a mobile-first web app that learns which styles you like and suggests makes and models, covering cars sold new in the US since 2016.
 
-**Status:** early. The car list, photos, install and offline support work. Swiping comes next; see [PLAN.md](PLAN.md).
+**Status:** early. The car list, photos, install and offline support work. Swiping comes next; see [PLAN.md](PLAN.md). How it should look and sound is in [BRAND.md](BRAND.md).
 
 ## Run it
 
@@ -11,13 +11,14 @@ npm install
 npm run dev
 ```
 
-| Command            | What it does                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| `npm test`         | Unit tests, including checks on every car in the catalog                                       |
-| `npm run test:e2e` | Browser tests against the real build (run `npx playwright install chromium webkit` once first) |
-| `npm run check`    | Type check                                                                                     |
-| `npm run photos`   | Downloads photos for new or changed cars and records their credits                             |
-| `npm run icons`    | Rebuilds the app icons from `public/icons/icon.svg`                                            |
+| Command                 | What it does                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm test`              | Unit tests, including checks on every car in the catalog                                       |
+| `npm run test:e2e`      | Browser tests against the real build (run `npx playwright install chromium webkit` once first) |
+| `npm run check`         | Type check                                                                                     |
+| `npm run photos`        | Downloads photos for new or changed cars and records their credits                             |
+| `npm run icons`         | Rebuilds the app icons from `public/icons/icon.svg`                                            |
+| `npm run preview-image` | Redraws the picture shown when someone shares a link                                           |
 
 ## Adding a car
 

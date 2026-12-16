@@ -2,6 +2,7 @@ import cars from 'virtual:catalog';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Link, Route, Switch, useRoute } from 'wouter';
 import { CarList } from './components/CarList';
+import { Logo } from './components/Logo';
 import { SwipeScreen } from './components/SwipeScreen';
 import { createSwipeStore } from './lib/swipes';
 
@@ -17,14 +18,17 @@ export function App() {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)]">
       <header
-        className={`mx-auto flex w-full items-baseline justify-between px-4 pt-4 pb-3 ${onCars ? 'max-w-3xl' : 'max-w-[26rem]'}`}
+        className={`mx-auto flex w-full items-center justify-between px-4 py-1 short:py-0 ${onCars ? 'max-w-3xl' : 'max-w-[26rem]'}`}
       >
-        <Link href="/" className="rounded text-2xl leading-none font-black tracking-tight">
-          Fendr
+        <Link href="/" aria-label="Fendr" className="flex min-h-11 items-center rounded">
+          <Logo className="h-7" />
         </Link>
-        <Link href={onCars ? '/' : '/cars'} className="rounded underline">
+        <Link
+          href={onCars ? '/' : '/cars'}
+          className="flex min-h-11 items-center rounded underline"
+        >
           {onCars ? 'Back to swiping' : 'Photo credits'}
         </Link>
       </header>

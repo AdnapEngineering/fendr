@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Car } from '../lib/catalog';
 import { preload } from '../lib/preload';
 import { DeckCard } from './DeckCard';
-import { LikeIcon, PassIcon, UndoIcon } from './icons';
+import { UndoIcon } from './icons';
+import { LikeSign, PassSign } from './signs';
 
 type Move = { car: Car; liked: boolean };
 
@@ -17,6 +18,7 @@ export function SwipeDeck({
   canUndo,
   onSwipe,
   onUndo,
+  progress,
   finished,
 }: {
   /** Cars still to come, the current one first. */
@@ -25,6 +27,7 @@ export function SwipeDeck({
   onSwipe: (car: Car, liked: boolean) => void;
   /** Takes back the last swipe and says whether it was a like. */
   onUndo: () => Move | undefined;
+  progress: ReactNode;
   /** What to show once the last card has gone. */
   finished: (undo: () => void) => ReactNode;
 }) {
@@ -34,10 +37,13 @@ export function SwipeDeck({
   const [photoReady, setPhotoReady] = useState(false);
   const onPhoto = useCallback(() => setPhotoReady(true), []);
   const [message, setMessage] = useState('');
+  // The first card shows how swiping works, until it is touched.
+  const [touched, setTouched] = useState(canUndo);
   const [car, next] = queue;
 
   function swipe(liked: boolean) {
     if (!car) return;
+    setTouched(true);
     setLeaving(moves => [...moves, { car, liked }]);
     setReturned(null);
     setMessage(
@@ -95,7 +101,7 @@ export function SwipeDeck({
   return (
     <>
       {done ? (
-        <div ref={screen} tabIndex={-1} key="finished" className="rounded-lg">
+        <div ref={screen} tabIndex={-1} key="finished" className="flex flex-1 flex-col rounded-lg">
           {finished(undo)}
         </div>
       ) : (
@@ -106,13 +112,15 @@ export function SwipeDeck({
             key="pile"
             role="group"
             aria-label="Current car"
-            className="relative min-h-0 w-full flex-1 rounded-sign"
+            className="relative z-10 min-h-0 w-full flex-1 rounded-sign"
+            onPointerDown={() => setTouched(true)}
           >
             {pile.map(card => (
               <DeckCard
                 key={card.car.id}
                 {...card}
                 entering={returned?.car.id === card.car.id ? returned.liked : null}
+                hint={!touched && photoReady && card.top}
                 showPhoto={photoReady || card.top || card.leaving !== null}
                 onSwipe={swipe}
                 onGone={gone => setLeaving(moves => moves.filter(move => move.car.id !== gone.id))}
@@ -121,38 +129,41 @@ export function SwipeDeck({
             ))}
           </div>
 
-          <div className="grid grid-cols-[1fr_auto_1fr] items-end pt-5 text-base font-semibold">
-            <button
-              type="button"
-              onClick={() => swipe(false)}
-              className="group mr-7 flex flex-col items-center gap-3 justify-self-end rounded-lg"
-            >
-              <span className="m-2 grid size-13 rotate-45 place-items-center rounded-lg border-[3px] border-asphalt bg-caution transition-transform group-active:scale-90">
-                <PassIcon className="size-8 -rotate-45" />
-              </span>
-              Pass
-            </button>
-            <button
-              type="button"
-              onClick={undo}
-              disabled={!canUndo}
-              className="group flex flex-col items-center gap-3 rounded-lg disabled:cursor-default disabled:opacity-40"
-            >
-              <span className="grid size-12 place-items-center rounded-md border-[3px] border-asphalt bg-white transition-transform group-active:scale-90">
-                <UndoIcon className="size-7" />
-              </span>
-              Undo
-            </button>
-            <button
-              type="button"
-              onClick={() => swipe(true)}
-              className="group ml-7 flex flex-col items-center gap-2 justify-self-start rounded-lg"
-            >
-              <span className="grid size-18 place-items-center rounded-full bg-guide text-white ring-[3px] ring-white ring-inset transition-transform group-active:scale-90">
-                <LikeIcon className="size-9" />
-              </span>
-              Like
-            </button>
+          <div className="road pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] [--road-rise:6rem] tall:[--road-rise:9rem] short:pt-2">
+            {progress}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end pt-3 font-semibold short:pt-1">
+              <button
+                type="button"
+                onClick={() => swipe(false)}
+                className="group mr-6 flex flex-col items-center gap-3 justify-self-end rounded-lg px-1 short:gap-2"
+              >
+                <span className="m-2.5 transition-transform group-active:scale-90 short:m-2">
+                  <PassSign className="size-13 short:size-11" />
+                </span>
+                Pass
+              </button>
+              <button
+                type="button"
+                onClick={undo}
+                disabled={!canUndo}
+                className="group flex flex-col items-center gap-3 rounded-lg px-1 disabled:cursor-default disabled:opacity-40 short:gap-2"
+              >
+                <span className="grid size-12 place-items-center rounded-md bg-white text-asphalt transition-transform group-active:scale-90 short:size-11">
+                  <UndoIcon className="size-7" />
+                </span>
+                Undo
+              </button>
+              <button
+                type="button"
+                onClick={() => swipe(true)}
+                className="group ml-6 flex flex-col items-center gap-2 justify-self-start rounded-lg px-1 short:gap-1"
+              >
+                <span className="transition-transform group-active:scale-90">
+                  <LikeSign className="size-18 short:size-15" />
+                </span>
+                Like
+              </button>
+            </div>
           </div>
         </>
       )}

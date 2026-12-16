@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#00634a" />
-  <path d="M104 336a152 152 0 0 1 304 0" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" />
-  <circle cx="256" cy="336" r="78" fill="#ffcc00" />
-  <circle cx="256" cy="336" r="28" fill="#00634a" />
+  <!-- The F from src/components/Logo.tsx: a right-turn arrow with one bar added. -->
+  <g transform="translate(113 102) scale(7.1)">
+    <path d="M8 43.5V20a9 9 0 0 1 9-9h7M8 28.5h14" fill="none" stroke="#fff" stroke-width="8.5" />
+    <path d="M22.5 0L37 11 22.5 22z" fill="#fff" />
+  </g>
 </svg>

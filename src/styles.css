@@ -9,15 +9,20 @@
 }
 
 /* Room for the whole sign: bigger lettering and two more facts. */
-@custom-variant tall (@media (min-height: 780px));
+@custom-variant tall (@media (min-height: 820px));
+/* Most phone browsers: tighter spacing, so the photo keeps its height. */
+@custom-variant short (@media (max-height: 720px));
 
-/* Colors from US road signs: guide-sign green, warning yellow, concrete and asphalt. */
+/* Signs stand against the sky; cars and controls are on the road. See BRAND.md. */
 @theme {
   --font-sans: 'Overpass', system-ui, sans-serif;
-  --color-concrete: #d9e0e4;
+  --color-sky: #cde0eb;
   --color-asphalt: #2b3136;
   --color-slate: #4a555d;
+  --color-gravel: #c5d0d7;
   --color-guide: #00634a;
+  --color-go: #00805f;
+  --color-reflector: #5fd3a8;
   --color-caution: #ffcc00;
   --radius-sign: 1.25rem;
 }
@@ -34,7 +39,7 @@
   }
 
   body {
-    background: var(--color-concrete);
+    background: var(--color-sky);
     color: var(--color-asphalt);
     /* Stops a drag on the card from also pulling the page to refresh. */
     overscroll-behavior-y: contain;
@@ -47,8 +52,12 @@
 }
 
 :where(a, button, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-asphalt);
+  outline: 3px solid currentColor;
   outline-offset: 4px;
+}
+
+.road :focus-visible {
+  outline-color: white;
 }
 
 /* A guide sign: green, with the white line set in from the edge. */
@@ -65,4 +74,145 @@
   border: 2px solid white;
   border-radius: calc(var(--radius-sign) - 0.375rem);
   pointer-events: none;
+}
+
+/* The same line on the answers that slide over it, in the colors those signs have. */
+.answer::after {
+  content: '';
+  position: absolute;
+  inset: 0.375rem;
+  border: 2px solid currentColor;
+  border-radius: calc(var(--radius-sign) - 0.375rem);
+}
+
+/* The road runs the full width of the window, with a painted line along its edge. */
+.road {
+  position: relative;
+  color: white;
+}
+
+.road::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--road-rise, 0px) * -1) auto 0 50%;
+  width: 100vw;
+  translate: -50%;
+  background: linear-gradient(
+    var(--color-asphalt) 0.75rem,
+    white 0.75rem 0.9375rem,
+    var(--color-asphalt) 0.9375rem
+  );
+}
+
+/*
+ * The model name is as big as its length lets it be, like the lettering on a real sign. A wide
+ * photo leaves a taller sign, so a short name such as 911 grows into that room.
+ */
+.model-name {
+  /* The column in SwipeScreen, less its padding and the sign's. Cheaper than a container query. */
+  --line: calc(min(100vw, 26rem) - 5rem);
+  --biggest: 2.5rem;
+  --room: calc((0.75 - var(--photo-shape)) * 0.75 * var(--line));
+
+  @media (min-width: 360px) and (min-height: 640px) {
+    --biggest: calc(2.5rem + var(--room));
+  }
+
+  @media (min-width: 360px) and (min-height: 820px) {
+    --biggest: calc(4.5rem + var(--room));
+  }
+
+  font-size: min(var(--biggest), var(--line) / (var(--letters) * 0.6));
+}
+
+/*
+ * The answer rises over the sign as the card is dragged, and covers it when letting go will count.
+ * --drag runs from -1, a pass, to 1, a like. DeckCard sets it while the finger moves.
+ */
+.answer {
+  transform: translateY(calc(101% - clamp(0, var(--drag, 0) * var(--side), 1) * 101%));
+}
+
+[data-leaving='true'] .answer-like,
+[data-leaving='false'] .answer-pass {
+  transform: none;
+  transition: transform 0.13s ease-out;
+}
+
+/* Once, on a first visit: the card leans each way to show what a swipe does. */
+.hint {
+  animation: lean 2.4s 1s ease-in-out;
+}
+
+.hint .answer-like {
+  animation: peek-like 2.4s 1s ease-in-out;
+}
+
+.hint .answer-pass {
+  animation: peek-pass 2.4s 1s ease-in-out;
+}
+
+@keyframes lean {
+  22%,
+  30% {
+    transform: translateX(1.25rem) rotate(1deg);
+  }
+  50% {
+    transform: none;
+  }
+  72%,
+  80% {
+    transform: translateX(-1.25rem) rotate(-1deg);
+  }
+}
+
+@keyframes peek-like {
+  22%,
+  30% {
+    transform: translateY(18%);
+  }
+  50% {
+    transform: translateY(101%);
+  }
+}
+
+@keyframes peek-pass {
+  50% {
+    transform: translateY(101%);
+  }
+  72%,
+  80% {
+    transform: translateY(18%);
+  }
+}
+
+/* The finished sign: each body style drives up to its place. */
+.arrive {
+  animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-9rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint,
+  .hint .answer,
+  .arrive {
+    animation: none;
+  }
+
+  .answer {
+    transform: none;
+    opacity: clamp(0, var(--drag, 0) * var(--side), 1);
+  }
+
+  [data-leaving='true'] .answer-like,
+  [data-leaving='false'] .answer-pass {
+    opacity: 1;
+    transition: none;
+  }
 }
