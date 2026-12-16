@@ -1,3 +1,9 @@
+# Everything comes from this site, and no other site may show it in a frame. The browser tests run with
+# these too; see vite.config.ts. Images can be data: for the tiny backdrops behind wide photos.
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
 # A day and not longer, because this also covers "not found". Phones keep the good files themselves:
 # the service worker saves them, and their addresses change when they do.
 /assets/*

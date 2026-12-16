@@ -1,14 +1,12 @@
 #!/bin/sh
-# Format staged files with Prettier, then re-stage them.
+# Format staged files with Prettier, then re-stage them. A file that is only partly staged is left
+# alone, because staging it again would commit the rest of it too. CI checks the formatting of all.
 set -e
 
-staged=$(git diff --cached --name-only --diff-filter=ACMR)
-if [ -z "$staged" ]; then
-  exit 0
-fi
-
 git diff --cached --name-only --diff-filter=ACMR -z |
-  xargs -0 npx prettier --ignore-unknown --write
-
-git diff --cached --name-only --diff-filter=ACMR -z |
-  xargs -0 git add
+  xargs -0 -r sh -c '
+    for file; do
+      if git diff --quiet -- "$file"; then printf "%s\0" "$file"
+      else echo "Not formatted, since it is only partly staged: $file" >&2; fi
+    done' sh |
+  xargs -0 -r sh -c 'npx prettier --ignore-unknown --write "$@" && git add -- "$@"' sh
