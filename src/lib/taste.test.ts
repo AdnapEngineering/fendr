@@ -149,7 +149,7 @@ describe('results', () => {
     expect(style).toMatchObject({ body: 'truck', seen: 4, liked: trucks.map(t => t.car) });
     expect(style!.suggestions.map(s => s.car.id).sort()).toEqual([
       'chevrolet-silverado-1500',
-      'tesla-cybertruck',
+      'nissan-frontier',
     ]);
     for (const { traits, like } of style!.suggestions) {
       for (const trait of traits) expect(like!.traits).toContain(trait);

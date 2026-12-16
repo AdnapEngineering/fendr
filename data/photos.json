@@ -98,14 +98,14 @@
     "width": 960,
     "height": 602
   },
-  "cadillac-escalade": {
-    "file": "2025 Cadillac Escalade ESV, front 8.21.25.jpg",
-    "author": "Kevauto",
+  "kia-telluride": {
+    "file": "2027 Kia Telluride S in Midnight Lake Blue, front left.jpg",
+    "author": "Mr.choppers",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Cadillac_Escalade_ESV,_front_8.21.25.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2027_Kia_Telluride_S_in_Midnight_Lake_Blue,_front_left.jpg",
     "width": 960,
-    "height": 599
+    "height": 605
   },
   "lexus-rx": {
     "file": "2023 Lexus RX 350 Executive Package in Iridium, Front Left, 01-16-2023.jpg",
@@ -152,14 +152,14 @@
     "width": 960,
     "height": 601
   },
-  "mercedes-benz-g-class": {
-    "file": "Mercedes-Benz G 580 with EQ Technology DSC 8256.jpg",
-    "author": "Alexander Migl",
+  "ford-bronco-sport": {
+    "file": "2023 Ford Bronco Sport Heritage in Robin's Egg Blue, Front Left, 04-05-2023.jpg",
+    "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G_580_with_EQ_Technology_DSC_8256.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Ford_Bronco_Sport_Heritage_in_Robin%27s_Egg_Blue,_Front_Left,_04-05-2023.jpg",
     "width": 960,
-    "height": 642
+    "height": 573
   },
   "jeep-grand-cherokee": {
     "file": "2022 Jeep Grand Cherokee Summit Reserve 4x4 in Bright White, Front Left, 01-16-2022.jpg",
@@ -215,14 +215,14 @@
     "width": 960,
     "height": 552
   },
-  "tesla-cybertruck": {
-    "file": "2024 Tesla Cybertruck, front left, 07-27-2024.jpg",
-    "author": "Cutlass",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Tesla_Cybertruck,_front_left,_07-27-2024.jpg",
+  "nissan-frontier": {
+    "file": "Nissan Frontier (D41) Pro-4X Automesse Ludwigsburg 2022 1X7A5885.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nissan_Frontier_(D41)_Pro-4X_Automesse_Ludwigsburg_2022_1X7A5885.jpg",
     "width": 960,
-    "height": 554
+    "height": 581
   },
   "toyota-camry": {
     "file": "2025 Toyota Camry LE, front left, 05-24-2025.jpg",
@@ -269,14 +269,14 @@
     "width": 960,
     "height": 527
   },
-  "lucid-air": {
-    "file": "2022 Lucid Air Grand Touring in Zenith Red, front left.jpg",
-    "author": "Mr.choppers",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Lucid_Air_Grand_Touring_in_Zenith_Red,_front_left.jpg",
+  "honda-accord": {
+    "file": "2024 Honda Accord EX, front left, 03-21-2026.jpg",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Honda_Accord_EX,_front_left,_03-21-2026.jpg",
     "width": 960,
-    "height": 499
+    "height": 584
   },
   "volkswagen-golf-gti": {
     "file": "2025 Volkswagen Golf GTI Autobahn in Oryx White Pearl, front right, 2025-05-18.jpg",
@@ -341,14 +341,14 @@
     "width": 960,
     "height": 585
   },
-  "porsche-911": {
-    "file": "Porsche 992 Carrera S coupe IMG 5832.jpg",
-    "author": "Alexander Migl",
+  "bmw-2-series": {
+    "file": "BMW M240i xDrive (G42).jpg",
+    "author": "Tokumeigakarinoaoshima",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porsche_992_Carrera_S_coupe_IMG_5832.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_M240i_xDrive_(G42).jpg",
     "width": 960,
-    "height": 455
+    "height": 720
   },
   "toyota-gr86": {
     "file": "2022 Toyota GR86 Premium in Halo, Front Right, 04-10-2022.jpg",
@@ -359,14 +359,14 @@
     "width": 960,
     "height": 639
   },
-  "chevrolet-corvette": {
-    "file": "2023 Chevrolet Corvette Stingray, front right, 06-01-2024.jpg",
+  "chevrolet-camaro": {
+    "file": "2017 Chevrolet Camaro 2LT coupe with RS package, front left, 05-24-2025.jpg",
     "author": "MercurySable99",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Chevrolet_Corvette_Stingray,_front_right,_06-01-2024.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Chevrolet_Camaro_2LT_coupe_with_RS_package,_front_left,_05-24-2025.jpg",
     "width": 960,
-    "height": 611
+    "height": 553
   },
   "dodge-challenger": {
     "file": "2017 Dodge Challenger SXT in Octane Red Pearl Coat, Front Left, 05-13-2022.jpg",
@@ -422,23 +422,23 @@
     "width": 960,
     "height": 553
   },
-  "porsche-718-boxster": {
-    "file": "Porsche 718 Boxster GTS 4.0 1X7A0320.jpg",
-    "author": "Alexander Migl",
+  "mini-convertible": {
+    "file": "2016 MINI Convertible Cooper in Caribbean Aqua Metallic, front left (Queen Street 2023).jpg",
+    "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porsche_718_Boxster_GTS_4.0_1X7A0320.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2016_MINI_Convertible_Cooper_in_Caribbean_Aqua_Metallic,_front_left_(Queen_Street_2023).jpg",
     "width": 960,
-    "height": 484
+    "height": 575
   },
-  "mercedes-benz-cle-cabriolet": {
-    "file": "Mercedes-Benz CLE 300 4MATIC Cabriolet AMG Line (A 236) – f 08122024.jpg",
-    "author": "© M 93",
-    "license": "CC BY-SA 3.0 de",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_CLE_300_4MATIC_Cabriolet_AMG_Line_(A_236)_%E2%80%93_f_08122024.jpg",
+  "bmw-4-series-convertible": {
+    "file": "2025 BMW 4-Series 430i Convertible M Sport.jpg",
+    "author": "Chanokchon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_BMW_4-Series_430i_Convertible_M_Sport.jpg",
     "width": 960,
-    "height": 456
+    "height": 540
   },
   "volkswagen-golf-sportwagen": {
     "file": "2019 Volkswagen Golf SportWagen Highline 4Motion in Pure White, Front Left, 05-20-2023.jpg",
@@ -476,23 +476,23 @@
     "width": 960,
     "height": 639
   },
-  "porsche-taycan-cross-turismo": {
-    "file": "2024 Porsche Taycan Cross Turismo DSC 7028.jpg",
-    "author": "Alexander Migl",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Porsche_Taycan_Cross_Turismo_DSC_7028.jpg",
+  "toyota-crown-signia": {
+    "file": "2025 Toyota Crown Signia Hybrid Limited (United States) front view.png",
+    "author": "Autosdeprimera",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Toyota_Crown_Signia_Hybrid_Limited_(United_States)_front_view.png",
     "width": 960,
-    "height": 475
+    "height": 576
   },
-  "audi-a6-allroad": {
-    "file": "2020 Audi A6 Allroad.jpg",
-    "author": "Calreyn88",
+  "audi-a4-allroad": {
+    "file": "2018 Audi A4 Allroad Quattro Front.jpg",
+    "author": "Vauxford",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Audi_A6_Allroad.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_Audi_A4_Allroad_Quattro_Front.jpg",
     "width": 960,
-    "height": 441
+    "height": 571
   },
   "honda-odyssey": {
     "file": "2025 Honda Odyssey front view.jpg",

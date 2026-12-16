@@ -9,6 +9,10 @@ it('covers every body style', () => {
   expect(BODY_STYLES.filter(body => !catalog.some(car => car.body === body))).toEqual([]);
 });
 
+it('leaves out cars that start over $70k, which few people here would buy', () => {
+  expect(catalog.filter(car => car.price === 4).map(car => car.id)).toEqual([]);
+});
+
 it('gives every car a versioned photo address and a credit', () => {
   for (const car of catalog) {
     expect(car.photoUrl).toMatch(/^\/photos\/[a-z0-9-]+\.avif\?v=[0-9a-f]{8}$/);
