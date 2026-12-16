@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { Car } from '../lib/catalog';
-import { BODY_LABELS, fuelLabel, priceLabel, yearsLabel } from '../lib/labels';
+import { BODY_LABELS, fuelLabel, priceLabel, priceTerm, yearsLabel } from '../lib/labels';
 import { LikeIcon, PassIcon } from './icons';
 
 /** A line on the sign. A roomy one only shows on screens tall enough to hold it. */
@@ -73,12 +73,12 @@ export const CarCard = memo(function CarCard({
         </h2>
         <dl className="mt-3 text-[1.0625rem] leading-snug tall:mt-5 tall:grid tall:gap-1.5 tall:text-lg">
           <Fact label={BODY_LABELS[car.body]} value={yearsLabel(car)} />
-          <Fact label="Price when new" value={priceLabel(car.price)} />
-          <Fact label="Seats" value={`Up to ${car.seats}`} roomy />
+          <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
+          <Fact label="Seats, at most" value={String(car.seats)} roomy />
           <Fact label="Runs on" value={fuelLabel(car.fuels)} roomy />
         </dl>
-        <p className="mt-auto truncate pt-3 text-xs">
-          Photo: {car.photo.author}, {car.photo.license}
+        <p className="mt-auto pt-3 text-xs leading-tight">
+          {car.photoYear} model shown. Photo: {car.photo.author}, {car.photo.license}
         </p>
       </div>
     </div>

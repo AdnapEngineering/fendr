@@ -63,7 +63,7 @@
       }
     ],
     "unverified": [],
-    "note": "The seven-seat option was dropped for 2025; the photo shows the pre-2025 look."
+    "note": "The seven-seat option was dropped for 2025, so the version in the photo may only seat five."
   },
   "genesis-gv70": {
     "sources": [
@@ -482,7 +482,7 @@
       }
     ],
     "unverified": [],
-    "note": "The two-door in the photo seats four; the four-door Cooper seats five."
+    "note": "The two-door in the photo seats four. A four-door Cooper seats five."
   },
   "mazda-3": {
     "sources": [
@@ -891,5 +891,15 @@
     ],
     "unverified": [],
     "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "subaru-outback": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/subaru/outback",
+        "fields": ["firstYear", "lastYear", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["body"],
+    "note": "Car and Driver calls it a wagon. Listed as an SUV because the 2026 redesign looks like one."
   }
 }

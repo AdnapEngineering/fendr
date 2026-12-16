@@ -35,14 +35,23 @@
     "width": 960,
     "height": 502
   },
-  "tesla-model-y": {
-    "file": "2024 Tesla Model Y Long Range, front left, 08-21-2026.jpg",
-    "author": "BuickRiviera99",
+  "subaru-outback": {
+    "file": "2026 Subaru Outback Wilderness, front left, 05-24-2026.jpg",
+    "author": "MercurySable99",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Tesla_Model_Y_Long_Range,_front_left,_08-21-2026.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026_Subaru_Outback_Wilderness,_front_left,_05-24-2026.jpg",
     "width": 960,
-    "height": 477
+    "height": 641
+  },
+  "tesla-model-y": {
+    "file": "Tesla Model Y (Juniper, facelift) (front three-quarter view) at Tesla Osaka Ibaraki.jpg",
+    "author": "Aos.1905",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tesla_Model_Y_(Juniper,_facelift)_(front_three-quarter_view)_at_Tesla_Osaka_Ibaraki.jpg",
+    "width": 960,
+    "height": 540
   },
   "genesis-gv70": {
     "file": "2023 Genesis GV70 Advance 2.5T in Vik Black, Front Right, 09-04-2022.jpg",
@@ -63,20 +72,20 @@
     "height": 594
   },
   "chevrolet-tahoe": {
-    "file": "2022 Chevrolet Tahoe RST, front 3.7.22.jpg",
+    "file": "25 Chevrolet Tahoe High Country.jpg",
+    "author": "HJUdall",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:25_Chevrolet_Tahoe_High_Country.jpg",
+    "width": 960,
+    "height": 720
+  },
+  "volvo-xc90": {
+    "file": "2025 Volvo XC90 (facelift), front 4.11.25.jpg",
     "author": "Kevauto",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Chevrolet_Tahoe_RST,_front_3.7.22.jpg",
-    "width": 960,
-    "height": 585
-  },
-  "volvo-xc90": {
-    "file": "2024 Volvo XC90 B6 Inscription AWD MHEV in Crystal White Pearl, front left, 06-21-2024.jpg",
-    "author": "Ethan Llamas",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Volvo_XC90_B6_Inscription_AWD_MHEV_in_Crystal_White_Pearl,_front_left,_06-21-2024.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Volvo_XC90_(facelift),_front_4.11.25.jpg",
     "width": 960,
     "height": 660
   },
@@ -162,22 +171,22 @@
     "height": 620
   },
   "ford-f-150": {
-    "file": "2021 Ford F-150 SuperCrew, front 4.28.21.jpg",
-    "author": "Kevauto",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_Ford_F-150_SuperCrew,_front_4.28.21.jpg",
+    "file": "2024 Ford F-150 King Ranch front view.jpg",
+    "author": "Deathpallie325",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Ford_F-150_King_Ranch_front_view.jpg",
     "width": 960,
-    "height": 552
+    "height": 540
   },
   "rivian-r1t": {
-    "file": "2022 Rivian R1T (in Glacier White), front 6.21.22.jpg",
-    "author": "Kevauto",
+    "file": "2025 Rivian R1T Adventure in LA Silver with the Road Trip Package, front left.jpg",
+    "author": "Mr.choppers",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Rivian_R1T_(in_Glacier_White),_front_6.21.22.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Rivian_R1T_Adventure_in_LA_Silver_with_the_Road_Trip_Package,_front_left.jpg",
     "width": 960,
-    "height": 515
+    "height": 583
   },
   "toyota-tacoma": {
     "file": "2024 Toyota Tacoma TRD Sport front view.jpg",
@@ -198,13 +207,13 @@
     "height": 638
   },
   "ram-1500": {
-    "file": "2019 Ram 1500 Laramie, front 2.26.20.jpg",
-    "author": "Kevauto",
+    "file": "2025 RAM 1500 eTorque Crew Cab Short Box Off-Roader Value Package in Forged Blue Metallic, front left, 2025-08-24.jpg",
+    "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_Ram_1500_Laramie,_front_2.26.20.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_RAM_1500_eTorque_Crew_Cab_Short_Box_Off-Roader_Value_Package_in_Forged_Blue_Metallic,_front_left,_2025-08-24.jpg",
     "width": 960,
-    "height": 512
+    "height": 552
   },
   "tesla-cybertruck": {
     "file": "2024 Tesla Cybertruck, front left, 07-27-2024.jpg",
@@ -243,13 +252,13 @@
     "height": 720
   },
   "honda-civic": {
-    "file": "2022 Honda Civic Touring in Lunar Silver Metallic, Front Left, 05-10-2022.jpg",
+    "file": "2025 Honda Civic Sport Touring Hybrid in Blue Lagoon, front left, 2024-09-24.jpg",
     "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Honda_Civic_Touring_in_Lunar_Silver_Metallic,_Front_Left,_05-10-2022.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Honda_Civic_Sport_Touring_Hybrid_in_Blue_Lagoon,_front_left,_2024-09-24.jpg",
     "width": 960,
-    "height": 501
+    "height": 514
   },
   "chrysler-300": {
     "file": "2017 Chrysler 300C Platinum AWD in Granite Crystal Metallic, front left, 2024-10-28.jpg",
@@ -270,13 +279,13 @@
     "height": 499
   },
   "volkswagen-golf-gti": {
-    "file": "2022 Volkswagen Golf GTI in Oryx White Pearl, Front Left, 04-24-2022.jpg",
+    "file": "2025 Volkswagen Golf GTI Autobahn in Oryx White Pearl, front right, 2025-05-18.jpg",
     "author": "Elise240SX",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Volkswagen_Golf_GTI_in_Oryx_White_Pearl,_Front_Left,_04-24-2022.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Volkswagen_Golf_GTI_Autobahn_in_Oryx_White_Pearl,_front_right,_2025-05-18.jpg",
     "width": 960,
-    "height": 526
+    "height": 574
   },
   "toyota-prius": {
     "file": "2023 Toyota Prius Limited in Cutting Edge Silver, Front Right.jpg",
@@ -306,13 +315,13 @@
     "height": 679
   },
   "fiat-500e": {
-    "file": "Fiat 500 42 kWh (2021) (52207506273).jpg",
-    "author": "Charles from Port Chester, New York",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiat_500_42_kWh_(2021)_(52207506273).jpg",
+    "file": "Fiat 500e La Prima – f 15022025.jpg",
+    "author": "© M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiat_500e_La_Prima_%E2%80%93_f_15022025.jpg",
     "width": 960,
-    "height": 720
+    "height": 558
   },
   "kia-soul": {
     "file": "2020 Kia Soul EX in Space Green, front left, 2023-08-17.jpg",
@@ -486,22 +495,22 @@
     "height": 441
   },
   "honda-odyssey": {
-    "file": "2018 Honda Odyssey Touring 3.5L, front 8.18.19.jpg",
+    "file": "2025 Honda Odyssey front view.jpg",
+    "author": "Deathpallie325",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Honda_Odyssey_front_view.jpg",
+    "width": 960,
+    "height": 540
+  },
+  "chrysler-pacifica": {
+    "file": "2022 Chrysler Pacifica Touring L (facelift), front 6.17.23.jpg",
     "author": "Kevauto",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_Honda_Odyssey_Touring_3.5L,_front_8.18.19.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Chrysler_Pacifica_Touring_L_(facelift),_front_6.17.23.jpg",
     "width": 960,
-    "height": 521
-  },
-  "chrysler-pacifica": {
-    "file": "2020 Chrysler Pacifica Touring-L in Bright White, front left.jpg",
-    "author": "Mr.choppers",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Chrysler_Pacifica_Touring-L_in_Bright_White,_front_left.jpg",
-    "width": 960,
-    "height": 591
+    "height": 520
   },
   "kia-carnival": {
     "file": "2025 Kia Carnival Hybrid EX, front right, 10-12-2025.jpg",

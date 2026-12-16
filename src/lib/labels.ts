@@ -21,7 +21,11 @@ export function yearsLabel({ firstYear, lastYear }: Pick<Car, 'firstYear' | 'las
 
 const PRICES = { 1: 'Under $30k', 2: '$30k to $45k', 3: '$45k to $70k', 4: 'Over $70k' } as const;
 
-/** Rough starting price when new. */
+/** What the price means: today's for a car still sold new, the original one for the rest. */
+export const priceTerm = ({ lastYear }: Pick<Car, 'lastYear'>): string =>
+  lastYear === null ? 'Starts around' : 'Price when new';
+
+/** Rough starting price. */
 export const priceLabel = (price: Car['price']): string => PRICES[price];
 
 /** "Gas", "Gas or hybrid", "Gas, hybrid or diesel". */

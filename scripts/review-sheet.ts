@@ -4,7 +4,7 @@ import { cars } from '../data/cars';
 import photos from '../data/photos.json';
 import sources from '../data/sources.json';
 import { BODY_STYLES, buildCatalog, type CatalogCar } from '../src/lib/catalog';
-import { BODY_LABELS, fuelLabel, priceLabel, yearsLabel } from '../src/lib/labels';
+import { BODY_LABELS, fuelLabel, priceLabel, priceTerm, yearsLabel } from '../src/lib/labels';
 
 // Writes every car to one page that opens straight from disk, for spotting bad photos or tags.
 const OUTPUT = 'review-sheet.html';
@@ -51,10 +51,11 @@ function card(car: CatalogCar): string {
   const photo = readFileSync(`public/photos/${car.id}.avif`).toString('base64');
   const rows = [
     ['Years', yearsLabel(car)],
+    ['Photo shows', `${car.photoYear} model`],
     ['Size', car.size],
-    ['Seats', String(car.seats)],
+    ['Seats, at most', String(car.seats)],
     ['Fuels', fuelLabel(car.fuels)],
-    ['Price', priceLabel(car.price)],
+    [priceTerm(car), priceLabel(car.price)],
     ['Traits', car.traits.join(', ')],
     ['Alt text', car.photoAlt],
   ];
