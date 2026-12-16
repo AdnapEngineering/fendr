@@ -20,7 +20,7 @@
 
 ## Stack
 
-- React 19, Vite, TypeScript, Tailwind, `vite-plugin-pwa`, `motion` for dragging
+- React 19, Vite, TypeScript, Tailwind, `vite-plugin-pwa`
 - Cloudflare for hosting and a small API; Turso for anonymous like totals only
 - The catalog is built from `data/cars.ts`, not the database
 - Test: `npm test`, `npm run test:e2e` Typecheck: `npm run check` Format: `npm run format:check`
@@ -49,6 +49,10 @@
 - Top 10 matches are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
 - Photos are committed, because builds must not depend on Wikimedia; trade-off: a larger repo
 - Totals start at a minimum number of votes, because "100% liked this" from one person is misleading
+
+- Dragging is hand-written, because an animation library was 39% of the JavaScript for one gesture; trade-off: more of our own code, covered by browser tests
+- The first photo loads alone, then three at a time, because loading seven together made the first a second slower on slow 4G
+- Photos are AVIF, because they are about half the size of WebP here; trade-off: iPhones need iOS 16.4 or later, which Tailwind already requires
 
 ## Risks
 

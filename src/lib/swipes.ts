@@ -1,15 +1,30 @@
-import * as z from 'zod/mini';
-
 const KEY = 'fendr:swipes';
 
-const savedSchema = z.object({
-  version: z.literal(1),
+export type Swipe = { car: string; liked: boolean; at: number };
+type Saved = {
+  version: 1;
   /** Fixes the deck's order, so a reload shows the same next car. */
-  seed: z.number(),
-  swipes: z.array(z.object({ car: z.string(), liked: z.boolean(), at: z.number() })),
-});
+  seed: number;
+  swipes: Swipe[];
+};
 
-export type Swipe = z.infer<typeof savedSchema>['swipes'][number];
+// Checked by hand because this is the only thing the browser has to check, and a schema library
+// would add 5 KB to every first visit.
+function isSaved(value: unknown): value is Saved {
+  const saved = value as Partial<Saved> | null;
+  return (
+    saved?.version === 1 &&
+    typeof saved.seed === 'number' &&
+    Array.isArray(saved.swipes) &&
+    saved.swipes.every(
+      (swipe: Partial<Swipe> | null) =>
+        typeof swipe?.car === 'string' &&
+        typeof swipe.liked === 'boolean' &&
+        typeof swipe.at === 'number'
+    )
+  );
+}
+
 export type SwipeState = {
   seed: number;
   swipes: Swipe[];
@@ -30,8 +45,8 @@ export function createSwipeStore(getStorage: () => Storage) {
   function read(): SwipeState {
     try {
       const text = getStorage().getItem(KEY);
-      const saved = text ? savedSchema.safeParse(JSON.parse(text)) : null;
-      if (saved?.success) return { seed: saved.data.seed, swipes: saved.data.swipes, saved: true };
+      const saved: unknown = text ? JSON.parse(text) : null;
+      if (isSaved(saved)) return { seed: saved.seed, swipes: saved.swipes, saved: true };
     } catch (error) {
       // Unreadable JSON is treated like no swipes at all; anything else means storage is blocked.
       if (!(error instanceof SyntaxError)) return { seed: newSeed(), swipes: [], saved: false };

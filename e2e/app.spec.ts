@@ -69,6 +69,26 @@ test.describe('swiping', () => {
     await expect(page.getByText(`3 of ${cars.length} cars seen, 2 liked`)).toBeVisible();
   });
 
+  test('swiped cards leave the page', async ({ page }) => {
+    for (let i = 0; i < 3; i++) await button(page, 'Like').click();
+    await expect(page.locator('.guide-sign')).toHaveCount(2);
+  });
+
+  test('undo works while the card is still flying away', async ({ page }) => {
+    const first = await carName(page);
+    await page.evaluate(() => {
+      const press = (name: string) =>
+        [...document.querySelectorAll('button')].find(b => b.textContent === name)!.click();
+      press('Like');
+      setTimeout(() => press('Undo'), 60);
+    });
+    await expect(button(page, 'Undo')).toBeDisabled();
+    expect(await carName(page)).toBe(first);
+    await expect.poll(async () => Math.round((await topCard(page).boundingBox())!.x)).toBe(16);
+    await touchDrag(page, 150);
+    await expect(page.getByText(`1 of ${cars.length} cars seen, 1 liked`)).toBeVisible();
+  });
+
   test('quick taps each count once', async ({ page }) => {
     for (let i = 0; i < 8; i++) await button(page, i % 2 ? 'Pass' : 'Like').click({ delay: 0 });
     await expect(page.getByText(`8 of ${cars.length} cars seen, 4 liked`)).toBeVisible();
@@ -174,6 +194,33 @@ test('opens and swipes offline after a visit', async ({ page, context }) => {
   await button(page, 'Like').click();
   await expect(page.getByText(`1 of ${cars.length} cars seen, 1 liked`)).toBeVisible();
   await expect.poll(() => photosLoaded(page)).toBe(true);
+});
+
+test('the first photo loads before any other is asked for', async ({ page }) => {
+  const asked: string[] = [];
+  let release = () => {};
+  const held = new Promise<void>(resolve => (release = resolve));
+  await page.route('**/photos/**', async route => {
+    asked.push(route.request().url());
+    if (asked.length === 1) await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  await expect(topCard(page)).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(asked).toHaveLength(1);
+
+  release();
+  // The next card and five more after it.
+  await expect.poll(() => new Set(asked).size).toBe(7);
+});
+
+test('a photo that fails to load does not stop the swiping', async ({ page }) => {
+  await page.route('**/photos/**', route => route.abort());
+  await page.goto('/');
+  await button(page, 'Like').click();
+  await touchDrag(page, 150);
+  await expect(page.getByText(`2 of ${cars.length} cars seen, 2 liked`)).toBeVisible();
 });
 
 test('can be installed', async ({ page, request }) => {

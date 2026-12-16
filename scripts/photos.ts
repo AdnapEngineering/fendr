@@ -8,6 +8,9 @@ const API = 'https://commons.wikimedia.org/w/api.php';
 const HEADERS = { 'User-Agent': 'fendr-photo-builder/1.0' };
 /** Sharp on a phone-width card without making the offline download heavy. */
 const WIDTH = 960;
+/** Busy photos are compressed harder until they fit, so no card is much slower than the rest. */
+const MAX_BYTES = 70_000;
+const QUALITIES = [52, 46, 40, 34];
 
 type Car = Pick<CarInput, 'id' | 'photoFile'>;
 type ImageInfo = {
@@ -47,8 +50,23 @@ async function getWithRetry(url: string, fetchFn: typeof fetch, waitMs: number):
   }
 }
 
+async function compress(original: Buffer) {
+  const resized = sharp(original)
+    .autoOrient()
+    .resize(WIDTH, undefined, { withoutEnlargement: true });
+  let image;
+  for (const quality of QUALITIES) {
+    image = await resized
+      .clone()
+      .avif({ quality, effort: 6 })
+      .toBuffer({ resolveWithObject: true });
+    if (image.data.length <= MAX_BYTES) break;
+  }
+  return image!;
+}
+
 /**
- * Downloads each car's Commons photo as a resized WebP and returns the credit for every car.
+ * Downloads each car's Commons photo as a resized AVIF and returns the credit for every car.
  * Cars already downloaded keep their file and credit. Unlike a decorative image, a missing photo
  * leaves a blank card, so any failure throws, after the other cars have been tried.
  */
@@ -62,13 +80,15 @@ export async function buildPhotos(
   const problems: string[] = [];
 
   for (const { id, photoFile } of cars) {
-    const path = join(dir, `${id}.webp`);
+    const path = join(dir, `${id}.avif`);
     const kept = existing[id];
     if (kept?.file === photoFile && existsSync(path)) {
       photos[id] = kept;
       continue;
     }
     try {
+      // Wikimedia turns away clients that ask too quickly.
+      await new Promise(resolve => setTimeout(resolve, waitMs / 2));
       const query = new URLSearchParams({
         action: 'query',
         format: 'json',
@@ -91,11 +111,7 @@ export async function buildPhotos(
       if (!author) throw new Error('no author given');
 
       const original = await (await getWithRetry(info.thumburl, fetchFn, waitMs)).arrayBuffer();
-      const image = await sharp(Buffer.from(original))
-        .autoOrient()
-        .resize(WIDTH, undefined, { withoutEnlargement: true })
-        .webp({ quality: 74 })
-        .toBuffer({ resolveWithObject: true });
+      const image = await compress(Buffer.from(original));
       await writeFile(path, image.data);
       photos[id] = {
         file: photoFile,
@@ -111,9 +127,9 @@ export async function buildPhotos(
     }
   }
 
-  const wanted = new Set(cars.map(car => `${car.id}.webp`));
+  const wanted = new Set(cars.map(car => `${car.id}.avif`));
   for (const file of await readdir(dir)) {
-    if (file.endsWith('.webp') && !wanted.has(file)) await rm(join(dir, file));
+    if (/\.(avif|webp)$/.test(file) && !wanted.has(file)) await rm(join(dir, file));
   }
   return { photos, problems };
 }

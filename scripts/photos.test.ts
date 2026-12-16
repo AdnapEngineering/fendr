@@ -49,7 +49,7 @@ describe('buildPhotos', () => {
     const { photos, problems } = await buildPhotos(
       [car],
       {},
-      { dir, fetchFn: await commons(meta()) }
+      { dir, fetchFn: await commons(meta()), waitMs: 0 }
     );
     expect(problems).toEqual([]);
     expect(photos['ford-bronco']).toMatchObject({
@@ -59,24 +59,28 @@ describe('buildPhotos', () => {
       width: 960,
       height: 600,
     });
-    expect(existsSync(join(dir, 'ford-bronco.webp'))).toBe(true);
+    expect(existsSync(join(dir, 'ford-bronco.avif'))).toBe(true);
   });
 
   it('reports a photo that is not on Commons', async () => {
     const fetchFn = await commons({ query: { pages: [{ missing: true }] } });
-    const { photos, problems } = await buildPhotos([car], {}, { dir, fetchFn });
+    const { photos, problems } = await buildPhotos([car], {}, { dir, fetchFn, waitMs: 0 });
     expect(problems).toEqual(['ford-bronco: not found on Commons']);
     expect(photos).toEqual({});
   });
 
   it('refuses a license that does not allow reuse', async () => {
     const fetchFn = await commons(meta('Fair use'));
-    expect((await buildPhotos([car], {}, { dir, fetchFn })).problems[0]).toMatch(/not allowed/);
+    expect((await buildPhotos([car], {}, { dir, fetchFn, waitMs: 0 })).problems[0]).toMatch(
+      /not allowed/
+    );
   });
 
   it('refuses a photo with no author to credit', async () => {
     const fetchFn = await commons(meta('CC BY 4.0', ' '));
-    expect((await buildPhotos([car], {}, { dir, fetchFn })).problems[0]).toMatch(/no author/);
+    expect((await buildPhotos([car], {}, { dir, fetchFn, waitMs: 0 })).problems[0]).toMatch(
+      /no author/
+    );
   });
 
   it('retries when Wikimedia is busy', async () => {
@@ -88,13 +92,13 @@ describe('buildPhotos', () => {
   });
 
   it('does not download a photo it already has, and removes ones no car uses', async () => {
-    const first = await buildPhotos([car], {}, { dir, fetchFn: await commons(meta()) });
-    writeFileSync(join(dir, 'old-car.webp'), '');
+    const first = await buildPhotos([car], {}, { dir, fetchFn: await commons(meta()), waitMs: 0 });
+    writeFileSync(join(dir, 'old-car.avif'), '');
     const fetchFn = await commons(meta());
-    const second = await buildPhotos([car], first.photos, { dir, fetchFn });
+    const second = await buildPhotos([car], first.photos, { dir, fetchFn, waitMs: 0 });
     expect(fetchFn).not.toHaveBeenCalled();
     expect(second.photos).toEqual(first.photos);
-    expect(existsSync(join(dir, 'old-car.webp'))).toBe(false);
+    expect(existsSync(join(dir, 'old-car.avif'))).toBe(false);
   });
 });
 

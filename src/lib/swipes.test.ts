@@ -54,13 +54,17 @@ describe('swipe store', () => {
     expect(store.get().seed).not.toBe(seed);
   });
 
-  it.each(['not json', '{"version":2}', '{"version":1,"seed":1,"swipes":[{"car":5}]}'])(
-    'starts fresh when the saved data is unreadable: %s',
-    text => {
-      const store = createSwipeStore(() => memoryStorage(text));
-      expect(store.get()).toMatchObject({ swipes: [], saved: true });
-    }
-  );
+  it.each([
+    'not json',
+    'null',
+    '7',
+    '{"version":1,"seed":1,"swipes":[null]}',
+    '{"version":2}',
+    '{"version":1,"seed":1,"swipes":[{"car":5}]}',
+  ])('starts fresh when the saved data is unreadable: %s', text => {
+    const store = createSwipeStore(() => memoryStorage(text));
+    expect(store.get()).toMatchObject({ swipes: [], saved: true });
+  });
 
   it('still works when storage is blocked', () => {
     const store = createSwipeStore(() => {
