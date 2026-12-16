@@ -8,6 +8,7 @@ import {
   priceTerm,
   yearsLabel,
 } from '../lib/labels';
+import { CarPhoto } from './CarPhoto';
 import { Silhouette } from './Silhouette';
 import { LikeSign, PassSign } from './signs';
 
@@ -52,29 +53,23 @@ export const CarCard = memo(function CarCard({
       </p>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-sign rounded-tr-none bg-guide shadow-[0_3px_10px_rgb(0_0_0/0.3)]">
         <div className="relative aspect-[12/7] min-h-0 w-full shrink overflow-hidden bg-slate">
-          {showPhoto && (
-            <>
-              {car.backdrop && (
-                <img
-                  className="absolute inset-0 size-full object-cover"
-                  src={car.backdrop}
-                  alt=""
-                  draggable={false}
-                />
-              )}
-              <img
-                className="absolute inset-x-0 top-1/2 h-auto w-full -translate-y-1/2"
-                src={car.photoUrl}
-                alt={car.photoAlt}
-                width={car.photo.width}
-                height={car.photo.height}
-                fetchPriority={urgent ? 'high' : 'low'}
-                draggable={false}
-                onLoad={onPhoto}
-                onError={onPhoto}
-              />
-            </>
+          {showPhoto && car.backdrop && (
+            <img
+              className="absolute inset-0 size-full object-cover"
+              src={car.backdrop}
+              alt=""
+              draggable={false}
+            />
           )}
+          <CarPhoto
+            car={car}
+            show={showPhoto}
+            className="absolute inset-x-0 top-1/2 h-auto w-full -translate-y-1/2"
+            fetchPriority={urgent ? 'high' : 'low'}
+            draggable={false}
+            onLoad={onPhoto}
+            onError={onPhoto}
+          />
         </div>
         <div className="guide-sign flex shrink-0 grow flex-col overflow-hidden px-6 pt-5 pb-4 short:pt-4 short:pb-3 phone:px-5 phone:pt-4 phone:pb-[calc(var(--sign-button)+1.5rem)]">
           <h2 className="leading-none">

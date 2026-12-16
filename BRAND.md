@@ -56,5 +56,6 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 
 - **Sky:** "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs"), then one distance sign: a `Silhouette`, the body style, and how many they liked on the right.
 - **Road:** one section per body style, best first, headed by its silhouette and name as on `/cars`. Suggestions first, each with a reason ("Boxy and rugged, like the Jeep Wrangler"), then a plain list of other models that fit, then the cars already liked. Two to a row, in the same 25:12 photo space as the cards.
+- **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "Photo credits".
 - **End:** white buttons, one to a row, with "Keep swiping" first.
 - **No pattern yet:** no sign. Say so plainly and offer "Keep swiping".

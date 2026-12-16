@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Car } from '../lib/catalog';
 import { cardsAhead, nextCards } from '../lib/deck';
 import type { Swipe, SwipeState, SwipeStore } from '../lib/swipes';
@@ -17,10 +17,13 @@ export function SwipeScreen({
   cars,
   state,
   store,
+  onResults,
 }: {
   cars: Car[];
   state: SwipeState;
   store: SwipeStore;
+  /** Called with whether the results are showing. */
+  onResults: (showing: boolean) => void;
 }) {
   const byId = useMemo(() => new Map(cars.map(car => [car.id, car])), [cars]);
   // An undone car goes back on top, even if the deck would now deal another.
@@ -33,6 +36,11 @@ export function SwipeScreen({
     const due = !cards.length || resultsDue(answers, state.resumedAt);
     return { answers, cards, first, due };
   }, [cars, byId, state, undone]);
+
+  useEffect(() => {
+    onResults(due);
+    return () => onResults(false);
+  }, [due, onResults]);
 
   function swipe(car: Car, liked: boolean): Car | undefined {
     store.record(car.id, liked);
@@ -98,7 +106,10 @@ export function SwipeScreen({
 }
 
 /** A saved swipe can be for a car that has since left the catalog. */
-const withCars = (swipes: Swipe[], byId: Map<string, Car>): Answer<Car>[] =>
+export const withCars = (
+  swipes: Pick<Swipe, 'car' | 'liked'>[],
+  byId: Map<string, Car>
+): Answer<Car>[] =>
   swipes.flatMap(({ car: id, liked }) => {
     const car = byId.get(id);
     return car ? [{ car, liked }] : [];

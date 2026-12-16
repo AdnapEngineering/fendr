@@ -24,3 +24,10 @@ export const UndoIcon = ({ className }: { className?: string }) => (
     <path d="M18 21V9.500a5.500 5.500 0 0 0-11 0V17M3 13.500L7 17.500l4-4" />
   </svg>
 );
+
+/** The square with an arrow that iPhones use for Share. */
+export const ShareIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...stroke} strokeWidth={2}>
+    <path d="M8 9H5v12h14V9h-3M12 15V2.500M8 6l4-4 4 4" />
+  </svg>
+);

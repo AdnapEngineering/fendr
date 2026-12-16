@@ -135,6 +135,11 @@ export function createSwipeStore(getStorage: () => Storage) {
     startOver() {
       change(empty);
     },
+    /** Puts the swipes from a link in place of the ones here, and goes to their results. */
+    replace(swipes: Pick<Swipe, 'car' | 'liked'>[]) {
+      const at = Date.now();
+      change(() => ({ swipes: swipes.map(swipe => ({ ...swipe, at })), resumedAt: null }));
+    },
     /** Leaves the results to swipe more, given how many swipes led to them. */
     keepSwiping(count: number) {
       change(() => ({ resumedAt: count }));

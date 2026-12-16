@@ -597,6 +597,10 @@ test('the first photo loads before any other is asked for', async ({ page }) => 
 test('a photo that fails to load does not stop the swiping', async ({ page }) => {
   await page.route('**/photos/**', route => route.abort());
   await page.goto('/');
+  // Its body style takes its place.
+  const photo = topCard(page).getByRole('img', { name: /the photo did not load/ });
+  await expect(photo.locator('svg')).toBeVisible();
+  await expect(topCard(page).locator('img[src*="/photos/"]')).toHaveCount(0);
   await button(page, 'Like').click();
   await drag(page, 150);
   await seen(page, 2, 2);

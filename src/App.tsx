@@ -1,16 +1,46 @@
 import cars from 'virtual:catalog';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, Route, Switch, useRoute } from 'wouter';
 import { CarList } from './components/CarList';
+import { INSTALL_CARD } from './components/InstallCard';
 import { Logo } from './components/Logo';
+import { RestoreScreen, SharedScreen } from './components/SharedScreen';
 import { SwipeScreen } from './components/SwipeScreen';
+import { install, isApplePhone, isInstalled, reopenInstall, useInstall } from './lib/install';
 import { createSwipeStore } from './lib/swipes';
 
+const headerLink = 'flex min-h-11 items-center rounded underline';
 const store = createSwipeStore(() => window.localStorage);
+
+/** Stays at the top of the results, so that "Not now" is never the last chance. */
+function InstallLink() {
+  const { way } = useInstall();
+  if (!way) return null;
+  return (
+    <button
+      type="button"
+      className={headerLink}
+      onClick={() => {
+        if (way === 'button') return void install();
+        reopenInstall();
+        // The card may only now be on the page.
+        requestAnimationFrame(() =>
+          document.getElementById(INSTALL_CARD)?.scrollIntoView({ block: 'center' })
+        );
+      }}
+    >
+      Install
+    </button>
+  );
+}
 
 export function App() {
   const state = useSyncExternalStore(store.subscribe, store.get);
   const [onCars] = useRoute('/cars');
+  const [onDeck] = useRoute('/');
+  const [atResults, setAtResults] = useState(false);
+  // An iPhone gives the installed app its own storage, so it starts empty.
+  const canRestore = onDeck && !state.swipes.length && isInstalled() && isApplePhone();
   useEffect(() => {
     const onStorage = (event: StorageEvent) => store.reload(event.key);
     window.addEventListener('storage', onStorage);
@@ -25,19 +55,31 @@ export function App() {
         <Link href="/" aria-label="Fendr" className="flex min-h-11 items-center rounded">
           <Logo className="h-7" />
         </Link>
-        <Link
-          href={onCars ? '/' : '/cars'}
-          className="flex min-h-11 items-center rounded underline"
-        >
-          {onCars ? 'Back to swiping' : 'Photo credits'}
-        </Link>
+        <nav className="flex gap-5">
+          {atResults && <InstallLink />}
+          {canRestore ? (
+            <Link href="/restore" className={headerLink}>
+              Bring my likes
+            </Link>
+          ) : (
+            <Link href={onCars ? '/' : '/cars'} className={headerLink}>
+              {onCars ? 'Back to swiping' : 'Photo credits'}
+            </Link>
+          )}
+        </nav>
       </header>
       <Switch>
         <Route path="/cars">
           <CarList cars={cars} />
         </Route>
+        <Route path="/shared">
+          <SharedScreen cars={cars} state={state} store={store} />
+        </Route>
+        <Route path="/restore">
+          <RestoreScreen cars={cars} store={store} />
+        </Route>
         <Route>
-          <SwipeScreen cars={cars} state={state} store={store} />
+          <SwipeScreen cars={cars} state={state} store={store} onResults={setAtResults} />
         </Route>
       </Switch>
     </div>
