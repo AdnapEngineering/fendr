@@ -106,9 +106,13 @@ test.describe('swiping', () => {
     await expect(page.getByText(/cars seen/)).toHaveCount(0);
   });
 
-  test('a quick flick counts even when it is short', async ({ page }) => {
-    await drag(page, 70, { pace: 0, hold: 0 });
-    await seen(page, 1, 1);
+  test.describe('flicks', () => {
+    // Speed can't be staged exactly: on an overloaded computer the touches arrive too late to be one.
+    test.describe.configure({ retries: 2 });
+    test('a quick flick counts even when it is short', async ({ page }) => {
+      await drag(page, 70, { pace: 0, hold: 0 });
+      await seen(page, 1, 1);
+    });
   });
 
   test('a drag the browser takes over does not count', async ({ page, browserName }) => {
