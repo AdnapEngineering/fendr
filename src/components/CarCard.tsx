@@ -22,9 +22,9 @@ function Fact({ label, value, roomy }: { label: string; value: string; roomy?: b
 }
 
 /**
- * A highway sign with the body style on its exit tab. The photo keeps its own shape so no car is
- * cropped, and the sign takes the rest of the card. On a short screen a tall photo gives up some
- * sky and road to keep the whole sign in view.
+ * A highway sign with the body style on its exit tab. Every photo gets the same space, so the sign
+ * is the same height on every card. The space is as wide as our widest photos: taller ones give up
+ * some sky and road, and no car loses its nose or tail.
  */
 export const CarCard = memo(function CarCard({
   car,
@@ -50,10 +50,7 @@ export const CarCard = memo(function CarCard({
         {BODY_LABELS[car.body]}
       </p>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-sign rounded-tr-none bg-guide shadow-[0_3px_10px_rgb(0_0_0/0.3)]">
-        <div
-          className="relative min-h-0 w-full shrink bg-slate"
-          style={{ aspectRatio: `${car.photo.width} / ${car.photo.height}` }}
-        >
+        <div className="relative aspect-[25/12] min-h-0 w-full shrink bg-slate">
           {showPhoto && (
             <img
               className="absolute inset-0 size-full object-cover"
@@ -77,7 +74,6 @@ export const CarCard = memo(function CarCard({
                 {
                   '--letters': car.model.length,
                   '--letters-split': Math.max(...lines.map(line => line.length)),
-                  '--photo-shape': car.photo.height / car.photo.width,
                 } as CSSProperties
               }
             >

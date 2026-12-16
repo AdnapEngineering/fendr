@@ -23,13 +23,15 @@
 | Reflector | `#5fd3a8` | Liked cars in the lane line                                           |
 | Others    |           | Gravel `#c5d0d7`: quiet text on the road. Slate `#4a555d`: sign posts |
 
-Like is always round and green, Pass is always a yellow diamond. Nothing covers, tints or crops the sides of a car photo.
+Like is always round and green, Pass is always a yellow diamond. Nothing covers or tints a car photo, and no crop may cut off the car's nose or tail.
 
 ## Type
 
-Overpass, drawn from US highway lettering, is the only typeface. Model names are extra bold and as large as the sign allows (`.model-name`). Headings are extra bold, 36px, tight. Facts are regular with a bold value. Sentence case everywhere.
+Overpass, drawn from US highway lettering, is the only typeface. Model names are extra bold and as large as the sign allows without making it taller (`.model-name`). Headings are extra bold, 36px, tight. Facts are regular with a bold value. Sentence case everywhere.
 
 ## The car card
+
+The photo space (25:12) and the sign are the same height on every card, so nothing jumps from car to car. Photos taller than the space lose sky and road. When choosing one, check that the roof and wheels survive.
 
 Top to bottom: body style on the tab, photo, make, model name, facts as label and value rows, photo credit. A short line about the photo, such as "2022 model shown", goes right under the photo: 12px, right-aligned on the same line as the make (`absolute top-5 right-6 text-xs short:top-4`). It is about the picture, so it never joins the facts, and there it takes no height from the photo on a small phone.
 
