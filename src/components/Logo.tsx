@@ -1,18 +1,16 @@
 /**
- * The wordmark. The F is also the symbol on its own: a right-turn arrow with one bar added. The
- * letters are strokes of one width, and the n is a wheel arch.
+ * The wordmark. The top bar of the F is a right-turn arrow, because right means yes here. The F is
+ * also the app icon, in public/icons/icon.svg.
  */
 export const Logo = ({ className }: { className?: string }) => (
-  <svg viewBox="4 1 134 43.5" className={className} aria-hidden="true">
-    <g className="text-guide" fill="none" stroke="currentColor" strokeWidth="8">
-      <path d="M8 44V20a9 9 0 0 1 9-9h7M8 28.5h14" />
-      <path d="M22.5 1L36 11 22.5 21z" fill="currentColor" stroke="none" />
-    </g>
+  <svg viewBox="0 0 204.2 63.2" fill="currentColor" className={className} aria-hidden="true">
     <path
-      d="M36.5 30.5H54A10.1 10.1 0 1 0 52 36M65.5 44V29a9 9 0 0 1 18 0V44M112.5 44V4M112.5 30a10 10 0 1 0-20 0a10 10 0 1 0 20 0M125.5 44V29a9 9 0 0 1 9-9h3"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="8"
+      className="text-guide"
+      d="M0 4.4H36.4L35.7 1.5A1.2 1.2 0 0 1 37.5 .3L50.5 10.1 37.5 19.8A1.2 1.2 0 0 1 35.7 18.6L36.4 15.7H11.3V27H28.5V38.2H11.3V62.2H0z"
     />
+    <path d="M76.9 44.4H51.1C51.6 49.7 55 52.6 59.8 52.6C62.9 52.6 65.4 51.5 67.5 49.5L75.2 56.1C71.4 60.5 65.8 63.1 59.7 63.1C47.7 63.1 39.9 54.1 39.9 40.8C39.9 27.5 47.6 18.1 59 18.1C70 18.1 77 27.3 77 40.8C77 42.1 77 43.2 76.9 44.4zM51.2 36H66.2C65.6 31.1 62.8 28 58.7 28C54.5 28 51.8 31 51.2 36z" />
+    <path d="M84.9 19.1H96V22C98.8 19.4 102.3 18.2 106.2 18.2C116.3 18.2 122 25 122 37.3V62.2H110.8V38.1C110.8 31.7 108.5 28.7 103.4 28.7C98.5 28.7 96 31.9 96 38.1V62.2H84.9z" />
+    <path d="M155.8 7.5L167 2.3V62.2H155.8V59.4C153.3 61.8 150.2 63.1 146.6 63.1C136.4 63.1 129.8 53.8 129.8 40.6C129.8 27.3 136.4 18.1 146.6 18.1C150.1 18.1 153.2 19.4 155.8 21.6zM155.8 32.5C153.6 29.9 151.3 28.7 148.5 28.7C143.7 28.7 141.1 33 141.1 40.3C141.1 48.1 143.9 52.6 148.8 52.6C151.6 52.6 154 51.3 155.8 48.7z" />
+    <path d="M176.2 19.1H187.4V22C190 19.4 192.7 18.2 196 18.2C199.1 18.2 201.8 19.2 204.1 21.2L201 32.2C199 30.3 196.9 29.4 194.3 29.4C189.8 29.4 187.4 32.4 187.4 38.1V62.2H176.2z" />
   </svg>
 );

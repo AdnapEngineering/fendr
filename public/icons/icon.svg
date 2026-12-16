@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#00634a" />
-  <!-- The F from src/components/Logo.tsx: a right-turn arrow with one bar added. -->
-  <g transform="translate(113 102) scale(7.1)">
-    <path d="M8 43.5V20a9 9 0 0 1 9-9h7M8 28.5h14" fill="none" stroke="#fff" stroke-width="8.5" />
-    <path d="M22.5 0L37 11 22.5 22z" fill="#fff" />
-  </g>
+  <!-- The F from src/components/Logo.tsx. -->
+  <path fill="#fff" transform="translate(130.7 94.3) scale(5.2)" d="M0 4.4H36.4L35.7 1.5A1.2 1.2 0 0 1 37.5 .3L50.5 10.1 37.5 19.8A1.2 1.2 0 0 1 35.7 18.6L36.4 15.7H11.3V27H28.5V38.2H11.3V62.2H0z" />
 </svg>
