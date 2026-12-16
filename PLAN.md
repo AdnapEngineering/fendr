@@ -1,0 +1,60 @@
+# Plan: Fendr, swipe to find your kind of car
+
+## Goal
+
+- For: anyone with a phone who is curious or starting to shop, with no sign-up
+- Moves: after 20 swipes the user sees the styles they like, why, and up to 10 suggested models
+- Must not get worse: swiping stays instant, works offline, and suggestions never degrade with more swipes
+
+## Scope
+
+- Cars sold new in the US for at least one model year from 2016 on
+- Public, no accounts; swipes are saved on the device
+
+## Cut list
+
+- Accounts and sync, because v1 works on one device
+- Dealer listings, live prices and trims, because the goal is taste, not shopping
+- Super-like, because it adds a gesture without helping the result much
+- AI-written results, because plain scoring is free, testable, works offline and can explain itself
+
+## Stack
+
+- React 19, Vite, TypeScript, Tailwind, `vite-plugin-pwa`, `motion` for dragging
+- Cloudflare for hosting and a small API; Turso for anonymous like totals only
+- The catalog is built from `data/cars.ts`, not the database
+- Test: `npm test`, `npm run test:e2e` Typecheck: `npm run check` Format: `npm run format:check`
+
+## Milestones
+
+- [ ] M1 Live, installable page with 30 cars, photos, credits, CI and deploy
+      Done when: the public URL lists 30 cars, installs on a phone and opens offline
+- [ ] M2 Swipe deck: drag, buttons, arrow keys, undo, saved swipes
+      Done when: browser tests swipe each way, undo works, and a reload keeps progress
+- [ ] M3 First taste engine and simple results, with 50-60 cars, tried on 3-5 people
+      Done when: simulated fans beat a random deck at 20 swipes and don't drop at 40 or 80; and people like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled
+- [ ] M4 Like totals: "72% liked this", through a small API and Turso
+      Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
+- [ ] M5 Full catalog: about 150 cars, 10-12 per body style where the US market allows
+      Done when: every photo and tag has been reviewed on one page
+- [ ] M6 Filters, garage, details, sharing, link previews, full offline photos, iPhone carry-over, accessibility
+      Done when: swipes survive installing on a real iPhone, airplane mode works with photos, and axe finds no violations
+
+## Decisions
+
+- Vite + React over Astro, because the screens share saved state; trade-off: no separate HTML per page
+- Catalog in the repo, because it is hand-reviewed and an outage can't block a build; trade-off: a change needs a deploy
+- Top 10 matches are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
+- Photos are committed, because builds must not depend on Wikimedia; trade-off: a larger repo
+- Totals start at a minimum number of votes, because "100% liked this" from one person is misleading
+
+## Risks
+
+- Hand-written tags may not match real taste: M3 tests this before the catalog grows
+- People may judge the photo, not the car: front three-quarter, daylight, uncluttered
+- Safari deletes saved data after 7 days of use without a visit, unless the app is installed: install hint and a "taste link" backup in M6
+- iPhone keeps separate storage for the installed app: carry swipes over in a cookie, tested on a real phone in M6
+
+## Open questions
+
+- Specs come from general knowledge and still need checking against a source; fueleconomy.gov was down on 2026-12-15

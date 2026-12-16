@@ -1,0 +1,13 @@
+dist/
+.astro/
+.wrangler/
+node_modules/
+test-results/
+playwright-report/
+# local SQLite database
+data/*.db*
+*.log
+.env
+.env.*
+.dev.vars
+.DS_Store

@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* Placeholder look. The real design comes with the swipe deck. */
+@theme {
+  --color-page: #eef0ec;
+  --color-card: #ffffff;
+  --color-ink: #18211d;
+  --color-ink-soft: #55605a;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  min-height: 100dvh;
+}
