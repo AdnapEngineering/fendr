@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { carNumbers } from '../../data/car-numbers';
 import { cars } from '../../data/cars';
@@ -21,6 +22,25 @@ describe('car numbers', () => {
   });
 });
 
+describe('car numbers people have already shared', () => {
+  it('still mean the same cars', () => {
+    const first = Object.entries(carNumbers)
+      .filter(([, number]) => number <= 61)
+      .sort(([, a], [, b]) => a - b);
+    const digest = createHash('sha256').update(JSON.stringify(first)).digest('hex');
+    // Never update this to make the test pass: put the old numbers back instead.
+    expect(digest).toBe('1d57dd29bee975203ae43da16b27b5ad2cf27763e7fe40976c6ff1794805fce7');
+  });
+
+  it('read the same from a link made when numbers began', () => {
+    expect(decodeSwipes('AdA6Apn', deck)).toEqual([
+      { car: 'ford-bronco', liked: true },
+      { car: 'honda-civic', liked: false },
+      { car: 'ford-f-150', liked: true },
+    ]);
+  });
+});
+
 describe('a results link', () => {
   it('brings back the same swipes in the same order', () => {
     expect(decodeSwipes(`https://example.com/s#${code}`, deck)).toEqual(plain(few));
@@ -30,6 +50,12 @@ describe('a results link', () => {
   it('is two letters a car and one more, all safe in a web address', () => {
     expect(code).toHaveLength(few.length * 2 + 1);
     expect(encodeSwipes(answers)).toMatch(/^[\w-]+$/);
+  });
+
+  it('ends in a letter or digit, which no app leaves out', () => {
+    for (let length = 1; length <= answers.length; length++) {
+      expect(encodeSwipes(answers.slice(0, length))).toMatch(/[A-Za-z0-9]$/);
+    }
   });
 
   it('has room for the highest number', () => {
