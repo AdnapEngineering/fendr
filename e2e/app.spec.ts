@@ -362,6 +362,24 @@ test.describe('results', () => {
     await expect(result(page)).toBeVisible();
   });
 
+  test('open a car’s details, with its photo credit', async ({ page }) => {
+    await swipeAs(page, ['off-road-suv']);
+    const tile = page.locator('section').getByRole('listitem').getByRole('button').first();
+    const name = (await tile.textContent())!;
+    await tile.click();
+    const details = page.getByRole('dialog', { name });
+    await expect(details).toContainText('Seats, at most');
+    await expect(details).toContainText('Runs on');
+    await expect(details.getByRole('link', { name: /^Photo: / })).toHaveAttribute('href', /^https/);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+    await tile.click();
+    // Outside the details, on the darkened page.
+    await page.mouse.click(10, 10);
+    await expect(details).toHaveCount(0);
+  });
+
   test('let someone keep swiping and come back', async ({ page }) => {
     const swipes = await swipeAs(page, ['off-road-suv']);
     await button(page, 'Keep swiping').click();
@@ -505,12 +523,10 @@ test('on a phone the buttons lie on the sign, clear of its text, and are easy to
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   const sign = (await topCard(page).locator('.guide-sign').boundingBox())!;
-  const credit = (await topCard(page)
-    .getByText(/^Photo:/)
-    .boundingBox())!;
+  const facts = (await topCard(page).locator('dl').boundingBox())!;
   for (const name of ['Pass', 'Undo', 'Like']) {
     const box = (await button(page, name).boundingBox())!;
-    expect(box.y, name).toBeGreaterThanOrEqual(credit.y + credit.height);
+    expect(box.y, name).toBeGreaterThanOrEqual(facts.y + facts.height);
     expect(box.y + box.height, name).toBeLessThanOrEqual(sign.y + sign.height);
     expect(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44);
   }

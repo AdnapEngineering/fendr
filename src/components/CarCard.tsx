@@ -12,10 +12,9 @@ import { CarPhoto } from './CarPhoto';
 import { Silhouette } from './Silhouette';
 import { LikeSign, PassSign } from './signs';
 
-/** A line on the sign. A roomy one only shows on screens tall enough to hold it. */
-function Fact({ label, value, roomy }: { label: string; value: string; roomy?: boolean }) {
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className={`items-baseline justify-between gap-3 ${roomy ? 'hidden tall:flex' : 'flex'}`}>
+    <div className="flex items-baseline justify-between gap-3">
       <dt className="whitespace-nowrap">{label}</dt>
       <dd className="text-right font-bold">{value}</dd>
     </div>
@@ -90,12 +89,8 @@ export const CarCard = memo(function CarCard({
           <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base phone:gap-0 phone:pt-1 phone:text-sm phone-roomy:grid phone-roomy:gap-1 phone-roomy:text-base phone-roomy:leading-snug">
             <Fact label="Sold new" value={yearsLabel(car)} />
             <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
-            <Fact label="Seats, at most" value={String(car.seats)} roomy />
-            <Fact label="Runs on" value={fuelLabel(car.fuels)} roomy />
+            <Fact label="Runs on" value={fuelLabel(car.fuels)} />
           </dl>
-          <p className="truncate pt-2 text-xs tall:pt-3 phone:pt-1">
-            Photo: {car.photo.author}, {car.photo.license}
-          </p>
           <Answer side={1} className="answer-like justify-start bg-go text-white">
             <LikeSign className="size-18 short:size-14" />
             Like
