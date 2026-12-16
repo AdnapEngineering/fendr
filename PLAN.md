@@ -46,9 +46,9 @@
 
   Done when:
   - A simulated fan likes 90% of cars in their 1-3 styles and 10% of the rest. Averaged over 200 decks of the real catalog, the share of cards from their styles is higher in swipes 11-20 than in 1-10.
-  - On a made-up catalog of 150 cars, that share rises again by swipe 40. The share of suggestions in their styles at 20 swipes is higher than with a random deck, and no lower at 40 and 80.
+  - On a made-up catalog of 150 cars, that share rises again in swipes 21-30 for people who like 2-3 styles. Someone who likes one style has seen most of its 15 cars by then. The share of suggestions in their styles at 20 swipes is higher than with a random deck, and no lower at 40 and 80.
   - Half of simulated fans get results within 16 swipes, and the top style is right at least 95% of the time.
-  - At most 10% of people who swipe at random get a result by 20 swipes. A first try at the rule gave 67%, so it needs to be stricter.
+  - At most 10% of people who swipe at random get a result by 20 swipes, whatever share of cars they like.
   - Every deck car is in the full list, and a test compares the list with NHTSA's models by make and year, so each one missing is either added or left out with a reason.
   - Someone who likes trucks sees every truck in the full list that they did not pass on.
   - People like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled.

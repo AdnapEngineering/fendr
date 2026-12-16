@@ -111,6 +111,20 @@ describe('swipe store', () => {
     ]);
   });
 
+  it('remembers when someone chose to keep swiping, until they start over', () => {
+    const storage = memoryStorage('{"version":1,"seed":1,"swipes":[]}');
+    const store = createSwipeStore(() => storage);
+    expect(store.get().resumedAt).toBeNull();
+    store.keepSwiping(13);
+    store.record('ford-bronco', true);
+    expect(createSwipeStore(() => storage).get().resumedAt).toBe(13);
+    store.showResults();
+    expect(store.get().resumedAt).toBeNull();
+    store.keepSwiping(14);
+    store.startOver();
+    expect(store.get()).toMatchObject({ swipes: [], resumedAt: null });
+  });
+
   it('never overwrites data from a newer version', () => {
     const newer = '{"version":2,"swipes":[{"anything":true}]}';
     const storage = memoryStorage(newer);

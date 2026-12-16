@@ -1,57 +1,112 @@
-import type { Car } from './catalog';
+import type { BodyStyle } from './catalog';
+import { randomFrom } from './random';
+import { leadingStyles, scorer, type Answer, type TasteCar } from './taste';
 
-type DeckCar = Pick<Car, 'id' | 'make' | 'body'>;
+/** Unseen cars of each leading style to keep for the results, so swiping can't use them all up. */
+const HELD_BACK = 2;
 
-/** A repeatable random number generator (mulberry32): one seed always gives one sequence. */
-function randomFrom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-  };
+/** A random number from a gamma distribution, by Marsaglia and Tsang's method. */
+function gamma(random: () => number, shape: number): number {
+  if (shape < 1) return gamma(random, shape + 1) * Math.pow(random() || 1e-9, 1 / shape);
+  const d = shape - 1 / 3;
+  for (;;) {
+    const x = Math.sqrt(-2 * Math.log(random() || 1e-9)) * Math.cos(2 * Math.PI * random());
+    const v = (1 + x / Math.sqrt(9 * d)) ** 3;
+    if (v > 0 && Math.log(random() || 1e-9) < 0.5 * x * x + d - d * v + d * Math.log(v))
+      return d * v;
+  }
 }
 
-function shuffle<T>(items: T[], random: () => number): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j]!, result[i]!];
-  }
-  return result;
+/** A guess at how often a style is liked: near its record when it has one, anywhere when not. */
+function guess(random: () => number, likes: number, passes: number): number {
+  const up = gamma(random, likes);
+  return up / (up + gamma(random, passes));
 }
 
 /**
- * The order cars are shown in. Deals one car of each body style before repeating any, and avoids
- * the same make twice in a row where it can. The same seed always gives the same order, so a
- * reload or an undo brings back the card that was there.
+ * Picks the next card. Every body style gets one card first. After that, styles with more likes come
+ * up more often, but by chance, so the others still appear and one pass never rules a style out.
  */
-export function deckOrder<T extends DeckCar>(cars: T[], seed: number): T[] {
-  const random = randomFrom(seed);
-  const piles = new Map<string, T[]>();
-  for (const car of shuffle(cars, random)) {
-    piles.set(car.body, [...(piles.get(car.body) ?? []), car]);
+function pick<T extends TasteCar>(
+  cars: T[],
+  seed: number,
+  answers: Answer[],
+  gone: T[]
+): T | undefined {
+  const random = randomFrom(seed + gone.length * 7919);
+  const used = new Set(gone.map(car => car.id));
+  const left = cars.filter(car => !used.has(car.id));
+  const dealt = new Set(gone.map(car => car.body));
+  const lastMake = gone.at(-1)?.make;
+  const any = (from: T[]): T | undefined => {
+    const others = from.filter(car => car.make !== lastMake);
+    const choices = others.length ? others : from;
+    return choices[Math.floor(random() * choices.length)];
+  };
+  const byStyle = new Map<BodyStyle, T[]>();
+  for (const car of left) byStyle.set(car.body, [...(byStyle.get(car.body) ?? []), car]);
+
+  const fresh = [...byStyle.keys()].filter(body => !dealt.has(body));
+  if (fresh.length) {
+    const body = fresh[Math.floor(random() * fresh.length)];
+    return any(byStyle.get(body!)!);
   }
 
-  const order: T[] = [];
-  while (order.length < cars.length) {
-    let round = shuffle(
-      [...piles.values()].flatMap(pile => pile.shift() ?? []),
-      random
-    );
-    while (round.length) {
-      const lastMake = order.at(-1)?.make;
-      // Deals the make with the most cars left in the round first, so they don't pile up at the end.
-      const left = (car: T) => round.filter(other => other.make === car.make).length;
-      const choices = round.filter(car => car.make !== lastMake);
-      const next = (choices.length ? choices : round).reduce((best, car) =>
-        left(car) > left(best) ? car : best
-      );
-      order.push(next);
-      round = round.filter(car => car !== next);
-    }
+  const leading = new Set(leadingStyles(answers).styles);
+  const open = [...byStyle].filter(([body, pile]) => !leading.has(body) || pile.length > HELD_BACK);
+  const score = scorer(answers);
+  let best: { pile: T[]; chance: number } | undefined;
+  for (const [body, pile] of open.length ? open : [...byStyle]) {
+    const own = answers.filter(({ car }) => car.body === body);
+    const likes = own.filter(({ liked }) => liked).length;
+    // What the liked traits say about this style's cars, for styles with few cards so far.
+    const hint = pile.reduce((total, car) => total + score(car), 0) / pile.length;
+    const chance = guess(random, 0.5 + likes + Math.max(0, hint), 0.9 + own.length - likes);
+    if (!best || chance > best.chance) best = { pile, chance };
   }
-  return order;
+  return best && any(best.pile);
+}
+
+/**
+ * The car on top and the one under it. The one under is already on screen, so it is chosen before
+ * the top one is answered and never changes. The same seed and answers always give the same cards,
+ * so a reload or an undo brings back the ones that were there.
+ */
+export function nextCards<T extends TasteCar>(
+  cars: T[],
+  seed: number,
+  answers: Answer<T>[],
+  /** A car that has to be on top, such as one just undone. */
+  first?: T
+): T[] {
+  const gone = answers.map(({ car }) => car);
+  const top = first ?? pick(cars, seed, answers.slice(0, -1), gone);
+  if (!top) return [];
+  const under = pick(cars, seed, answers, [...gone, top]);
+  return under ? [top, under] : [top];
+}
+
+/** The cars that could come after those two, soonest first, however each one is answered. */
+export function cardsAhead<T extends TasteCar>(
+  cars: T[],
+  seed: number,
+  answers: Answer<T>[],
+  count: number,
+  first?: T
+): T[] {
+  const found = new Set<T>();
+  let futures = [answers];
+  for (let depth = 0; depth < count && found.size < count; depth++) {
+    futures = futures.flatMap(future => {
+      const [top, under] = nextCards(cars, seed, future, depth ? undefined : first);
+      if (!top || !under) return [];
+      return [true, false].map(liked => {
+        const after = [...future, { car: top, liked }];
+        const card = nextCards(cars, seed, after)[1];
+        if (card && found.size < count) found.add(card);
+        return after;
+      });
+    });
+  }
+  return [...found];
 }

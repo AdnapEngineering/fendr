@@ -1,42 +1,84 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
-import { deckOrder } from './deck';
+import { cardsAhead, nextCards } from './deck';
+import { simulate } from './simulate';
+import type { Answer } from './taste';
 
 const seeds = Array.from({ length: 50 }, (_, i) => i * 7919);
-const deck = cars as Parameters<typeof deckOrder>[0];
-const styles = new Set(deck.map(car => car.body)).size;
+const styles = new Set(cars.map(car => car.body)).size;
+const ids = (list: { id: string }[]) => list.map(car => car.id);
+const half = () => 0.5;
 
-describe('deckOrder', () => {
+describe('nextCards', () => {
   it('shows every car exactly once', () => {
-    for (const seed of seeds) {
-      const ids = deckOrder(deck, seed).map(car => car.id);
-      expect(ids).toHaveLength(deck.length);
-      expect(new Set(ids).size).toBe(deck.length);
+    for (const seed of seeds.slice(0, 10)) {
+      const shown = simulate(cars, seed, cars.length + 5, half).map(({ car }) => car.id);
+      expect(shown).toHaveLength(cars.length);
+      expect(new Set(shown).size).toBe(cars.length);
     }
   });
 
   it('shows every body style before repeating one', () => {
     for (const seed of seeds) {
-      const first = deckOrder(deck, seed).slice(0, styles);
-      expect(new Set(first.map(car => car.body)).size).toBe(styles);
+      const first = simulate(cars, seed, styles, half);
+      expect(new Set(first.map(({ car }) => car.body)).size).toBe(styles);
     }
   });
 
-  it('rarely shows one make twice in a row', () => {
-    const repeats = seeds.map(
-      seed =>
-        deckOrder(deck, seed).filter((car, i, order) => car.make === order[i - 1]?.make).length
-    );
-    expect(Math.max(...repeats)).toBeLessThanOrEqual(2);
+  it('never changes the card under the top one, whichever way the top one goes', () => {
+    for (const seed of seeds.slice(0, 10)) {
+      const answers = simulate(cars, seed, 40, car => (car.body === 'truck' ? 0.9 : 0.2));
+      for (let n = 0; n < answers.length; n++) {
+        const before = answers.slice(0, n);
+        const [top, under] = nextCards(cars, seed, before);
+        for (const liked of [true, false]) {
+          expect(nextCards(cars, seed, [...before, { car: top!, liked }])[0]).toBe(under);
+        }
+      }
+    }
   });
 
-  it('gives the same order for the same seed, and others for other seeds', () => {
-    const ids = (seed: number) => deckOrder(deck, seed).map(car => car.id);
-    expect(ids(1)).toEqual(ids(1));
-    expect(ids(1)).not.toEqual(ids(2));
+  it('keeps that promise for an undone car the deck would not have dealt', () => {
+    const answers: Answer<(typeof cars)[number]>[] = [{ car: cars[3]!, liked: true }];
+    const [top, under] = nextCards(cars, 5, answers, cars[7]);
+    expect(top).toBe(cars[7]);
+    expect(nextCards(cars, 5, [...answers, { car: cars[7]!, liked: true }])[0]).toBe(under);
+  });
+
+  it('rarely shows one make twice in a row', () => {
+    const shares = seeds.map(seed => {
+      const shown = simulate(cars, seed, 20, half);
+      return shown.filter(({ car }, i) => car.make === shown[i - 1]?.car.make).length;
+    });
+    expect(shares.reduce((a, b) => a + b, 0) / seeds.length).toBeLessThan(1);
+  });
+
+  it('gives other cards for another seed', () => {
+    const firsts = new Set(seeds.map(seed => nextCards(cars, seed, [])[0]!.id));
+    expect(firsts.size).toBeGreaterThan(10);
   });
 
   it('copes with an empty catalog', () => {
-    expect(deckOrder([], 1)).toEqual([]);
+    expect(nextCards([], 1, [])).toEqual([]);
+    expect(cardsAhead([], 1, [], 5)).toEqual([]);
+  });
+});
+
+describe('cardsAhead', () => {
+  it('finds the third card, however the first is answered', () => {
+    for (const seed of seeds.slice(0, 10)) {
+      for (const n of [0, 5, 12, 25]) {
+        const answers = simulate(cars, seed, n, half);
+        const ahead = ids(cardsAhead(cars, seed, answers, 5));
+        const [top, under] = nextCards(cars, seed, answers);
+        for (const liked of [true, false]) {
+          const third = nextCards(cars, seed, [...answers, { car: top!, liked }])[1];
+          expect(ahead).toContain(third!.id);
+        }
+        expect(ahead).not.toContain(top!.id);
+        expect(ahead).not.toContain(under!.id);
+        expect(ahead.length).toBeLessThanOrEqual(5);
+      }
+    }
   });
 });

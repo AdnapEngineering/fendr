@@ -61,24 +61,37 @@ const atRest = (page: Page) =>
     .toBeLessThan(1);
 
 const seen = (page: Page, count: number, liked: number) =>
-  expect(page.getByText(`${count} of ${cars.length} cars seen, ${liked} liked`)).toBeVisible();
+  expect(page.getByText(`${count} of 20 swipes, ${liked} liked`)).toBeVisible();
 
-/** Starts the deck with all but the last few cars already passed, however many cars there are. */
-async function skipToLast(page: Page, left: number) {
+/** Puts swipes in storage, as if they were made earlier, and loads the page with them. */
+async function withSwipes(
+  page: Page,
+  swipes: { car: string; liked: boolean }[],
+  resumedAt: number | null = null
+) {
   await page.evaluate(
-    ids =>
+    ([swipes, resumedAt]) =>
       localStorage.setItem(
         'fendr:swipes',
         JSON.stringify({
           version: 1,
           seed: 1,
-          swipes: ids.map(car => ({ car, liked: false, at: 1 })),
+          swipes: swipes.map(swipe => ({ ...swipe, at: 1 })),
+          resumedAt,
         })
       ),
-    cars.slice(left).map(car => car.id)
+    [swipes, resumedAt] as const
   );
   await page.reload();
 }
+
+/** Starts the deck with all but the last few cars already passed, however many cars there are. */
+const skipToLast = (page: Page, left: number) =>
+  withSwipes(
+    page,
+    cars.slice(left).map(({ id }) => ({ car: id, liked: false })),
+    cars.length - left
+  );
 
 test.describe('swiping', () => {
   test.beforeEach(async ({ page }) => {
@@ -86,14 +99,14 @@ test.describe('swiping', () => {
     await expect(topCard(page)).toBeVisible();
   });
 
-  for (const [direction, distance, result] of [
-    ['right', 150, '1 liked'],
-    ['left', -150, '0 liked'],
+  for (const [direction, distance, liked] of [
+    ['right', 150, 1],
+    ['left', -150, 0],
   ] as const) {
     test(`a drag to the ${direction} counts`, async ({ page }) => {
       const first = await carName(page);
       await drag(page, distance);
-      await expect(page.getByText(`1 of ${cars.length} cars seen, ${result}`)).toBeVisible();
+      await seen(page, 1, liked);
       expect(await carName(page)).not.toBe(first);
     });
   }
@@ -103,7 +116,7 @@ test.describe('swiping', () => {
     await drag(page, 50);
     await atRest(page);
     expect(await carName(page)).toBe(first);
-    await expect(page.getByText(/cars seen/)).toHaveCount(0);
+    await expect(page.getByText(/swipes, /)).toHaveCount(0);
   });
 
   test.describe('flicks', () => {
@@ -119,7 +132,7 @@ test.describe('swiping', () => {
     test.skip(browserName !== 'chromium', 'Only Chromium can cancel a touch');
     await drag(page, 150, { end: 'cancel' });
     await atRest(page);
-    await expect(page.getByText(/cars seen/)).toHaveCount(0);
+    await expect(page.getByText(/swipes, /)).toHaveCount(0);
   });
 
   test('a swipe by key during a drag counts once', async ({ page }) => {
@@ -160,7 +173,7 @@ test.describe('swiping', () => {
     await send('pointerdown', 200, 1);
     await send('pointermove', 330, 0);
     await atRest(page);
-    await expect(page.getByText(/cars seen/)).toHaveCount(0);
+    await expect(page.getByText(/swipes, /)).toHaveCount(0);
   });
 
   test('dragging does not make the page wider', async ({ page }) => {
@@ -172,18 +185,10 @@ test.describe('swiping', () => {
 
   test('undo puts the car back on top after the catalog changes', async ({ page }) => {
     // Swiped in an order this deck would never have dealt, with one car no longer in the catalog.
-    await page.evaluate(() => {
-      const swipes = ['kia-carnival', 'toyota-4runner', 'a-car-we-removed'];
-      localStorage.setItem(
-        'fendr:swipes',
-        JSON.stringify({
-          version: 1,
-          seed: 5,
-          swipes: swipes.map(car => ({ car, liked: true, at: 1 })),
-        })
-      );
-    });
-    await page.reload();
+    await withSwipes(
+      page,
+      ['kia-carnival', 'toyota-4runner', 'a-car-we-removed'].map(car => ({ car, liked: true }))
+    );
     await button(page, 'Undo').click();
     await expect(page.getByRole('status')).toHaveText('Back to Toyota 4Runner.');
     expect(await carName(page)).toBe('Toyota 4Runner');
@@ -195,7 +200,7 @@ test.describe('swiping', () => {
     await expect(page.getByRole('status')).toContainText(`Liked ${first}. Next: `);
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByText(`3 of ${cars.length} cars seen, 2 liked`)).toBeVisible();
+    await seen(page, 3, 2);
   });
 
   test('swiped cards leave the page', async ({ page }) => {
@@ -215,12 +220,12 @@ test.describe('swiping', () => {
     expect(await carName(page)).toBe(first);
     await atRest(page);
     await drag(page, 150);
-    await expect(page.getByText(`1 of ${cars.length} cars seen, 1 liked`)).toBeVisible();
+    await seen(page, 1, 1);
   });
 
   test('quick taps each count once', async ({ page }) => {
     for (let i = 0; i < 8; i++) await button(page, i % 2 ? 'Pass' : 'Like').click({ delay: 0 });
-    await expect(page.getByText(`8 of ${cars.length} cars seen, 4 liked`)).toBeVisible();
+    await seen(page, 8, 4);
   });
 
   test('undo brings the car back and forgets the swipe', async ({ page }) => {
@@ -229,12 +234,12 @@ test.describe('swiping', () => {
     const second = await carName(page);
     await button(page, 'Like').click();
     await button(page, 'Undo').click();
-    await expect(page.getByText(`1 of ${cars.length} cars seen, 0 liked`)).toBeVisible();
+    await seen(page, 1, 0);
     await expect.poll(() => carName(page)).toBe(second);
     // The card has to land back in place, not just be on the page.
     await atRest(page);
     await button(page, 'Pass').click();
-    await expect(page.getByText(`2 of ${cars.length} cars seen, 0 liked`)).toBeVisible();
+    await seen(page, 2, 0);
   });
 
   test('a reload keeps the progress and the next car', async ({ page }) => {
@@ -242,7 +247,7 @@ test.describe('swiping', () => {
     await button(page, 'Pass').click();
     const next = await carName(page);
     await page.reload();
-    await expect(page.getByText(`2 of ${cars.length} cars seen, 1 liked`)).toBeVisible();
+    await seen(page, 2, 1);
     expect(await carName(page)).toBe(next);
   });
 
@@ -253,9 +258,10 @@ test.describe('swiping', () => {
     await button(page, 'Pass').click();
     const last = await carName(page);
     await button(page, 'Pass').click();
-    await expect(page.getByRole('heading', { name: 'You’ve seen every car' })).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('That was the last car.');
-    await expect(page.getByRole('listitem')).toHaveText([liked]);
+    await expect(page.getByRole('heading', { name: 'No clear pattern yet' })).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('Here are your results.');
+    await expect(page.getByRole('listitem').getByRole('heading')).toHaveText([liked]);
+    await expect(button(page, 'Keep swiping')).toHaveCount(0);
     // Focus follows to the new screen instead of falling back to the top of the page.
     const focusInMain = () => page.evaluate(() => !!document.activeElement?.closest('main'));
     expect(await focusInMain()).toBe(true);
@@ -274,7 +280,77 @@ test.describe('swiping', () => {
     expect(await button(page, 'Erase my swipes and start over').boundingBox()).toEqual(before);
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
-    await expect(page.getByText(/cars seen/)).toHaveCount(0);
+    await expect(page.getByText(/swipes, /)).toHaveCount(0);
+  });
+});
+
+test.describe('results', () => {
+  const result = (page: Page) => page.getByRole('heading', { name: 'Your kind of car' });
+  const bodies = new Map(cars.map(car => [`${car.make} ${car.model}`, car.body]));
+  /** Swipes as someone who likes these body styles, until the deck stops. */
+  async function swipeAs(page: Page, loves: string[], most = 30) {
+    for (let n = 1; n <= most; n++) {
+      const name = await carName(page);
+      await page.keyboard.press(loves.includes(bodies.get(name)!) ? 'ArrowRight' : 'ArrowLeft');
+      await expect
+        .poll(() => topCard(page).or(page.locator('main h1')).last().textContent())
+        .not.toContain(name);
+      if (!(await topCard(page).count())) {
+        await expect(page.locator('main h1')).not.toHaveText('Do you like this car?');
+        return n;
+      }
+    }
+    return most;
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await expect(topCard(page)).toBeVisible();
+  });
+
+  test('come within 20 swipes and suggest unseen cars in the style they like', async ({ page }) => {
+    const swipes = await swipeAs(page, ['off-road-suv']);
+    expect(swipes).toBeGreaterThanOrEqual(12);
+    expect(swipes).toBeLessThanOrEqual(20);
+    await expect(result(page)).toBeVisible();
+    const section = page.locator('section', { has: page.getByRole('heading', { level: 2 }) });
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText(['Off-road SUV']);
+    const [suggested, liked] = await section.getByRole('list').all();
+    expect(await suggested!.getByRole('listitem').count()).toBeGreaterThanOrEqual(2);
+    expect(await liked!.getByRole('listitem').count()).toBeGreaterThanOrEqual(3);
+    for (const name of await section.getByRole('listitem').getByRole('heading').allTextContents()) {
+      expect(bodies.get(name), name).toBe('off-road-suv');
+    }
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // A reload must not lose them.
+    await page.reload();
+    await expect(result(page)).toBeVisible();
+  });
+
+  test('let someone keep swiping and come back', async ({ page }) => {
+    const swipes = await swipeAs(page, ['off-road-suv']);
+    await button(page, 'Keep swiping').click();
+    await expect(page.getByText(`${swipes} swipes, `)).toBeVisible();
+    await button(page, 'Pass').click();
+    await page.reload();
+    await expect(page.getByText(`${swipes + 1} swipes, `)).toBeVisible();
+    await button(page, 'See results').click();
+    await expect(result(page)).toBeVisible();
+
+    await button(page, 'Keep swiping').click();
+    expect(await swipeAs(page, ['off-road-suv'])).toBe(10);
+    await expect(result(page)).toBeVisible();
+  });
+
+  test('say so when there is no pattern, and can be undone', async ({ page }) => {
+    for (let n = 0; n < 19; n++) await page.keyboard.press('ArrowLeft');
+    const last = await carName(page);
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('heading', { name: 'Nothing yet' })).toBeVisible();
+    await button(page, 'Undo last swipe').click();
+    await expect.poll(() => carName(page)).toBe(last);
+    await seen(page, 19, 0);
   });
 });
 
@@ -315,6 +391,8 @@ for (const [width, height] of [
     test.slow(); // Goes through the whole catalog.
     await page.setViewportSize({ width, height });
     await page.goto('/');
+    // As if they had just chosen to keep swiping, over and over, so no results come between cars.
+    await withSwipes(page, [], 1000);
     let usual: number | undefined;
     for (let i = 0; i < cars.length; i++) {
       const name = await carName(page);
@@ -329,7 +407,7 @@ for (const [width, height] of [
       expect(Math.abs(sign.height - usual), name).toBeLessThan(1);
       await page.keyboard.press('ArrowLeft');
       await expect
-        .poll(() => topCard(page).or(page.getByText('You’ve seen every car')).first().textContent())
+        .poll(() => topCard(page).or(page.getByText('Nothing yet')).first().textContent())
         .not.toContain(name);
     }
   });
@@ -365,7 +443,7 @@ test('opens and swipes offline after a visit', async ({ page, context, browserNa
   await context.setOffline(true);
   await page.reload();
   await button(page, 'Like').click();
-  await expect(page.getByText(`1 of ${cars.length} cars seen, 1 liked`)).toBeVisible();
+  await seen(page, 1, 1);
   await expect.poll(() => photosLoaded(page)).toBe(true);
 });
 
@@ -394,7 +472,7 @@ test('a photo that fails to load does not stop the swiping', async ({ page }) =>
   await page.goto('/');
   await button(page, 'Like').click();
   await drag(page, 150);
-  await expect(page.getByText(`2 of ${cars.length} cars seen, 2 liked`)).toBeVisible();
+  await seen(page, 2, 2);
 });
 
 test('link previews point at a picture that exists', async ({ page, request }) => {

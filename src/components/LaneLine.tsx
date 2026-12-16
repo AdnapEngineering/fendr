@@ -1,26 +1,33 @@
 import type { BodyStyle } from '../lib/catalog';
-import type { Swipe } from '../lib/swipes';
+import { LAST_RESULT, type Answer } from '../lib/taste';
 import { Silhouette } from './Silhouette';
 
-/** More dashes than this would be too thin to see on a small phone. */
-const DASHES = 20;
+/** One dash for each swipe until the results. More would be too thin to see on a small phone. */
+const DASHES = LAST_RESULT;
 
 /**
- * Progress as a painted lane line, one dash per car: liked, passed, or still to come. The car in
- * question drives along it. A long deck is shown a stretch at a time.
+ * Progress as a painted lane line, one dash per swipe: liked, passed, or still to come. The car
+ * in question drives along it. Swiping on after the results starts a new stretch.
  */
 export function LaneLine({
-  swipes,
+  answers,
   total,
   body,
+  resumed,
+  onResults,
 }: {
-  swipes: Swipe[];
+  answers: Answer[];
+  /** Cars in the deck. */
   total: number;
   /** The body style of the car being shown. */
   body: BodyStyle | undefined;
+  /** They have seen the results and chose to keep swiping. */
+  resumed: boolean;
+  /** Goes back to the results, once there are any. */
+  onResults: (() => void) | undefined;
 }) {
-  const liked = swipes.filter(swipe => swipe.liked).length;
-  const current = Math.max(0, Math.min(swipes.length, total - 1));
+  const liked = answers.filter(answer => answer.liked).length;
+  const current = Math.max(0, Math.min(answers.length, total - 1));
   const start = Math.floor(current / DASHES) * DASHES;
   const dashes = Math.min(DASHES, total - start);
   return (
@@ -39,10 +46,10 @@ export function LaneLine({
         </div>
         <div className="mt-1 flex h-2 items-center gap-1">
           {Array.from({ length: dashes }, (_, index) => {
-            const swipe = swipes[start + index];
-            const look = !swipe
+            const answer = answers[start + index];
+            const look = !answer
               ? 'h-1 bg-white/35'
-              : swipe.liked
+              : answer.liked
                 ? 'h-2 bg-reflector'
                 : 'h-1 bg-caution';
             return <span key={index} className={`flex-1 rounded-[1px] ${look}`} />;
@@ -50,7 +57,7 @@ export function LaneLine({
         </div>
       </div>
       <p className="mt-2 text-[0.9375rem] leading-snug short:mt-1">
-        {swipes.length === 0 ? (
+        {answers.length === 0 ? (
           <>
             <span className="pointer-fine:hidden">Swipe right if you like it, left to pass.</span>
             <span className="hidden pointer-fine:inline">
@@ -58,7 +65,16 @@ export function LaneLine({
             </span>
           </>
         ) : (
-          `${swipes.length} of ${total} cars seen, ${liked} liked`
+          `${answers.length}${resumed ? '' : ` of ${LAST_RESULT}`} swipes, ${liked} liked`
+        )}
+        {onResults && (
+          <button
+            type="button"
+            onClick={onResults}
+            className="float-right -my-2 rounded py-2 underline"
+          >
+            See results
+          </button>
         )}
       </p>
     </div>
