@@ -315,7 +315,9 @@ for (const [width, height] of [
     test.slow(); // Goes through the whole catalog.
     await page.setViewportSize({ width, height });
     await page.goto('/');
+    const progress = page.getByText(/Swipe right|cars seen/).filter({ visible: true });
     let usual: number | undefined;
+    let nameSize: string | undefined;
     for (let i = 0; i < cars.length; i++) {
       const name = await carName(page);
       const sign = await topCard(page)
@@ -327,6 +329,21 @@ for (const [width, height] of [
       expect(sign.hidden, name).toBeLessThanOrEqual(1);
       usual ??= sign.height;
       expect(Math.abs(sign.height - usual), name).toBeLessThan(1);
+      const lettering = await topCard(page)
+        .locator('.model-name')
+        .evaluate(element => {
+          const text = document.createRange();
+          text.selectNodeContents(element);
+          const edge = element.getBoundingClientRect().right;
+          return {
+            size: getComputedStyle(element).fontSize,
+            over: text.getBoundingClientRect().right - edge,
+          };
+        });
+      nameSize ??= lettering.size;
+      expect(lettering.size, name).toBe(nameSize);
+      expect(lettering.over, name).toBeLessThanOrEqual(0);
+      await expect(progress).toBeInViewport({ ratio: 1 });
       await page.keyboard.press('ArrowLeft');
       await expect
         .poll(() => topCard(page).or(page.getByText('You’ve seen every car')).first().textContent())
@@ -334,6 +351,46 @@ for (const [width, height] of [
     }
   });
 }
+
+test('on a phone the buttons lie on the sign, clear of its text, and are easy to hit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const sign = (await topCard(page).locator('.guide-sign').boundingBox())!;
+  const credit = (await topCard(page)
+    .getByText(/^Photo:/)
+    .boundingBox())!;
+  for (const name of ['Pass', 'Undo', 'Like']) {
+    const box = (await button(page, name).boundingBox())!;
+    expect(box.y, name).toBeGreaterThanOrEqual(credit.y + credit.height);
+    expect(box.y + box.height, name).toBeLessThanOrEqual(sign.y + sign.height);
+    expect(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('large text keeps the buttons on the sign and the heading clear of it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await page.addStyleTag({ content: 'html { font-size: 130% }' });
+  const sign = (await topCard(page).locator('.guide-sign').boundingBox())!;
+  for (const name of ['Pass', 'Undo', 'Like']) {
+    const { box, over } = await button(page, name).evaluate(element => ({
+      box: element.getBoundingClientRect().toJSON() as DOMRect,
+      over: element.scrollWidth - element.clientWidth,
+    }));
+    expect(over, name).toBeLessThanOrEqual(0);
+    expect(box.x, name).toBeGreaterThanOrEqual(sign.x);
+    expect(box.x + box.width, name).toBeLessThanOrEqual(sign.x + sign.width);
+  }
+  const photo = (await topCard(page).getByRole('img').boundingBox())!;
+  const heading = await page.getByRole('heading', { level: 1 }).evaluate(element => {
+    const text = document.createRange();
+    text.selectNodeContents(element);
+    return text.getBoundingClientRect().bottom;
+  });
+  expect(heading).toBeLessThanOrEqual(photo.y + 1);
+});
 
 test('lists every car with a working photo and its credit', async ({ page }) => {
   await page.goto('/');
