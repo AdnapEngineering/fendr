@@ -97,7 +97,9 @@ export function createSwipeStore(getStorage: () => Storage) {
   function change(update: (now: SwipeState) => Partial<SwipeState>) {
     const stored = read();
     if (stored?.problem === 'outdated') return set(stored);
-    const now = stored && !stored.problem ? stored : state;
+    // What could not be saved is only here, so what is in storage is older.
+    const unsaved = state.problem === 'blocked';
+    const now = stored && !stored.problem && !unsaved ? stored : state;
     set(write({ ...now, ...update(now) }));
   }
 

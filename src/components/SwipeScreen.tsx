@@ -22,7 +22,7 @@ export function SwipeScreen({
   cars: Car[];
   state: SwipeState;
   store: SwipeStore;
-  /** Called with whether the results are showing. */
+  /** Called with whether results with likes are showing, which is when installing is offered. */
   onResults: (showing: boolean) => void;
 }) {
   const byId = useMemo(() => new Map(cars.map(car => [car.id, car])), [cars]);
@@ -37,10 +37,11 @@ export function SwipeScreen({
     return { answers, cards, first, due };
   }, [cars, byId, state, undone]);
 
+  const worthKeeping = due && answers.some(({ liked }) => liked);
   useEffect(() => {
-    onResults(due);
+    onResults(worthKeeping);
     return () => onResults(false);
-  }, [due, onResults]);
+  }, [worthKeeping, onResults]);
 
   function swipe(car: Car, liked: boolean): Car | undefined {
     store.record(car.id, liked);

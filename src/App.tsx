@@ -1,6 +1,6 @@
 import cars from 'virtual:catalog';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Link, Route, Switch, useRoute } from 'wouter';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Link, Route, Switch, useLocation, useRoute } from 'wouter';
 import { CarList } from './components/CarList';
 import { INSTALL_CARD } from './components/InstallCard';
 import { Logo } from './components/Logo';
@@ -34,7 +34,30 @@ function InstallLink() {
   );
 }
 
+const home = document.title;
+const TITLES: Record<string, string> = {
+  '/cars': 'Photo credits | Fendr',
+  '/s': 'Shared results | Fendr',
+  '/restore': 'Bring your likes | Fendr',
+};
+
+/** Does what a browser does for a new page: names it, and moves focus to it. */
+function usePageChange() {
+  const [path] = useLocation();
+  const last = useRef(path);
+  useEffect(() => {
+    document.title = TITLES[path] ?? home;
+    // Not on arrival, which should not move focus.
+    if (path === last.current) return;
+    last.current = path;
+    const main = document.querySelector('main');
+    main?.setAttribute('tabindex', '-1');
+    main?.focus({ preventScroll: true });
+  }, [path]);
+}
+
 export function App() {
+  usePageChange();
   const state = useSyncExternalStore(store.subscribe, store.get);
   const [onCars] = useRoute('/cars');
   const [onDeck] = useRoute('/');

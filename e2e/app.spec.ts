@@ -57,6 +57,35 @@ async function drag(page: Page, distance: number, options: Drag = {}) {
   return release;
 }
 
+/**
+ * A fast, short drag. Each step of drag() is a round trip to the browser, which makes it too slow on
+ * a busy computer, so this sends everything at once and says when each touch happened.
+ */
+async function flick(page: Page, distance: number) {
+  const box = (await topCard(page).boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 3;
+  if (page.context().browser()!.browserType().name() !== 'chromium') {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await Promise.all([page.mouse.move(x + distance, y, { steps: 4 }), page.mouse.up()]);
+    return;
+  }
+  const client = await page.context().newCDPSession(page);
+  const start = Date.now() / 1000;
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', step: number) =>
+    client.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x: x + (distance * step) / 4, y }],
+      timestamp: start + step * 0.016,
+    });
+  await Promise.all([
+    send('touchStart', 0),
+    ...[1, 2, 3, 4].map(step => send('touchMove', step)),
+    send('touchEnd', 4.5),
+  ]);
+}
+
 /** Waits for the top card to be back in its resting place. */
 const atRest = (page: Page) =>
   expect
@@ -150,7 +179,7 @@ test.describe('swiping', () => {
     // Speed can't be staged exactly: on an overloaded computer the touches arrive too late to be one.
     test.describe.configure({ retries: 2 });
     test('a quick flick counts even when it is short', async ({ page }) => {
-      await drag(page, 55, { pace: 0, hold: 0 });
+      await flick(page, 55);
       await seen(page, 1, 1);
     });
   });
@@ -294,6 +323,7 @@ test.describe('swiping', () => {
 
     // Every car has been seen, so there is nothing to go back to.
     await button(page, 'Start over').click();
+    await page.waitForTimeout(600); // Sooner would be a double tap.
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
     expect(await focusInMain()).toBe(true);
@@ -303,9 +333,10 @@ test.describe('swiping', () => {
     await skipToLast(page, 1);
     await button(page, 'Pass').click();
     const before = await button(page, 'Start over').boundingBox();
-    await button(page, 'Start over').click();
+    await button(page, 'Start over').dblclick();
     // The longer question must not move the button out from under the finger.
     expect(await button(page, 'Erase my swipes and start over').boundingBox()).toEqual(before);
+    await page.waitForTimeout(600); // Sooner would be a double tap.
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
     await expect(page.getByText(/swipes, /)).toHaveCount(0);

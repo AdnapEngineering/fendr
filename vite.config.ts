@@ -3,10 +3,12 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { catalogPlugin } from './build/catalog-plugin.ts';
+import { PAGES, pagesPlugin } from './build/pages-plugin.ts';
 
 export default defineConfig({
   plugins: [
     catalogPlugin(),
+    pagesPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -37,6 +39,8 @@ export default defineConfig({
       workbox: {
         // Without this a new version waits, and normal reloads keep showing the old one.
         skipWaiting: true,
+        // Copies of index.html, which it falls back to for every page.
+        globIgnores: PAGES.map(page => `${page}.html`),
         globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],

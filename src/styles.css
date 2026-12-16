@@ -60,6 +60,11 @@
   outline-offset: 4px;
 }
 
+/* Only code moves focus here, to say that the page has changed. */
+main:focus-visible {
+  outline: none;
+}
+
 .road :focus-visible {
   outline-color: white;
 }

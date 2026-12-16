@@ -4,6 +4,7 @@ import type { Car } from '../lib/catalog';
 import { decodeSwipes } from '../lib/share';
 import type { SwipeState, SwipeStore } from '../lib/swipes';
 import { button, heading } from './buttons';
+import { ConfirmButton } from './ConfirmButton';
 import { ResultsView } from './Results';
 import { withCars } from './SwipeScreen';
 
@@ -11,7 +12,7 @@ const page = 'isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4';
 const road = 'road flex-1 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]';
 const link = `${button} flex items-center justify-center`;
 
-/** These buttons are at the end of a long page, and the next one should not open halfway down. */
+/** The next page should not open as far down as this one was scrolled. */
 const toTop = () => window.scrollTo(0, 0);
 
 function onHash(listener: () => void) {
@@ -31,7 +32,6 @@ export function SharedScreen({
 }) {
   const hash = useSyncExternalStore(onHash, () => window.location.hash);
   const [, go] = useLocation();
-  const [sure, setSure] = useState(false);
   const swipes = useMemo(() => decodeSwipes(hash, cars), [hash, cars]);
   const answers = useMemo(
     () => withCars(swipes ?? [], new Map(cars.map(car => [car.id, car]))),
@@ -65,20 +65,18 @@ export function SharedScreen({
             <Link href="/" onClick={toTop} className={link}>
               {mine ? 'Back to my own' : 'Find my kind of car'}
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                if (mine && !sure) return setSure(true);
+            <ConfirmButton
+              // A yes to one link is not a yes to the next.
+              key={hash}
+              label="These are mine: continue"
+              question={mine ? `Replace my ${mine} ${mine === 1 ? 'swipe' : 'swipes'}` : null}
+              onConfirm={() => {
                 store.replace(swipes);
                 go('/');
                 toTop();
               }}
               className={button}
-            >
-              {sure
-                ? `Replace my ${mine} ${mine === 1 ? 'swipe' : 'swipes'}`
-                : 'These are mine: continue'}
-            </button>
+            />
           </>
         }
       />

@@ -1,4 +1,6 @@
+# A day and not longer, because this also covers "not found". Phones keep the good files themselves:
+# the service worker saves them, and their addresses change when they do.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 /photos/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
