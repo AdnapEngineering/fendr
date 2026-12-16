@@ -8,7 +8,7 @@
   src: url('@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2') format('woff2');
 }
 
-/* Room for the whole sign: bigger lettering and two more facts. */
+/* Room for two more facts, and for a long name on two lines. */
 @custom-variant tall (@media (min-height: 820px));
 /* Most phone browsers: tighter spacing, so the photo keeps its height. */
 @custom-variant short (@media (max-height: 720px));
@@ -106,27 +106,27 @@
 }
 
 /*
- * The model name is as big as its length lets it be, like the lettering on a real sign. A wide
- * photo leaves a taller sign, so a short name such as 911 grows into that room.
+ * The model name is as big as its length lets it be, like the lettering on a real sign. The biggest
+ * size is set by the height every sign has, so a short name such as 911 never makes its own taller.
  */
 .model-name {
   /* The column in SwipeScreen, less its padding and the sign's. Cheaper than a container query. */
   --line: calc(min(100vw, 26rem) - 5rem);
-  --biggest: 2.5rem;
+  --biggest: 2.25rem;
   --longest: var(--letters);
-  --room: calc((0.75 - var(--photo-shape)) * 0.75 * var(--line));
 
   @media (min-width: 360px) and (min-height: 640px) {
-    --biggest: calc(2.5rem + var(--room));
+    --biggest: min(4rem + (100vh - 640px) / 2, 6rem);
   }
 
   @media (min-width: 360px) and (min-height: 820px) {
-    --biggest: calc(4.5rem + var(--room));
-    /* Tall signs have room for a long name on two lines. */
+    --biggest: min(3.5rem + (100vh - 820px) / 2, 7rem);
     --longest: var(--letters-split);
   }
 
   font-size: min(var(--biggest), var(--line) / (var(--longest) * 0.6));
+  /* Keeps the room a big name would take, so a long one in smaller letters fills the same sign. */
+  min-height: var(--biggest);
 }
 
 /*

@@ -268,7 +268,10 @@ test.describe('swiping', () => {
   test('starting over asks first', async ({ page }) => {
     await skipToLast(page, 1);
     await button(page, 'Pass').click();
+    const before = await button(page, 'Start over').boundingBox();
     await button(page, 'Start over').click();
+    // The longer question must not move the button out from under the finger.
+    expect(await button(page, 'Erase my swipes and start over').boundingBox()).toEqual(before);
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
     await expect(page.getByText(/cars seen/)).toHaveCount(0);
@@ -306,19 +309,24 @@ for (const [width, height] of [
   [375, 667],
   [412, 915],
 ] as const) {
-  test(`every car fits a ${width}x${height} screen`, async ({ page }) => {
+  test(`every car fits a ${width}x${height} screen, on a sign of the same height`, async ({
+    page,
+  }) => {
     test.slow(); // Goes through the whole catalog.
     await page.setViewportSize({ width, height });
     await page.goto('/');
+    let usual: number | undefined;
     for (let i = 0; i < cars.length; i++) {
       const name = await carName(page);
-      const hidden = await topCard(page)
+      const sign = await topCard(page)
         .locator('.guide-sign')
-        .evaluate(
-          sign =>
-            sign.getBoundingClientRect().bottom - sign.parentElement!.getBoundingClientRect().bottom
-        );
-      expect(hidden, name).toBeLessThanOrEqual(1);
+        .evaluate(element => {
+          const { bottom, height } = element.getBoundingClientRect();
+          return { height, hidden: bottom - element.parentElement!.getBoundingClientRect().bottom };
+        });
+      expect(sign.hidden, name).toBeLessThanOrEqual(1);
+      usual ??= sign.height;
+      expect(Math.abs(sign.height - usual), name).toBeLessThan(1);
       await page.keyboard.press('ArrowLeft');
       await expect
         .poll(() => topCard(page).or(page.getByText('You’ve seen every car')).first().textContent())
@@ -387,6 +395,19 @@ test('a photo that fails to load does not stop the swiping', async ({ page }) =>
   await button(page, 'Like').click();
   await drag(page, 150);
   await expect(page.getByText(`2 of ${cars.length} cars seen, 2 liked`)).toBeVisible();
+});
+
+test('link previews point at a picture that exists', async ({ page, request }) => {
+  await page.goto('/');
+  const content = (name: string) =>
+    page.locator(`meta[property="og:${name}"]`).getAttribute('content');
+  // Apps that show previews ignore an address without the site's name in it.
+  const site = (await content('url'))!;
+  const image = (await content('image'))!;
+  expect(site).toMatch(/^https:\/\/.+\/$/);
+  expect(image.startsWith(site)).toBe(true);
+  const picture = await request.get(new URL(image).pathname);
+  expect(picture.headers()['content-type']).toBe('image/png');
 });
 
 test('can be installed', async ({ page, request }) => {

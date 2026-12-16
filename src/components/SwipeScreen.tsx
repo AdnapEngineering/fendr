@@ -94,7 +94,8 @@ function Finished({
             </ul>
           </>
         )}
-        <div className="flex flex-wrap gap-3">
+        {/* One to a row, so neither moves when the second asks to be sure. */}
+        <div className="grid gap-3">
           <button type="button" onClick={onUndo} className={button}>
             Undo last swipe
           </button>
