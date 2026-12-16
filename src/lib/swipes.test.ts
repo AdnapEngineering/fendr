@@ -8,6 +8,7 @@ function memoryStorage(initial?: string): Storage {
     setItem: (key: string, value: string) => void data.set(key, value),
   } as Storage;
 }
+const any = () => true;
 const answers = (store: ReturnType<typeof createSwipeStore>) =>
   store.get().swipes.map(({ car, liked }) => [car, liked]);
 
@@ -30,12 +31,12 @@ describe('swipe store', () => {
     const store = createSwipeStore(() => memoryStorage());
     store.record('ford-bronco', true);
     store.record('kia-carnival', false);
-    expect(store.undo()).toMatchObject({ car: 'kia-carnival', liked: false });
+    expect(store.undo(any)).toMatchObject({ car: 'kia-carnival', liked: false });
     expect(answers(store)).toEqual([['ford-bronco', true]]);
   });
 
   it('has nothing to undo at first', () => {
-    expect(createSwipeStore(() => memoryStorage()).undo()).toBeUndefined();
+    expect(createSwipeStore(() => memoryStorage()).undo(any)).toBeUndefined();
   });
 
   it('counts a car once', () => {
@@ -59,11 +60,10 @@ describe('swipe store', () => {
     'null',
     '7',
     '{"version":1,"seed":1,"swipes":[null]}',
-    '{"version":2}',
     '{"version":1,"seed":1,"swipes":[{"car":5}]}',
   ])('starts fresh when the saved data is unreadable: %s', text => {
     const store = createSwipeStore(() => memoryStorage(text));
-    expect(store.get()).toMatchObject({ swipes: [], saved: true });
+    expect(store.get()).toMatchObject({ swipes: [], problem: null });
   });
 
   it('still works when storage is blocked', () => {
@@ -72,7 +72,7 @@ describe('swipe store', () => {
     });
     store.record('ford-bronco', true);
     expect(answers(store)).toEqual([['ford-bronco', true]]);
-    expect(store.get().saved).toBe(false);
+    expect(store.get().problem).toBe('blocked');
   });
 
   it('tells listeners about changes, including ones from another tab', () => {
@@ -88,7 +88,38 @@ describe('swipe store', () => {
 
     store.reload('something-else');
     stop();
-    store.undo();
+    store.undo(any);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips cars that have left the catalog when undoing', () => {
+    const store = createSwipeStore(() => memoryStorage());
+    store.record('ford-bronco', true);
+    store.record('gone-car', true);
+    expect(store.undo(car => car !== 'gone-car')).toMatchObject({ car: 'ford-bronco' });
+    expect(answers(store)).toEqual([['gone-car', true]]);
+  });
+
+  it('adds to swipes another tab saved without this one hearing about it', () => {
+    const storage = memoryStorage();
+    const frozen = createSwipeStore(() => storage);
+    createSwipeStore(() => storage).record('ford-bronco', true);
+    frozen.record('kia-carnival', false);
+    expect(answers(createSwipeStore(() => storage))).toEqual([
+      ['ford-bronco', true],
+      ['kia-carnival', false],
+    ]);
+  });
+
+  it('never overwrites data from a newer version', () => {
+    const newer = '{"version":2,"swipes":[{"anything":true}]}';
+    const storage = memoryStorage(newer);
+    const store = createSwipeStore(() => storage);
+    store.record('ford-bronco', true);
+    store.undo(any);
+    store.startOver();
+    store.reload(null);
+    expect(storage.getItem('fendr:swipes')).toBe(newer);
+    expect(store.get().problem).toBe('outdated');
   });
 });

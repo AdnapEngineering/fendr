@@ -5,7 +5,17 @@ import type { SwipeState, SwipeStore } from '../lib/swipes';
 import { LaneLine } from './LaneLine';
 import { SwipeDeck } from './SwipeDeck';
 
-function Finished({ liked, onStartOver }: { liked: Car[]; onStartOver: () => void }) {
+const button = 'min-h-12 rounded-lg border-[3px] border-asphalt bg-white px-5 pt-1 font-bold';
+
+function Finished({
+  liked,
+  onUndo,
+  onStartOver,
+}: {
+  liked: Car[];
+  onUndo: () => void;
+  onStartOver: () => void;
+}) {
   const [sure, setSure] = useState(false);
   return (
     <div className="pt-6 pb-10">
@@ -33,13 +43,18 @@ function Finished({ liked, onStartOver }: { liked: Car[]; onStartOver: () => voi
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={() => (sure ? onStartOver() : setSure(true))}
-        className="mt-7 min-h-12 rounded-lg border-[3px] border-asphalt bg-white px-5 pt-1 font-bold"
-      >
-        {sure ? 'Erase my swipes and start over' : 'Start over'}
-      </button>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <button type="button" onClick={onUndo} className={button}>
+          Undo last swipe
+        </button>
+        <button
+          type="button"
+          onClick={() => (sure ? onStartOver() : setSure(true))}
+          className={button}
+        >
+          {sure ? 'Erase my swipes and start over' : 'Start over'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -57,7 +72,11 @@ export function SwipeScreen({
   // A saved swipe can be for a car that has since left the catalog.
   const swipes = state.swipes.filter(swipe => byId.has(swipe.car));
   const seen = new Set(swipes.map(swipe => swipe.car));
-  const queue = deckOrder(cars, state.seed).filter(car => !seen.has(car.id));
+  // An undone car goes back on top, even if the deck's order has changed since it was swiped.
+  const [undone, setUndone] = useState<string | null>(null);
+  const queue = deckOrder(cars, state.seed)
+    .filter(car => !seen.has(car.id))
+    .sort((a, b) => Number(b.id === undone) - Number(a.id === undone));
 
   return (
     <main
@@ -66,28 +85,32 @@ export function SwipeScreen({
       <h1 className="sr-only">Do you like this car?</h1>
       <div className="pb-4">
         <LaneLine swipes={swipes} total={cars.length} />
-        {!state.saved && (
+        {state.problem && (
           <p className="mt-2 text-sm font-semibold">
-            Your browser is blocking storage, so your swipes will be lost when you close this page.
+            {state.problem === 'blocked'
+              ? 'Your browser is blocking storage, so your swipes will be lost when you close this page.'
+              : 'Fendr has been updated. Reload this page to get your swipes back.'}
           </p>
         )}
       </div>
-      {queue.length ? (
-        <SwipeDeck
-          queue={queue}
-          canUndo={swipes.length > 0}
-          onSwipe={(car, liked) => store.record(car.id, liked)}
-          onUndo={() => {
-            const undone = store.undo();
-            return undone && { car: byId.get(undone.car), liked: undone.liked };
-          }}
-        />
-      ) : (
-        <Finished
-          liked={swipes.filter(swipe => swipe.liked).map(swipe => byId.get(swipe.car)!)}
-          onStartOver={() => store.startOver()}
-        />
-      )}
+      <SwipeDeck
+        queue={queue}
+        canUndo={swipes.length > 0}
+        onSwipe={(car, liked) => store.record(car.id, liked)}
+        onUndo={() => {
+          const last = store.undo(id => byId.has(id));
+          if (!last) return undefined;
+          setUndone(last.car);
+          return { car: byId.get(last.car)!, liked: last.liked };
+        }}
+        finished={undo => (
+          <Finished
+            liked={swipes.filter(swipe => swipe.liked).map(swipe => byId.get(swipe.car)!)}
+            onUndo={undo}
+            onStartOver={() => store.startOver()}
+          />
+        )}
+      />
     </main>
   );
 }

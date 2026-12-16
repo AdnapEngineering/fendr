@@ -28,11 +28,25 @@ function isSaved(value: unknown): value is Saved {
 export type SwipeState = {
   seed: number;
   swipes: Swipe[];
-  /** False when the browser refuses to store anything, so swipes last only while the page is open. */
-  saved: boolean;
+  /**
+   * Why swipes are not being saved, if they are not. "blocked": the browser refuses, so they last
+   * only while the page is open. "outdated": a newer Fendr in another tab has changed the format.
+   */
+  problem: 'blocked' | 'outdated' | null;
 };
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
+
+function parse(text: string | null): unknown {
+  try {
+    return text && JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+const isNewer = (value: unknown) =>
+  typeof value === 'object' && value !== null && Number((value as Saved).version) > 1;
 
 /**
  * The swipes on this device, kept in localStorage. Everything else the app knows about someone's
@@ -40,27 +54,39 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 32);
  */
 export function createSwipeStore(getStorage: () => Storage) {
   const listeners = new Set<() => void>();
-  let state = read();
+  let state = read() ?? write({ seed: newSeed(), swipes: [] });
 
-  function read(): SwipeState {
+  /** What is in storage now, or null if there is nothing this version can use. */
+  function read(): SwipeState | null {
+    let saved: unknown;
     try {
-      const text = getStorage().getItem(KEY);
-      const saved: unknown = text ? JSON.parse(text) : null;
-      if (isSaved(saved)) return { seed: saved.seed, swipes: saved.swipes, saved: true };
-    } catch (error) {
-      // Unreadable JSON is treated like no swipes at all; anything else means storage is blocked.
-      if (!(error instanceof SyntaxError)) return { seed: newSeed(), swipes: [], saved: false };
+      saved = parse(getStorage().getItem(KEY));
+    } catch {
+      return { seed: newSeed(), swipes: [], problem: 'blocked' };
     }
-    return write({ seed: newSeed(), swipes: [] });
+    // An old tab must never replace data saved by a newer version.
+    if (isNewer(saved)) return { seed: newSeed(), swipes: [], problem: 'outdated' };
+    return isSaved(saved) ? { seed: saved.seed, swipes: saved.swipes, problem: null } : null;
   }
 
-  function write({ seed, swipes }: Omit<SwipeState, 'saved'>): SwipeState {
+  function write({ seed, swipes }: Omit<SwipeState, 'problem'>): SwipeState {
     try {
       getStorage().setItem(KEY, JSON.stringify({ version: 1, seed, swipes }));
-      return { seed, swipes, saved: true };
+      return { seed, swipes, problem: null };
     } catch {
-      return { seed, swipes, saved: false };
+      return { seed, swipes, problem: 'blocked' };
     }
+  }
+
+  /**
+   * Applies a change to what is in storage now, not to what this tab last saw: phones freeze
+   * background tabs, so this one may have missed swipes made in another.
+   */
+  function change(update: (swipes: Swipe[]) => Swipe[], seed?: number) {
+    const stored = read();
+    if (stored?.problem === 'outdated') return set(stored);
+    const { seed: lastSeed, swipes } = stored && !stored.problem ? stored : state;
+    set(write({ seed: seed ?? lastSeed, swipes: update(swipes) }));
   }
 
   function set(next: SwipeState) {
@@ -78,22 +104,28 @@ export function createSwipeStore(getStorage: () => Storage) {
     },
     /** Saves a swipe. A second swipe on the same car is ignored: undo it first. */
     record(car: string, liked: boolean) {
-      if (state.swipes.some(swipe => swipe.car === car)) return;
-      set(write({ ...state, swipes: [...state.swipes, { car, liked, at: Date.now() }] }));
+      change(swipes =>
+        swipes.some(swipe => swipe.car === car)
+          ? swipes
+          : [...swipes, { car, liked, at: Date.now() }]
+      );
     },
-    /** Takes back the last swipe and returns it. */
-    undo(): Swipe | undefined {
-      const last = state.swipes.at(-1);
-      if (last) set(write({ ...state, swipes: state.swipes.slice(0, -1) }));
-      return last;
+    /** Takes back the last swipe on a car still in the catalog, and returns it. */
+    undo(inCatalog: (car: string) => boolean): Swipe | undefined {
+      let undone: Swipe | undefined;
+      change(swipes => {
+        undone = swipes.findLast(swipe => inCatalog(swipe.car));
+        return swipes.filter(swipe => swipe !== undone);
+      });
+      return undone;
     },
     /** Forgets every swipe and shuffles the deck. */
     startOver() {
-      set(write({ seed: newSeed(), swipes: [] }));
+      change(() => [], newSeed());
     },
     /** Picks up swipes made in another tab. */
     reload(key: string | null) {
-      if (key === KEY || key === null) set(read());
+      if (key === KEY || key === null) set(read() ?? write({ seed: newSeed(), swipes: [] }));
     },
   };
 }

@@ -48,6 +48,15 @@ export function DeckCard({
     style.setProperty('--drag', String(x / SWIPE_DISTANCE));
   }
 
+  // A button, a key or undo can move the pile along mid-drag. The finger must then let go of this
+  // card, or lifting it would swipe whichever car is on top by then.
+  useLayoutEffect(() => {
+    if (top) return;
+    const current = drag.current;
+    drag.current = null;
+    if (current?.moved && leaving === null) place(0);
+  }, [top, leaving]);
+
   useLayoutEffect(() => {
     if (leaving === null) return;
     const card = element.current!;
@@ -77,20 +86,32 @@ export function DeckCard({
 
   function onPointerDown(event: PointerEvent) {
     if (!top || drag.current || !event.isPrimary || event.button !== 0) return;
-    const start = { x: event.clientX, time: event.timeStamp };
-    drag.current = { pointer: event.pointerId, start, recent: [start], moved: false };
+    const point = { x: event.clientX, time: event.timeStamp };
+    drag.current = {
+      pointer: event.pointerId,
+      start: { ...point },
+      recent: [point],
+      moved: false,
+    };
   }
 
   function onPointerMove(event: PointerEvent) {
     const current = drag.current;
     if (!current || event.pointerId !== current.pointer) return;
-    const x = event.clientX - current.start.x;
+    // The mouse button came up somewhere this card could not see.
+    if (event.buttons === 0) return endDrag(event, true);
     if (!current.moved) {
-      if (Math.abs(x) < SLOP) return;
+      if (Math.abs(event.clientX - current.start.x) < SLOP) return;
+      const card = element.current!;
       current.moved = true;
       // Keeps the drag going when the finger leaves the card.
-      element.current!.setPointerCapture(event.pointerId);
+      card.setPointerCapture(event.pointerId);
+      // Catches a card that is still sliding back, from where it is.
+      const x = new DOMMatrix(getComputedStyle(card).transform).m41;
+      for (const animation of card.getAnimations()) animation.cancel();
+      current.start.x -= x;
     }
+    const x = event.clientX - current.start.x;
     current.recent.push({ x: event.clientX, time: event.timeStamp });
     if (current.recent.length > 12) current.recent.shift();
     place(x);
@@ -122,8 +143,8 @@ export function DeckCard({
     <div
       ref={element}
       data-testid={top ? 'top-card' : undefined}
-      // pan-y leaves vertical scrolling to the browser and sideways drags to us.
-      className={`absolute inset-0 touch-pan-y select-none [-webkit-touch-callout:none] ${
+      // Scrolling and zooming stay with the browser; sideways drags are ours.
+      className={`absolute inset-0 touch-pan-y touch-pinch-zoom select-none [-webkit-touch-callout:none] ${
         gone
           ? 'pointer-events-none z-30'
           : top

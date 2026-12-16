@@ -27,6 +27,12 @@
     color-scheme: light;
   }
 
+  /* A card dragged past the edge must not make the page wider. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background: var(--color-concrete);
     color: var(--color-asphalt);
