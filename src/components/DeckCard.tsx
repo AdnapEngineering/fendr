@@ -48,6 +48,7 @@ export function DeckCard({
     const { style } = element.current!;
     style.transform = x ? tilted(x) : '';
     style.setProperty('--drag', String(x / SWIPE_DISTANCE));
+    element.current!.toggleAttribute('data-dragged', x !== 0);
   }
 
   // A button, a key or undo can move the pile along mid-drag. The finger must then let go of this
@@ -73,6 +74,7 @@ export function DeckCard({
       out.cancel();
       card.style.transform = '';
       card.style.setProperty('--drag', '0');
+      card.removeAttribute('data-dragged');
     };
     // Only a change of direction starts the animation; the callbacks are new on every render.
   }, [leaving]);

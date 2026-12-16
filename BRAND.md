@@ -28,13 +28,15 @@ Like is always round and green, Pass is always a yellow diamond. Nothing covers 
 
 ## Type
 
-Overpass, drawn from US highway lettering, is the only typeface. Model names are extra bold and as large as the sign allows without making it taller (`.model-name`). Headings are extra bold, 36px, tight. Facts are regular with a bold value. Sentence case everywhere.
+Overpass, drawn from US highway lettering, is the only typeface. Model names are extra bold and the same size on every car: the biggest at which the longest name fits (`.model-name`). Headings are extra bold, 36px, tight. Facts are regular with a bold value. Sentence case everywhere.
 
 ## The car card
 
 The photo space (25:12) and the sign are the same height on every card, so nothing jumps from car to car. Photos taller than the space lose sky and road. When choosing one, check that the roof and wheels survive.
 
 Top to bottom: body style on the tab, photo, make, model name, facts as label and value rows, photo credit. A short line about the photo, such as "2022 model shown", goes right under the photo: 12px, right-aligned on the same line as the make (`absolute top-5 right-6 text-xs short:top-4`). It is about the picture, so it never joins the facts, and there it takes no height from the photo on a small phone.
+
+On a phone (under 640px wide) the sign is as small as its text allows, so the progress below it is always in view. Pass, Undo and Like lie along its foot as see-through buttons: a white outline, with the diamond and the circle drawn as outlines too. They cover none of the text, and fade while a card is dragged so the answer can fill the sign.
 
 ## Motion
 

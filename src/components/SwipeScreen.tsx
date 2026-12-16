@@ -43,7 +43,7 @@ export function SwipeScreen({
 
   return (
     <main
-      className={`isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4 ${due ? '' : 'min-h-[31rem] min-[360px]:min-h-[34rem]'}`}
+      className={`isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4 ${due ? '' : 'sm:min-h-[34rem] phone:before:flex-1'}`}
     >
       {state.problem && (
         <p className="pb-3 text-sm font-semibold">
@@ -54,7 +54,7 @@ export function SwipeScreen({
       )}
       {!due && (
         // Sits in the gap beside the card's tab.
-        <h1 className="-mb-9 flex h-9 w-[calc(100%-11rem)] items-center text-[0.9375rem] leading-none font-extrabold tracking-tight min-[360px]:text-lg min-[360px]:leading-none">
+        <h1 className="-mb-9 flex h-9 w-[calc(100%-11rem)] items-center text-[0.9375rem] leading-none font-extrabold tracking-tight min-[360px]:text-lg min-[360px]:leading-none phone:text-[min(1.125rem,4.4vw)] phone:leading-none">
           Do you like this car?
         </h1>
       )}
