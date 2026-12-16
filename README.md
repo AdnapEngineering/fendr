@@ -1,2 +1,30 @@
-# fendr
-Swipe on real cars to find your kind of car
+# Fendr
+
+Swipe on real cars to find your kind of car. Fendr is a mobile-first web app that learns which styles you like and suggests makes and models, covering cars sold new in the US since 2016.
+
+**Status:** early. The car list, photos, install and offline support work. Swiping comes next; see [PLAN.md](PLAN.md).
+
+## Run it
+
+```sh
+npm install
+npm run dev
+```
+
+| Command            | What it does                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `npm test`         | Unit tests, including checks on every car in the catalog                                |
+| `npm run test:e2e` | Browser tests against the real build (run `npx playwright install chromium` once first) |
+| `npm run check`    | Type check                                                                              |
+| `npm run photos`   | Downloads photos for new or changed cars and records their credits                      |
+| `npm run icons`    | Rebuilds the app icons from `public/icons/icon.svg`                                     |
+
+## Adding a car
+
+1. Add it to `data/cars.ts`. The rules are in `src/lib/catalog.ts`.
+2. Run `npm run photos`. It fails if the photo is missing from Wikimedia Commons, has no author, or its license does not allow reuse.
+3. Run `npm test`.
+
+## Photos
+
+Photos come from Wikimedia Commons and are resized. Each keeps its own license, recorded with its author and source in `data/photos.json`.

@@ -1,0 +1,124 @@
+import { z } from 'zod';
+
+/** Fendr only covers cars sold new in the US for at least one model year from this one on. */
+export const MIN_MODEL_YEAR = 2016;
+
+export const BODY_STYLES = [
+  'compact-suv',
+  'large-suv',
+  'off-road-suv',
+  'truck',
+  'sedan',
+  'hatchback',
+  'coupe',
+  'convertible',
+  'wagon',
+  'minivan',
+] as const;
+export const TRAITS = [
+  'sporty',
+  'rugged',
+  'boxy',
+  'sleek',
+  'luxurious',
+  'practical',
+  'retro',
+  'futuristic',
+  'understated',
+] as const;
+export const SIZES = ['small', 'midsize', 'large'] as const;
+export const FUELS = ['gas', 'hybrid', 'plug-in hybrid', 'electric', 'diesel'] as const;
+
+export type BodyStyle = (typeof BODY_STYLES)[number];
+export type Trait = (typeof TRAITS)[number];
+export type Size = (typeof SIZES)[number];
+export type Fuel = (typeof FUELS)[number];
+
+const unique = (values: readonly unknown[]) => new Set(values).size === values.length;
+
+/** One car as written by hand in data/cars.ts. */
+export const carSchema = z
+  .strictObject({
+    /** Permanent: saved swipes refer to it, so never rename or reuse one. */
+    id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+    make: z.string().min(1),
+    model: z.string().min(1),
+    /** First US model year of the generation in the photo. */
+    firstYear: z.int().min(1980),
+    /** Last US model year of that generation, or null while it is still sold new. */
+    lastYear: z.int().nullable(),
+    body: z.enum(BODY_STYLES),
+    size: z.enum(SIZES),
+    /** The most seats it was offered with. */
+    seats: z.int().min(2).max(9),
+    fuels: z.array(z.enum(FUELS)).min(1).refine(unique, 'Fuels repeat'),
+    /** Rough starting price when new: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 over $70k. */
+    price: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+    traits: z.array(z.enum(TRAITS)).min(2).max(4).refine(unique, 'Traits repeat'),
+    /** File name on Wikimedia Commons, without the "File:" prefix. */
+    photoFile: z.string().min(1),
+    /** Describes the photo for people who cannot see it. */
+    photoAlt: z.string().min(10),
+  })
+  .refine(car => car.lastYear === null || car.lastYear >= MIN_MODEL_YEAR, {
+    message: `Not sold new in the US since ${MIN_MODEL_YEAR}`,
+    path: ['lastYear'],
+  })
+  .refine(car => car.lastYear === null || car.lastYear >= car.firstYear, {
+    message: 'Ends before it starts',
+    path: ['lastYear'],
+  });
+
+/** Credit for one photo, written by scripts/build-photos.ts from Commons' own records. */
+export const photoSchema = z.strictObject({
+  /** The Commons file this credit is for, so a swapped photo cannot keep the old credit. */
+  file: z.string().min(1),
+  author: z.string().min(1),
+  license: z.string().min(1),
+  /** Null for public-domain photos, which have no license page to link to. */
+  licenseUrl: z.url().nullable(),
+  sourceUrl: z.url(),
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+
+export type CarInput = z.input<typeof carSchema>;
+export type Photo = z.infer<typeof photoSchema>;
+export type CatalogCar = z.infer<typeof carSchema> & { photo: Photo };
+/** A car as the app sees it. */
+export type Car = CatalogCar & { photoUrl: string };
+
+/**
+ * Checks the hand-written cars and joins each to its photo credit. Throws one error listing
+ * every problem, so a bad catalog never reaches the database.
+ */
+export function buildCatalog(cars: unknown[], photos: Record<string, unknown>): CatalogCar[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  const catalog: CatalogCar[] = [];
+
+  for (const [index, input] of cars.entries()) {
+    const name = (input as { id?: string } | null)?.id ?? `car #${index + 1}`;
+    const car = carSchema.safeParse(input);
+    if (!car.success) {
+      for (const issue of car.error.issues) {
+        problems.push(`${name}: ${issue.path.join('.')} ${issue.message}`);
+      }
+      continue;
+    }
+    if (seen.has(car.data.id)) problems.push(`${name}: id is used twice`);
+    seen.add(car.data.id);
+
+    const photo = photoSchema.safeParse(photos[car.data.id]);
+    if (!photo.success) {
+      problems.push(`${name}: photo credit is missing or incomplete; run npm run photos`);
+    } else if (photo.data.file !== car.data.photoFile) {
+      problems.push(`${name}: photo credit is for a different file; run npm run photos`);
+    } else {
+      catalog.push({ ...car.data, photo: photo.data });
+    }
+  }
+
+  if (problems.length) throw new Error(`The catalog has problems:\n- ${problems.join('\n- ')}`);
+  return catalog;
+}
