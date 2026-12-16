@@ -21,9 +21,13 @@
       {
         "url": "https://en.wikipedia.org/wiki/Toyota_RAV4",
         "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.cars.com/research/toyota-rav4-2026/specs/481729/",
+        "fields": ["seats"]
       }
     ],
-    "unverified": ["seats"]
+    "unverified": []
   },
   "hyundai-ioniq-5": {
     "sources": [
@@ -102,10 +106,14 @@
       {
         "url": "https://en.wikipedia.org/wiki/Ford_Explorer",
         "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["fuels"]
       }
     ],
-    "unverified": ["fuels"],
-    "note": "The hybrid was offered early in this generation; no source checked for it yet."
+    "unverified": [],
+    "note": "The hybrid was sold from 2020 to 2023."
   },
   "chevrolet-tahoe": {
     "sources": [
@@ -168,10 +176,14 @@
       {
         "url": "https://www.motortrend.com/cars/cadillac/escalade/2023",
         "fields": ["fuels"]
+      },
+      {
+        "url": "https://www.cargurus.com/research/2026-Cadillac-Escalade-c34297",
+        "fields": ["seats"]
       }
     ],
-    "unverified": ["seats"],
-    "note": "Car and Driver lists seven seats. Eight with the second-row bench is from general knowledge. The photo shows the longer ESV. The diesel has been dropped."
+    "unverified": [],
+    "note": "Seven seats with second-row captain’s chairs. The photo shows the longer ESV. The diesel has been dropped."
   },
   "lexus-rx": {
     "sources": [
@@ -283,7 +295,7 @@
       }
     ],
     "unverified": [],
-    "note": "The two-row model. The plug-in hybrid ended after 2025. Calling it an off-road SUV is our judgement."
+    "note": "The two-row model. Kelley Blue Book says the plug-in hybrid was dropped for 2026, though EPA still lists one. Calling it an off-road SUV is our judgement."
   },
   "ford-f-150": {
     "sources": [
@@ -308,10 +320,18 @@
       {
         "url": "https://en.wikipedia.org/wiki/Chevrolet_Silverado",
         "fields": ["firstYear", "lastYear", "body"]
+      },
+      {
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["fuels"]
+      },
+      {
+        "url": "https://www.cars.com/research/chevrolet-silverado-1500-2026/",
+        "fields": ["seats"]
       }
     ],
-    "unverified": ["seats", "fuels"],
-    "note": "A new generation arrives for 2027."
+    "unverified": [],
+    "note": "A new generation arrives for 2027. Six seats only with the front bench."
   },
   "toyota-tacoma": {
     "sources": [
@@ -482,15 +502,19 @@
     "sources": [
       {
         "url": "https://www.caranddriver.com/mini/cooper",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "fields": ["lastYear", "body", "seats", "fuels"]
       },
       {
         "url": "https://en.wikipedia.org/wiki/Mini_Hatch",
         "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.cars.com/articles/mini-releases-pricing-for-full-2026-lineup-510840",
+        "fields": ["price"]
       }
     ],
     "unverified": [],
-    "note": "The two-door in the photo seats four. A four-door Cooper seats five."
+    "note": "The two-door in the photo seats four. A four-door Cooper seats five. Starts at $30,675 with delivery, just over the $30k line."
   },
   "mazda-3": {
     "sources": [
@@ -713,11 +737,15 @@
       },
       {
         "url": "https://www.motortrend.com/cars/mercedes-benz/cle-class/2026",
-        "fields": ["price", "body"]
+        "fields": ["body"]
+      },
+      {
+        "url": "https://www.cars.com/research/mercedes_benz-cle_300-2027/",
+        "fields": ["price"]
       }
     ],
     "unverified": [],
-    "note": "The 2026 Cabriolet started at $69,200, just under the $70k line."
+    "note": "The 2027 Cabriolet is $69,400 before delivery, just over the $70k line with it. The 2026 was just under."
   },
   "volkswagen-golf-sportwagen": {
     "sources": [

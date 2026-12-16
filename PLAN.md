@@ -84,4 +84,4 @@
 
 - Which brands count as major? Suggested: the 20 that sell the most in the US
 - Prices, fuels, body styles and traits of the 396 models outside the deck come from general knowledge. Only their names and years are checked, against NHTSA's list
-- Specs come from general knowledge and still need checking against a source; fueleconomy.gov was down on 2026-12-15
+- Deck cars are checked against sources in data/sources.json, but the details of the other models come from general knowledge. EPA data could check their years and fuels; fueleconomy.gov was down on 2026-12-16, and web.archive.org has a copy
