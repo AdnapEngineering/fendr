@@ -65,6 +65,7 @@
 - Vite + React over Astro, because the screens share saved state; trade-off: no separate HTML per page
 - Catalog in the repo, because it is hand-reviewed and an outage can't block a build; trade-off: a change needs a deploy
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
+- The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
 - The deck and the full model list are separate, because swiping needs good photos but results should not miss a model for lack of one; trade-off: details for hundreds of models to write and check
 - Photos are committed, because builds must not depend on Wikimedia; trade-off: a larger repo
 - Totals start at a minimum number of votes, because "100% liked this" from one person is misleading

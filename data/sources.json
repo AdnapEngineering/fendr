@@ -163,27 +163,22 @@
     ],
     "unverified": []
   },
-  "cadillac-escalade": {
+  "kia-telluride": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/cadillac/escalade",
-        "fields": ["lastYear", "body", "price"]
+        "url": "https://www.kbb.com/car-news/2027-kia-telluride-starts-over-40000",
+        "fields": ["firstYear", "lastYear", "body", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Cadillac_Escalade",
-        "fields": ["firstYear", "fuels"]
-      },
-      {
-        "url": "https://www.motortrend.com/cars/cadillac/escalade/2023",
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
         "fields": ["fuels"]
       },
       {
-        "url": "https://www.cargurus.com/research/2026-Cadillac-Escalade-c34297",
+        "url": "https://www.cars.com/research/kia-telluride-2027",
         "fields": ["seats"]
       }
     ],
-    "unverified": [],
-    "note": "Seven seats with second-row captain’s chairs. The photo shows the longer ESV. The diesel has been dropped."
+    "unverified": []
   },
   "lexus-rx": {
     "sources": [
@@ -269,19 +264,22 @@
     "unverified": [],
     "note": "Eight seats only in the long Defender 130; the photo shows the 110."
   },
-  "mercedes-benz-g-class": {
+  "ford-bronco-sport": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/mercedes-benz/g-class",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["firstYear", "lastYear", "fuels"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_G-Class",
-        "fields": ["firstYear"]
+        "url": "https://www.kbb.com/ford/bronco-sport/2026",
+        "fields": ["body", "seats"]
+      },
+      {
+        "url": "https://fordauthority.com/2026/12/2027-ford-bronco-sport-big-bend-every-available-package/",
+        "fields": ["price"]
       }
     ],
-    "unverified": [],
-    "note": "The 2025 update is treated as the same generation."
+    "unverified": []
   },
   "jeep-grand-cherokee": {
     "sources": [
@@ -374,18 +372,19 @@
     "unverified": [],
     "note": "The diesel has been dropped. Starts at $45,370 with delivery, just over the $45k line."
   },
-  "tesla-cybertruck": {
+  "nissan-frontier": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/tesla/cybertruck",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["lastYear", "fuels"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Tesla_Cybertruck",
-        "fields": ["firstYear"]
+        "url": "https://www.kbb.com/car-news/2027-nissan-frontier-starts-at-34235-sport-edition-debuts/",
+        "fields": ["body", "price"]
       }
     ],
-    "unverified": []
+    "unverified": ["firstYear", "seats"],
+    "note": "Five seats in the crew cab, four in the King Cab."
   },
   "toyota-camry": {
     "sources": [
@@ -458,18 +457,15 @@
     ],
     "unverified": []
   },
-  "lucid-air": {
+  "honda-accord": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/lucid/air",
+        "url": "https://www.cars.com/articles/how-much-is-the-2026-honda-accord-519672",
         "fields": ["lastYear", "body", "seats", "fuels", "price"]
-      },
-      {
-        "url": "https://en.wikipedia.org/wiki/Lucid_Air",
-        "fields": ["firstYear"]
       }
     ],
-    "unverified": []
+    "unverified": ["firstYear"],
+    "note": "Starts at $29,590 with delivery, just under the $30k line."
   },
   "volkswagen-golf-gti": {
     "sources": [
@@ -578,18 +574,23 @@
     ],
     "unverified": []
   },
-  "porsche-911": {
+  "bmw-2-series": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/porsche/911",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.cars.com/research/bmw-230-2026",
+        "fields": ["lastYear", "body", "seats"]
       },
       {
-        "url": "https://www.motortrend.com/cars/porsche/911/2020",
-        "fields": ["firstYear"]
+        "url": "https://www.bmwusa.com/vehicles/2-series/coupe/overview.html",
+        "fields": ["price"]
+      },
+      {
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["fuels"]
       }
     ],
-    "unverified": []
+    "unverified": ["firstYear"],
+    "note": "The photo shows the faster M240i."
   },
   "toyota-gr86": {
     "sources": [
@@ -604,18 +605,23 @@
     ],
     "unverified": []
   },
-  "chevrolet-corvette": {
+  "chevrolet-camaro": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/chevrolet/corvette",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.cars.com/articles/2024-chevrolet-camaro-last-dance-with-the-panther-471130",
+        "fields": ["lastYear", "body", "price"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C8)",
-        "fields": ["firstYear"]
+        "url": "https://edmunds.com/chevrolet/camaro/2024/st-401985472/features-specs",
+        "fields": ["seats"]
+      },
+      {
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["fuels"]
       }
     ],
-    "unverified": []
+    "unverified": ["firstYear"],
+    "note": "Started at $32,495 in its last year and was cheaper earlier on."
   },
   "dodge-challenger": {
     "sources": [
@@ -707,45 +713,29 @@
     "unverified": [],
     "note": "Discontinued: price band uses its price when new, not the used price."
   },
-  "porsche-718-boxster": {
+  "mini-convertible": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/porsche/718-boxster",
-        "fields": ["firstYear", "lastYear", "body", "seats", "fuels"]
-      },
-      {
-        "url": "https://en.wikipedia.org/wiki/Porsche_Boxster_and_Cayman",
-        "fields": ["lastYear"]
-      },
-      {
-        "url": "https://www.motortrend.com/cars/porsche/718-boxster",
-        "fields": ["price"]
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["fuels"]
       }
     ],
-    "unverified": [],
-    "note": "Started near $80k in its last year and was cheaper earlier on."
+    "unverified": ["firstYear", "lastYear", "body", "seats", "price"],
+    "note": "A new generation arrived for 2025, starting at $35,775 with delivery for 2026."
   },
-  "mercedes-benz-cle-cabriolet": {
+  "bmw-4-series-convertible": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/mercedes-benz/cle-class",
-        "fields": ["lastYear", "body", "seats", "fuels"]
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["firstYear", "lastYear", "fuels"]
       },
       {
-        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_CLE",
-        "fields": ["firstYear"]
-      },
-      {
-        "url": "https://www.motortrend.com/cars/mercedes-benz/cle-class/2026",
-        "fields": ["body"]
-      },
-      {
-        "url": "https://www.cars.com/research/mercedes_benz-cle_300-2027/",
-        "fields": ["price"]
+        "url": "https://www.cars.com/research/bmw-430-2026/specs/471072",
+        "fields": ["body", "price"]
       }
     ],
-    "unverified": [],
-    "note": "The 2027 Cabriolet is $69,400 before delivery, just over the $70k line with it. The 2026 was just under."
+    "unverified": ["seats"],
+    "note": "The 2026 starts at $60,600 before delivery."
   },
   "volkswagen-golf-sportwagen": {
     "sources": [
@@ -818,24 +808,36 @@
     "unverified": [],
     "note": "Discontinued: price band uses its price when new, not the used price."
   },
-  "porsche-taycan-cross-turismo": {
+  "toyota-crown-signia": {
     "sources": [
       {
-        "url": "https://www.caranddriver.com/porsche/taycan-cross-turismo",
-        "fields": ["firstYear", "lastYear", "body", "seats", "fuels", "price"]
-      }
-    ],
-    "unverified": []
-  },
-  "audi-a6-allroad": {
-    "sources": [
+        "url": "https://www.cars.com/articles/how-much-is-the-2026-toyota-crown-signia-518108",
+        "fields": ["lastYear", "body", "fuels", "price"]
+      },
       {
-        "url": "https://www.caranddriver.com/audi/a6-allroad",
-        "fields": ["firstYear", "lastYear", "body", "seats", "fuels", "price"]
+        "url": "https://www.truecar.com/overview/toyota/crown-signia/",
+        "fields": ["firstYear", "seats"]
       }
     ],
     "unverified": [],
-    "note": "Car and Driver expected 2026 to be its last year in this form."
+    "note": "Starts at $45,840 with delivery, just over the $45k line."
+  },
+  "audi-a4-allroad": {
+    "sources": [
+      {
+        "url": "https://www.fueleconomy.gov/feg/download.shtml",
+        "fields": ["firstYear", "lastYear", "fuels"]
+      },
+      {
+        "url": "https://www.edmunds.com/audi/a4-allroad/2025/features-specs",
+        "fields": ["body", "seats"]
+      },
+      {
+        "url": "https://kbb.com/audi/a4-allroad/",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": []
   },
   "honda-odyssey": {
     "sources": [
