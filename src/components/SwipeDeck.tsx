@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Car } from '../lib/catalog';
 import { preload } from '../lib/preload';
 import { DeckCard } from './DeckCard';
@@ -7,28 +7,29 @@ import { LikeSign, PassSign } from './signs';
 
 type Move = { car: Car; liked: boolean };
 
-/** How many photos to fetch beyond the two cards on the page. */
-function photosAhead(): number {
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  return connection?.saveData ? 1 : 5;
-}
+/** Milliseconds for a swiped card to leave the page. */
+const AFTER_SWIPE = 300;
 
 export function SwipeDeck({
-  queue,
+  cards,
+  ahead,
   canUndo,
   onSwipe,
   onUndo,
   progress,
   finished,
 }: {
-  /** Cars still to come, the current one first. */
-  queue: Car[];
+  /** The car on top and the one under it. None once it is time for the results. */
+  cards: Car[];
+  /** Works out which cars may follow those two, whose photos are worth fetching now. */
+  ahead: () => Car[];
   canUndo: boolean;
-  onSwipe: (car: Car, liked: boolean) => void;
+  /** Returns the car that comes next, or undefined if the results do. */
+  onSwipe: (car: Car, liked: boolean) => Car | undefined;
   /** Takes back the last swipe and says whether it was a like. */
   onUndo: () => Move | undefined;
   progress: ReactNode;
-  /** What to show once the last card has gone. */
+  /** What to show once there are no cards and the last one has gone. */
   finished: (undo: () => void) => ReactNode;
 }) {
   const [leaving, setLeaving] = useState<Move[]>([]);
@@ -39,18 +40,18 @@ export function SwipeDeck({
   const [message, setMessage] = useState('');
   // The first card shows how swiping works, until it is touched.
   const [touched, setTouched] = useState(canUndo);
-  const [car, next] = queue;
+  const [car] = cards;
 
   function swipe(liked: boolean) {
     if (!car) return;
     setTouched(true);
     setLeaving(moves => [...moves, { car, liked }]);
     setReturned(null);
+    const next = onSwipe(car, liked);
     setMessage(
       `${liked ? 'Liked' : 'Passed on'} ${car.make} ${car.model}. ` +
-        (next ? `Next: ${next.make} ${next.model}.` : 'That was the last car.')
+        (next ? `Next: ${next.make} ${next.model}.` : 'Here are your results.')
     );
-    onSwipe(car, liked);
   }
 
   function undo() {
@@ -62,7 +63,8 @@ export function SwipeDeck({
     setMessage(`Back to ${back.make} ${back.model}.`);
   }
 
-  useEffect(() => {
+  // In a layout effect so that a second quick press never finds the listener for the last card.
+  useLayoutEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key === 'ArrowLeft') swipe(false);
@@ -72,13 +74,20 @@ export function SwipeDeck({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const upcoming = queue
-    .slice(2, 2 + photosAhead())
-    .map(({ photoUrl }) => photoUrl)
-    .join(' ');
+  const look = useRef(ahead);
   useEffect(() => {
-    if (photoReady && upcoming) preload(upcoming.split(' '));
-  }, [photoReady, upcoming]);
+    look.current = ahead;
+  });
+  const under = cards[1]?.id;
+  useEffect(() => {
+    if (!photoReady || !under) return;
+    // After the swiped card has gone, so that working this out never holds up its animation.
+    const timer = setTimeout(
+      () => preload(look.current().map(({ photoUrl }) => photoUrl)),
+      AFTER_SWIPE
+    );
+    return () => clearTimeout(timer);
+  }, [photoReady, under]);
 
   // The finished screen waits for the last card to fly away.
   const done = !car && leaving.length === 0;
@@ -95,7 +104,7 @@ export function SwipeDeck({
   // current, to leaving; moving the element would interrupt its animation.
   const pile = [
     ...leaving.map(move => ({ car: move.car, leaving: move.liked, top: false })),
-    ...queue.slice(0, 2).map((item, index) => ({ car: item, leaving: null, top: index === 0 })),
+    ...cards.map((item, index) => ({ car: item, leaving: null, top: index === 0 })),
   ];
 
   return (

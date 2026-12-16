@@ -1,4 +1,4 @@
-import type { BodyStyle, Car, Fuel } from './catalog';
+import type { BodyStyle, Car, Fuel, Trait } from './catalog';
 
 export const BODY_LABELS: Record<BodyStyle, string> = {
   'compact-suv': 'Compact SUV',
@@ -12,6 +12,27 @@ export const BODY_LABELS: Record<BodyStyle, string> = {
   wagon: 'Wagon',
   minivan: 'Minivan',
 };
+
+/** A body style in the middle of a sentence: "off-road SUVs". */
+export const bodyPlural = (body: BodyStyle): string => {
+  const label = BODY_LABELS[body];
+  return `${label.charAt(0).toLowerCase()}${label.slice(1)}s`;
+};
+
+/** "a", "a and b", "a, b and c". */
+export const listed = (items: string[], word = 'and'): string =>
+  [items.slice(0, -1).join(', '), items.at(-1)].filter(Boolean).join(` ${word} `);
+
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Why a car is suggested: "Boxy and rugged, like the Jeep Wrangler". */
+export function reasonLabel(
+  traits: Trait[],
+  like: Pick<Car, 'make' | 'model'> | undefined
+): string | undefined {
+  if (!like || !traits.length) return undefined;
+  return `${sentence(listed(traits))}, like the ${like.make} ${like.model}`;
+}
 
 /** The US model years of the generation shown: "2021 to now", "2017 to 2020" or "2019". */
 export function yearsLabel({ firstYear, lastYear }: Pick<Car, 'firstYear' | 'lastYear'>): string {
@@ -30,8 +51,7 @@ export const priceLabel = (price: Car['price']): string => PRICES[price];
 
 /** "Gas", "Gas or hybrid", "Gas, hybrid or diesel". */
 export function fuelLabel(fuels: Fuel[]): string {
-  const text = [fuels.slice(0, -1).join(', '), fuels.at(-1)].filter(Boolean).join(' or ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return sentence(listed(fuels, 'or'));
 }
 
 /** Splits a long name into its two most even lines; a short one stays whole. */

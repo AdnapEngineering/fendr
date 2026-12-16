@@ -63,14 +63,18 @@ export function DeckCard({
   useLayoutEffect(() => {
     if (leaving === null) return;
     const card = element.current!;
+    const duration = stillness() ? 120 : 260;
     const out = card.animate(stillness() ? { opacity: 0 } : { transform: offscreen(leaving) }, {
-      duration: stillness() ? 120 : 260,
+      duration,
       easing: 'ease-out',
       fill: 'forwards',
     });
-    out.onfinish = () => onGone(car);
+    // A timer and not the animation's own finish event, which Safari's engine sometimes drops when
+    // many cards fly at once. The results wait for the last card, so they would never show.
+    const timer = setTimeout(() => onGone(car), duration);
     // Runs when the card is gone, or when undo wants it back before it has left.
     return () => {
+      clearTimeout(timer);
       out.cancel();
       card.style.transform = '';
       card.style.setProperty('--drag', '0');

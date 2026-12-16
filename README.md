@@ -2,7 +2,7 @@
 
 Swipe on real cars to find your kind of car. Fendr is a mobile-first web app that learns which styles you like and suggests makes and models, covering cars sold new in the US since 2016.
 
-**Status:** early. The car list, photos, install and offline support work. Swiping comes next; see [PLAN.md](PLAN.md). How it should look and sound is in [BRAND.md](BRAND.md).
+**Status:** early. You swipe on 61 cars, and after 12 to 20 swipes Fendr names the body styles you like and suggests cars. It installs as an app and works offline. Next is a full list of models for the results; see [PLAN.md](PLAN.md).
 
 ## Run it
 

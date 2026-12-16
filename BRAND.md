@@ -52,9 +52,9 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 | Erase my swipes and start over        | Hit the brakes                       |
 | Seats, at most: 5                     | 5-passenger capacity, trim dependent |
 
-## Building the results screen
+## The results screen
 
-- **Sky:** a heading such as "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs"), then one distance sign like the finished screen's: a `Silhouette`, the body style, and a number on the right.
-- **Road:** one section per body style, best first, headed by its silhouette and name as on `/cars`. Cars go under it two to a row, photo uncropped, then make and model in bold and the price when new.
-- **End:** white buttons, with "Keep swiping" first.
-- **No pattern yet:** no sign to show. Say so plainly and offer "Keep swiping".
+- **Sky:** "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs"), then one distance sign: a `Silhouette`, the body style, and how many they liked on the right.
+- **Road:** one section per body style, best first, headed by its silhouette and name as on `/cars`. Suggestions first, each with a reason ("Boxy and rugged, like the Jeep Wrangler"), then the cars already liked. Two to a row, in the same 25:12 photo space as the cards.
+- **End:** white buttons, one to a row, with "Keep swiping" first.
+- **No pattern yet:** no sign. Say so plainly and offer "Keep swiping".

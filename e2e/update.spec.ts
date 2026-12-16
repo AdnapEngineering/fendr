@@ -3,7 +3,6 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join } from 'node:path';
 import { expect, test as base } from '@playwright/test';
-import { cars } from '../data/cars';
 
 const dist = join(import.meta.dirname, '../dist');
 const types: Record<string, string> = {
@@ -60,7 +59,7 @@ test('a returning visitor gets a new version without doing anything', async ({ p
   await page.waitForTimeout(500);
   expect(loads).toBe(1);
 
-  const progress = page.getByText(`1 of ${cars.length} cars seen, 1 liked`);
+  const progress = page.getByText('1 of 20 swipes, 1 liked');
   await page.getByRole('button', { name: 'Like', exact: true }).click();
   await expect(progress).toBeVisible();
 

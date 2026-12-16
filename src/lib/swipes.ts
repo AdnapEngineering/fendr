@@ -6,6 +6,8 @@ type Saved = {
   /** Fixes the deck's order, so a reload shows the same next car. */
   seed: number;
   swipes: Swipe[];
+  /** How many swipes there were when they last chose to keep swiping. Missing in older data. */
+  resumedAt?: number | null;
 };
 
 // Checked by hand because this is the only thing the browser has to check, and a schema library
@@ -15,6 +17,7 @@ function isSaved(value: unknown): value is Saved {
   return (
     saved?.version === 1 &&
     typeof saved.seed === 'number' &&
+    (saved.resumedAt == null || typeof saved.resumedAt === 'number') &&
     Array.isArray(saved.swipes) &&
     saved.swipes.every(
       (swipe: Partial<Swipe> | null) =>
@@ -28,6 +31,8 @@ function isSaved(value: unknown): value is Saved {
 export type SwipeState = {
   seed: number;
   swipes: Swipe[];
+  /** How many swipes there were when they last left the results to keep swiping, or null. */
+  resumedAt: number | null;
   /**
    * Why swipes are not being saved, if they are not. "blocked": the browser refuses, so they last
    * only while the page is open. "outdated": a newer Fendr in another tab has changed the format.
@@ -35,7 +40,11 @@ export type SwipeState = {
   problem: 'blocked' | 'outdated' | null;
 };
 
-const newSeed = () => Math.floor(Math.random() * 2 ** 32);
+const empty = () => ({
+  seed: Math.floor(Math.random() * 2 ** 32),
+  swipes: [] as Swipe[],
+  resumedAt: null,
+});
 
 function parse(text: string | null): unknown {
   try {
@@ -54,7 +63,7 @@ const isNewer = (value: unknown) =>
  */
 export function createSwipeStore(getStorage: () => Storage) {
   const listeners = new Set<() => void>();
-  let state = read() ?? write({ seed: newSeed(), swipes: [] });
+  let state = read() ?? write(empty());
 
   /** What is in storage now, or null if there is nothing this version can use. */
   function read(): SwipeState | null {
@@ -62,19 +71,22 @@ export function createSwipeStore(getStorage: () => Storage) {
     try {
       saved = parse(getStorage().getItem(KEY));
     } catch {
-      return { seed: newSeed(), swipes: [], problem: 'blocked' };
+      return { ...empty(), problem: 'blocked' };
     }
     // An old tab must never replace data saved by a newer version.
-    if (isNewer(saved)) return { seed: newSeed(), swipes: [], problem: 'outdated' };
-    return isSaved(saved) ? { seed: saved.seed, swipes: saved.swipes, problem: null } : null;
+    if (isNewer(saved)) return { ...empty(), problem: 'outdated' };
+    if (!isSaved(saved)) return null;
+    const { seed, swipes, resumedAt = null } = saved;
+    return { seed, swipes, resumedAt, problem: null };
   }
 
-  function write({ seed, swipes }: Omit<SwipeState, 'problem'>): SwipeState {
+  function write(next: Omit<SwipeState, 'problem'>): SwipeState {
+    const { seed, swipes, resumedAt } = next;
     try {
-      getStorage().setItem(KEY, JSON.stringify({ version: 1, seed, swipes }));
-      return { seed, swipes, problem: null };
+      getStorage().setItem(KEY, JSON.stringify({ version: 1, seed, swipes, resumedAt }));
+      return { seed, swipes, resumedAt, problem: null };
     } catch {
-      return { seed, swipes, problem: 'blocked' };
+      return { seed, swipes, resumedAt, problem: 'blocked' };
     }
   }
 
@@ -82,11 +94,11 @@ export function createSwipeStore(getStorage: () => Storage) {
    * Applies a change to what is in storage now, not to what this tab last saw: phones freeze
    * background tabs, so this one may have missed swipes made in another.
    */
-  function change(update: (swipes: Swipe[]) => Swipe[], seed?: number) {
+  function change(update: (now: SwipeState) => Partial<SwipeState>) {
     const stored = read();
     if (stored?.problem === 'outdated') return set(stored);
-    const { seed: lastSeed, swipes } = stored && !stored.problem ? stored : state;
-    set(write({ seed: seed ?? lastSeed, swipes: update(swipes) }));
+    const now = stored && !stored.problem ? stored : state;
+    set(write({ ...now, ...update(now) }));
   }
 
   function set(next: SwipeState) {
@@ -104,28 +116,36 @@ export function createSwipeStore(getStorage: () => Storage) {
     },
     /** Saves a swipe. A second swipe on the same car is ignored: undo it first. */
     record(car: string, liked: boolean) {
-      change(swipes =>
+      change(({ swipes }) =>
         swipes.some(swipe => swipe.car === car)
-          ? swipes
-          : [...swipes, { car, liked, at: Date.now() }]
+          ? {}
+          : { swipes: [...swipes, { car, liked, at: Date.now() }] }
       );
     },
     /** Takes back the last swipe on a car still in the catalog, and returns it. */
     undo(inCatalog: (car: string) => boolean): Swipe | undefined {
       let undone: Swipe | undefined;
-      change(swipes => {
+      change(({ swipes }) => {
         undone = swipes.findLast(swipe => inCatalog(swipe.car));
-        return swipes.filter(swipe => swipe !== undone);
+        return { swipes: swipes.filter(swipe => swipe !== undone) };
       });
       return undone;
     },
     /** Forgets every swipe and shuffles the deck. */
     startOver() {
-      change(() => [], newSeed());
+      change(empty);
+    },
+    /** Leaves the results to swipe more, given how many swipes led to them. */
+    keepSwiping(count: number) {
+      change(() => ({ resumedAt: count }));
+    },
+    /** Goes back to the results without waiting for more swipes. */
+    showResults() {
+      change(() => ({ resumedAt: null }));
     },
     /** Picks up swipes made in another tab. */
     reload(key: string | null) {
-      if (key === KEY || key === null) set(read() ?? write({ seed: newSeed(), swipes: [] }));
+      if (key === KEY || key === null) set(read() ?? write(empty()));
     },
   };
 }
