@@ -61,6 +61,8 @@ export const carSchema = z
     photoFile: z.string().min(1),
     /** Describes the photo for people who cannot see it. */
     photoAlt: z.string().min(10),
+    /** What most people picture when they think of its body style. The first card of a style is one. */
+    typical: z.literal(true).optional(),
   })
   .refine(car => car.lastYear === null || car.lastYear >= MIN_MODEL_YEAR, {
     message: `Not sold new in the US since ${MIN_MODEL_YEAR}`,

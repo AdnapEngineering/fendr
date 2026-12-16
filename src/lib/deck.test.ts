@@ -25,6 +25,17 @@ describe('nextCards', () => {
     }
   });
 
+  it('starts each body style with a typical car, and not always the same one', () => {
+    const firsts = new Map<string, Set<string>>();
+    for (const seed of seeds) {
+      for (const { car } of simulate(cars, seed, styles, half)) {
+        expect(car.typical, car.id).toBe(true);
+        firsts.set(car.body, (firsts.get(car.body) ?? new Set()).add(car.id));
+      }
+    }
+    for (const [body, ids] of firsts) expect(ids.size, body).toBeGreaterThan(1);
+  });
+
   it('never changes the card under the top one, whichever way the top one goes', () => {
     for (const seed of seeds.slice(0, 10)) {
       const answers = simulate(cars, seed, 40, car => (car.body === 'truck' ? 0.9 : 0.2));

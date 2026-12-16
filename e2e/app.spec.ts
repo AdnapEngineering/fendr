@@ -442,7 +442,7 @@ test('a photo fills its space or is shown whole, and never loses its sides', asy
   await page.setViewportSize({ width: 375, height: 667 });
   for (const [id, whole] of [
     ['audi-a6-allroad', true], // The widest photo.
-    ['hyundai-palisade', false], // The tallest one.
+    ['chevrolet-tahoe', false], // The tallest one.
   ] as const) {
     await page.goto('/');
     await page.evaluate(
