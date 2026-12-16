@@ -10,10 +10,13 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-
 /** Two letters make 4096 values: this many cars, each liked or passed. */
 export const MOST_NUMBERS = LETTERS.length ** 2 / 2;
 
+/** Not "-" or "_" at the end of a link: some apps leave those out when they make it tappable. */
+const LAST_LETTERS = LETTERS.length - 2;
+
 /** A letter worked out from all the others, so that a link with a part missing is noticed. */
 function checkLetter(code: string): string {
   let sum = 7;
-  for (const letter of code) sum = (sum * 31 + LETTERS.indexOf(letter) + 1) % LETTERS.length;
+  for (const letter of code) sum = (sum * 33 + LETTERS.indexOf(letter) + 1) % LAST_LETTERS;
   return LETTERS[sum]!;
 }
 
