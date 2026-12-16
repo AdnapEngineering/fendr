@@ -6,7 +6,8 @@
 
 ## Logo
 
-- The symbol is an F made from a right-turn arrow with one bar added. Right means yes in Fendr.
+- The symbol is an F whose top bar is a right-turn arrow. Right means yes in Fendr.
+- The letters were drawn for Fendr, in the style of US highway signs, and are shapes, not a font. Never retype the name in Overpass to stand in for it.
 - The wordmark starts with the symbol, so never put the two side by side. Use `Logo.tsx` in the app and `public/icons/icon.svg` for icons.
 - On sky, the F is guide green and the rest is asphalt. On green or asphalt, all of it is white. Keep it at least 20px tall, with half its height clear on all sides.
 
