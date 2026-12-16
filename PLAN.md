@@ -22,7 +22,7 @@
 
 - React 19, Vite, TypeScript, Tailwind, `vite-plugin-pwa`
 - Cloudflare for hosting and a small API; Turso for anonymous like totals only
-- The catalog is built from files in the repo, not the database: `data/cars.ts` for the deck, and a list of every model for the results (M3)
+- The catalog is built from files in the repo, not the database: `data/cars.ts` for the deck, and `data/models.ts` for the other models the results can name
 - Test: `npm test`, `npm run test:e2e` Typecheck: `npm run check` Format: `npm run format:check`
 
 ## Milestones
@@ -49,7 +49,7 @@
   - On a made-up catalog of 150 cars, that share rises again in swipes 21-30 for people who like 2-3 styles. Someone who likes one style has seen most of its 15 cars by then. The share of suggestions in their styles at 20 swipes is higher than with a random deck, and no lower at 40 and 80.
   - Half of simulated fans get results within 16 swipes, and the top style is right at least 95% of the time.
   - At most 10% of people who swipe at random get a result by 20 swipes, whatever share of cars they like.
-  - Every deck car is in the full list, and a test compares the list with NHTSA's models by make and year, so each one missing is either added or left out with a reason.
+  - Every deck car is in the full list, and a test compares the list with NHTSA's models by make and year, so each one missing is either added or left out with a reason. Exotics, commercial vans and heavy-duty versions are left out.
   - Someone who likes trucks sees every truck in the full list that they did not pass on.
   - People like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled.
 
@@ -83,5 +83,5 @@
 ## Open questions
 
 - Which brands count as major? Suggested: the 20 that sell the most in the US
-- Size of the full model list: probably 300-400, to be counted from NHTSA's data
+- Prices, fuels, body styles and traits of the 396 models outside the deck come from general knowledge. Only their names and years are checked, against NHTSA's list
 - Specs come from general knowledge and still need checking against a source; fueleconomy.gov was down on 2026-12-15

@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import type { Car } from '../lib/catalog';
+import { useEffect, useState } from 'react';
+import type { Car, Model } from '../lib/catalog';
 import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
-import { results, type Answer, type StyleResult } from '../lib/taste';
+import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
 import { PassSign } from './signs';
 import { Silhouette } from './Silhouette';
 
@@ -61,7 +61,51 @@ function ResultCar({ car, reason }: { car: Car; reason?: string }) {
 
 const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6';
 
-function StyleSection({ body, suggestions, liked }: StyleResult<Car>) {
+/** Rows to show before "Show all". */
+const FEW = 8;
+
+/** Models without photos, closest match first. */
+function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
+  const [all, setAll] = useState(false);
+  return (
+    <>
+      <h3 className="mt-6 font-semibold">More that fit, closest first</h3>
+      <ul className="mt-2 divide-y divide-white/20">
+        {models.slice(0, all ? undefined : FEW).map(({ id, make, model, price, lastYear }) => (
+          <li key={id} className="flex items-baseline justify-between gap-3 py-2 leading-tight">
+            <span className="font-bold">
+              {make} {model}
+            </span>
+            <span className="shrink-0 text-right text-sm">
+              {priceLabel(price)}
+              {lastYear !== null && (
+                <span className="block text-gravel">sold until {lastYear}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {models.length > FEW && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="mt-1 min-h-11 rounded font-semibold underline"
+        >
+          {all ? 'Show fewer' : `Show all ${models.length} ${bodyPlural(body)}`}
+        </button>
+      )}
+    </>
+  );
+}
+
+function StyleSection({
+  style: { body, suggestions, liked },
+  more,
+}: {
+  style: StyleResult<Car>;
+  more: Model[];
+}) {
   return (
     <section className="mb-10">
       <h2 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
@@ -78,9 +122,8 @@ function StyleSection({ body, suggestions, liked }: StyleResult<Car>) {
           </ul>
         </>
       )}
-      <h3 className="mt-6 font-semibold">
-        {suggestions.length > 0 ? 'Already liked' : 'You’ve seen all of these'}
-      </h3>
+      {more.length > 0 && <MoreModels body={body} models={more} />}
+      <h3 className="mt-6 font-semibold">Already liked</h3>
       <ul className={grid}>
         {liked.map(car => (
           <ResultCar key={car.id} car={car} />
@@ -88,6 +131,25 @@ function StyleSection({ body, suggestions, liked }: StyleResult<Car>) {
       </ul>
     </section>
   );
+}
+
+/**
+ * The models outside the deck. They load with the first results and not with the page, so they
+ * never slow the first card. Until then, or if they can't load, the results do without them.
+ */
+function useModels(): Model[] {
+  const [models, setModels] = useState<Model[]>([]);
+  useEffect(() => {
+    let wanted = true;
+    import('../../data/models').then(
+      loaded => wanted && setModels(loaded.models),
+      () => {}
+    );
+    return () => {
+      wanted = false;
+    };
+  }, []);
+  return models;
 }
 
 /**
@@ -112,6 +174,7 @@ export function Results({
 }) {
   const [sure, setSure] = useState(false);
   const styles = results(cars, answers);
+  const models = useModels();
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   return (
     <>
@@ -149,7 +212,11 @@ export function Results({
         } ${styles.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
         {styles.map(style => (
-          <StyleSection key={style.body} {...style} />
+          <StyleSection
+            key={style.body}
+            style={style}
+            more={models.length ? moreThatFit([...cars, ...models], answers, style) : []}
+          />
         ))}
         {!styles.length && liked.length > 0 && (
           <section className="mb-10">

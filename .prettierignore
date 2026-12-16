@@ -3,4 +3,5 @@ test-results
 playwright-report
 package-lock.json
 data/photos.json
+data/nhtsa.json
 review-sheet.html

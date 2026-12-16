@@ -315,7 +315,14 @@ test.describe('results', () => {
     await expect(result(page)).toBeVisible();
     const section = page.locator('section', { has: page.getByRole('heading', { level: 2 }) });
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(['Off-road SUV']);
-    const [suggested, liked] = await section.getByRole('list').all();
+    await expect(section.getByRole('list')).toHaveCount(3);
+    const [suggested, more, liked] = await section.getByRole('list').all();
+    // Models outside the deck, a few at first and then all.
+    await expect(more!.getByRole('listitem')).toHaveCount(8);
+    await section.getByRole('button', { name: /^Show all \d+ off-road SUVs$/ }).click();
+    await expect(more!).toContainText('Lexus GX');
+    await section.getByRole('button', { name: 'Show fewer' }).click();
+    await expect(more!.getByRole('listitem')).toHaveCount(8);
     expect(await suggested!.getByRole('listitem').count()).toBeGreaterThanOrEqual(2);
     expect(await liked!.getByRole('listitem').count()).toBeGreaterThanOrEqual(3);
     for (const name of await section.getByRole('listitem').getByRole('heading').allTextContents()) {
