@@ -57,7 +57,7 @@
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
 - [ ] M5 Full deck: about 150 cars, 10-12 per body style where the US market allows, with every major brand represented
       Done when: every photo and tag has been reviewed on one page, and a test fails if a major brand sells a main body style (compact SUV, large SUV, truck, sedan) and has no car of it in the deck. It works from the full model list, and any exception is written down with a reason.
-- [ ] M6 Filters, garage, details, sharing, link previews, full offline photos, iPhone carry-over, accessibility
+- [ ] M6 Filters, garage, details, link previews, full offline photos, accessibility. Done early: share links, the install offer, and carrying swipes to the installed iPhone app by pasting a link
       Done when: swipes survive installing on a real iPhone, airplane mode works with photos, and axe finds no violations
 
 ## Decisions
@@ -66,6 +66,8 @@
 - Catalog in the repo, because it is hand-reviewed and an outage can't block a build; trade-off: a change needs a deploy
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
 - The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
+- A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: long links, and no way to take one back
+- Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
 - The deck and the full model list are separate, because swiping needs good photos but results should not miss a model for lack of one; trade-off: details for hundreds of models to write and check
 - Photos are committed, because builds must not depend on Wikimedia; trade-off: a larger repo
 - Totals start at a minimum number of votes, because "100% liked this" from one person is misleading
@@ -78,8 +80,8 @@
 - Hand-written tags may not match real taste: M3 tests this before the catalog grows
 - Brand coverage can tilt the deck toward SUVs and sedans, which most brands sell: score each style by its share of likes, not its count
 - People may judge the photo, not the car: front three-quarter, daylight, uncluttered
-- Safari deletes saved data after 7 days of use without a visit, unless the app is installed: install hint and a "taste link" backup in M6
-- iPhone keeps separate storage for the installed app: carry swipes over in a cookie, tested on a real phone in M6
+- Safari deletes saved data after 7 days of use without a visit, unless the app is installed: the results offer to install, and a results link is a backup
+- iPhone keeps separate storage for the installed app: swipes come over by pasting a results link; still to be tried on a real phone
 
 ## Open questions
 

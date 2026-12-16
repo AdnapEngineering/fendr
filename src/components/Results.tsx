@@ -1,22 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Car, Model } from '../lib/catalog';
 import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
 import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
+import { button, heading } from './buttons';
+import { InstallCard } from './InstallCard';
+import { ShareButton } from './ShareButton';
 import { PassSign } from './signs';
 import { Silhouette } from './Silhouette';
-
-const button = 'min-h-12 rounded-lg bg-white px-5 pt-1 font-bold text-asphalt';
-const heading = 'pt-3 text-4xl leading-none font-extrabold tracking-tight text-balance';
 
 /** "5 of 6 off-road SUVs" */
 const share = ({ liked, seen, body }: StyleResult<Car>) =>
   `${liked.length} of ${seen} ${bodyPlural(body)}`;
 
 /** A distance sign: places on the left, how many were liked on the right. */
-function StyleSign({ styles }: { styles: StyleResult<Car>[] }) {
+function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boolean }) {
   return (
     <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4">
-      <h2 className="font-semibold">Cars you liked</h2>
+      <h2 className="font-semibold">{shared ? 'Cars they liked' : 'Cars you liked'}</h2>
       <dl className="mt-2 grid gap-1">
         {styles.map(({ body, liked }, index) => (
           <div
@@ -102,9 +102,11 @@ function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
 function StyleSection({
   style: { body, suggestions, liked },
   more,
+  shared,
 }: {
   style: StyleResult<Car>;
   more: Model[];
+  shared: boolean;
 }) {
   return (
     <section className="mb-10">
@@ -114,7 +116,9 @@ function StyleSection({
       </h2>
       {suggestions.length > 0 && (
         <>
-          <h3 className="mt-3 font-semibold">You might also like</h3>
+          <h3 className="mt-3 font-semibold">
+            {shared ? 'They might also like' : 'You might also like'}
+          </h3>
           <ul className={grid}>
             {suggestions.map(({ car, traits, like }) => (
               <ResultCar key={car.id} car={car} reason={reasonLabel(traits, like)} />
@@ -156,23 +160,23 @@ function useModels(): Model[] {
  * What the swipes say so far: the body styles someone likes, with cars to look at next. Without a
  * clear pattern it says so, because a guess would look as sure as a real answer.
  */
-export function Results({
+export function ResultsView({
   cars,
   answers,
-  canContinue,
-  onContinue,
-  onUndo,
-  onStartOver,
+  shared = false,
+  canContinue = false,
+  children,
 }: {
   cars: Car[];
   answers: Answer<Car>[];
+  /** Whether these came in a link, and so may be someone else's. */
+  shared?: boolean;
   /** Whether there are cars left to swipe. */
-  canContinue: boolean;
-  onContinue: () => void;
-  onUndo: () => void;
-  onStartOver: () => void;
+  canContinue?: boolean;
+  /** The buttons at the end. */
+  children: ReactNode;
 }) {
-  const [sure, setSure] = useState(false);
+  const who = shared ? 'They' : 'You';
   const styles = results(cars, answers);
   const models = useModels();
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
@@ -180,24 +184,27 @@ export function Results({
     <>
       {styles.length > 0 ? (
         <>
-          <h1 className={heading}>Your kind of car</h1>
-          <p className="mt-3">You liked {listed(styles.map(share))}.</p>
-          <StyleSign styles={styles} />
+          <h1 className={heading}>{shared ? 'Their kind of car' : 'Your kind of car'}</h1>
+          <p className="mt-3">
+            {who} liked {listed(styles.map(share))}.
+          </p>
+          <StyleSign styles={styles} shared={shared} />
         </>
       ) : liked.length > 0 ? (
         <>
           <h1 className={heading}>No clear pattern yet</h1>
           <p className="mt-3">
-            You liked {liked.length} of {answers.length}, but no body style stands out.
-            {canContinue && ' A few more swipes may settle it.'}
+            {who} liked {liked.length} of {answers.length}, but no body style stands out.
+            {!shared && canContinue && ' A few more swipes may settle it.'}
           </p>
         </>
       ) : (
         <>
           <h1 className={heading}>Nothing yet</h1>
           <p className="mt-3">
-            You passed on every one. Fair enough.
-            {canContinue ? ' There are more to see.' : ' Start over if you’d like another look.'}
+            {who} passed on every one. Fair enough.
+            {!shared &&
+              (canContinue ? ' There are more to see.' : ' Start over if you’d like another look.')}
           </p>
           {/* The sign they kept choosing, on its post by the road. */}
           <div className="mt-12 flex flex-1 flex-col items-center" aria-hidden="true">
@@ -215,12 +222,15 @@ export function Results({
           <StyleSection
             key={style.body}
             style={style}
+            shared={shared}
             more={models.length ? moreThatFit([...cars, ...models], answers, style) : []}
           />
         ))}
         {!styles.length && liked.length > 0 && (
           <section className="mb-10">
-            <h2 className="text-xl font-extrabold">The cars you liked</h2>
+            <h2 className="text-xl font-extrabold">
+              {shared ? 'The cars they liked' : 'The cars you liked'}
+            </h2>
             <ul className={grid}>
               {liked.map(car => (
                 <ResultCar key={car.id} car={car} />
@@ -228,25 +238,51 @@ export function Results({
             </ul>
           </section>
         )}
+        {!shared && liked.length > 0 && <InstallCard />}
         {/* One to a row, so none moves when the last asks to be sure. */}
-        <div className="grid gap-3">
-          {canContinue && (
-            <button type="button" onClick={onContinue} className={button}>
-              Keep swiping
-            </button>
-          )}
-          <button type="button" onClick={onUndo} className={button}>
-            Undo last swipe
-          </button>
-          <button
-            type="button"
-            onClick={() => (sure ? onStartOver() : setSure(true))}
-            className={button}
-          >
-            {sure ? 'Erase my swipes and start over' : 'Start over'}
-          </button>
-        </div>
+        <div className="grid gap-3">{children}</div>
       </div>
     </>
+  );
+}
+
+/** Your own results, with what you can do next. */
+export function Results({
+  cars,
+  answers,
+  canContinue,
+  onContinue,
+  onUndo,
+  onStartOver,
+}: {
+  cars: Car[];
+  answers: Answer<Car>[];
+  canContinue: boolean;
+  onContinue: () => void;
+  onUndo: () => void;
+  onStartOver: () => void;
+}) {
+  const [sure, setSure] = useState(false);
+  return (
+    <ResultsView cars={cars} answers={answers} canContinue={canContinue}>
+      {canContinue && (
+        <button type="button" onClick={onContinue} className={button}>
+          Keep swiping
+        </button>
+      )}
+      {answers.some(({ liked }) => liked) && (
+        <ShareButton swipes={answers.map(({ car, liked }) => ({ car: car.id, liked }))} />
+      )}
+      <button type="button" onClick={onUndo} className={button}>
+        Undo last swipe
+      </button>
+      <button
+        type="button"
+        onClick={() => (sure ? onStartOver() : setSure(true))}
+        className={button}
+      >
+        {sure ? 'Erase my swipes and start over' : 'Start over'}
+      </button>
+    </ResultsView>
   );
 }

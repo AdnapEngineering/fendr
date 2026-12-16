@@ -1,0 +1,153 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { cars } from '../data/cars';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
+const card = (page: Page) => heading(page, 'Keep Fendr on your phone');
+
+const trucks = cars.filter(car => car.body === 'truck').slice(0, 4);
+const others = cars.filter(car => car.body !== 'truck').slice(0, 10);
+/** Someone who likes trucks. */
+const swipes = [
+  ...others.map(({ id }) => ({ car: id, liked: false })),
+  ...trucks.map(({ id }) => ({ car: id, liked: true })),
+];
+const code = swipes.map(({ car, liked }) => (liked ? car : `~${car}`)).join('.');
+
+async function save(page: Page, list = swipes) {
+  await page.goto('/');
+  await page.evaluate(
+    list =>
+      localStorage.setItem(
+        'fendr:swipes',
+        JSON.stringify({ version: 1, seed: 1, swipes: list.map(swipe => ({ ...swipe, at: 1 })) })
+      ),
+    list
+  );
+  await page.reload();
+}
+
+/** Acts as Chrome does when it is ready to install a site. */
+const offerInstall = (page: Page, outcome: 'accepted' | 'dismissed') =>
+  page.evaluate(outcome => {
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: () => {
+        document.title = 'asked to install';
+        return Promise.resolve();
+      },
+      userChoice: Promise.resolve({ outcome }),
+    });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }, outcome);
+
+test('results can be shared, and the link lists the cars that fit', async ({ page }) => {
+  // No share sheet, and a clipboard that can be read back.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => void (document.title = text) },
+    });
+  });
+  await save(page);
+  await expect(heading(page, 'Your kind of car')).toBeVisible();
+  await button(page, 'Share my results').click();
+  await expect(page.getByText('Link copied.')).toBeVisible();
+  const url = await page.title();
+  expect(url).toBe(`${new URL(page.url()).origin}/shared#${code}`);
+
+  // A friend, with nothing of their own.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(url);
+  await expect(heading(page, 'Their kind of car')).toBeVisible();
+  await expect(heading(page, 'More that fit, closest first')).toBeVisible();
+  await page.getByRole('button', { name: /^Show all \d+ trucks$/ }).click();
+  await expect(page.getByText('GMC Sierra 1500')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('link', { name: 'Find my kind of car' }).click();
+  await expect(page.getByTestId('top-card')).toBeVisible();
+});
+
+test('a link can be continued, but asks before replacing swipes', async ({ page }) => {
+  await save(page, swipes.slice(0, 2));
+  await page.goto(`/shared#${code}`);
+  await button(page, 'These are mine: continue').click();
+  await button(page, 'Replace my 2 swipes').click();
+  await expect(heading(page, 'Your kind of car')).toBeInViewport();
+  await page.reload();
+  await expect(heading(page, 'Your kind of car')).toBeVisible();
+});
+
+test('a broken link says so', async ({ page }) => {
+  await page.goto('/shared#not a link');
+  await expect(heading(page, 'This link doesn’t work')).toBeVisible();
+});
+
+test.describe('installing with a button', () => {
+  test.beforeEach(({ browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium offers to install');
+  });
+
+  test('is offered with the results, never on the deck', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('top-card')).toBeVisible();
+    expect(await offerInstall(page, 'accepted')).toBe(true);
+    await expect(card(page)).toHaveCount(0);
+    await expect(button(page, 'Install')).toHaveCount(0);
+
+    await save(page);
+    await offerInstall(page, 'accepted');
+    await expect(card(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole('main').getByRole('button', { name: 'Install' }).click();
+    await expect(page).toHaveTitle('asked to install');
+    await expect(card(page)).toHaveCount(0);
+    await expect(button(page, 'Install')).toHaveCount(0);
+  });
+
+  test('stays away after "Not now", except for the link at the top', async ({ page }) => {
+    await save(page);
+    await offerInstall(page, 'dismissed');
+    await button(page, 'Not now').click();
+    await expect(card(page)).toHaveCount(0);
+    await page.reload();
+    await offerInstall(page, 'dismissed');
+    await expect(button(page, 'Install')).toHaveCount(1);
+    await expect(card(page)).toHaveCount(0);
+    await button(page, 'Install').click();
+    await expect(page).toHaveTitle('asked to install');
+  });
+});
+
+test.describe('installing on an iPhone', () => {
+  test.beforeEach(({ browserName }) => {
+    test.skip(browserName !== 'webkit', 'Runs with an iPhone’s browser name');
+  });
+
+  test('shows the steps, and the link at the top brings them back', async ({ page }) => {
+    await save(page);
+    await expect(page.getByText('Choose Add to Home Screen.')).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await button(page, 'Not now').click();
+    await page.reload();
+    await expect(heading(page, 'Your kind of car')).toBeVisible();
+    await expect(card(page)).toHaveCount(0);
+    await button(page, 'Install').click();
+    await expect(card(page)).toBeInViewport();
+  });
+
+  test('the installed app starts by taking in a link', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Bring my likes' }).click();
+    await page.getByLabel('Your link').fill('https://example.com/');
+    await button(page, 'Bring them over').click();
+    await expect(page.getByRole('alert')).toContainText('isn’t a Fendr results link');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByLabel('Your link').fill(`https://example.com/shared#${code}`);
+    await button(page, 'Bring them over').click();
+    await expect(heading(page, 'Your kind of car')).toBeVisible();
+    await expect(card(page)).toHaveCount(0);
+  });
+});

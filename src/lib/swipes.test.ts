@@ -46,6 +46,15 @@ describe('swipe store', () => {
     expect(answers(store)).toEqual([['ford-bronco', true]]);
   });
 
+  it('takes over the swipes from a link, and shows their results', () => {
+    const store = createSwipeStore(() => memoryStorage());
+    store.record('ford-bronco', true);
+    store.keepSwiping(1);
+    store.replace([{ car: 'kia-carnival', liked: false }]);
+    expect(answers(store)).toEqual([['kia-carnival', false]]);
+    expect(store.get().resumedAt).toBeNull();
+  });
+
   it('starts over with a new order', () => {
     const store = createSwipeStore(() => memoryStorage());
     const { seed } = store.get();
