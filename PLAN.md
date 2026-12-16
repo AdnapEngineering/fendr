@@ -3,7 +3,7 @@
 ## Goal
 
 - For: anyone with a phone who is curious or starting to shop, with no sign-up
-- Moves: the deck slowly narrows to the few body styles the user likes; after as few swipes as it takes, usually 12-20, the user sees the styles they like, why, and up to 10 suggested models
+- Moves: the deck slowly narrows to the few body styles the user likes; after as few swipes as it takes, usually 12-20, the user sees the styles they like, why, up to 10 best matches, and every other model that fits
 - Must not get worse: swiping stays instant, works offline, and suggestions never degrade with more swipes
 
 ## Scope
@@ -22,7 +22,7 @@
 
 - React 19, Vite, TypeScript, Tailwind, `vite-plugin-pwa`
 - Cloudflare for hosting and a small API; Turso for anonymous like totals only
-- The catalog is built from `data/cars.ts`, not the database
+- The catalog is built from files in the repo, not the database: `data/cars.ts` for the deck, and a list of every model for the results (M3)
 - Test: `npm test`, `npm run test:e2e` Typecheck: `npm run check` Format: `npm run format:check`
 
 ## Milestones
@@ -38,7 +38,10 @@
   - **Steady cards:** the next two cards never change, because the next one is already on screen. Narrowing applies from the third.
   - **Held back:** once a style is leading, its best 2-3 unseen cars are kept for the results.
   - **As few swipes as possible:** results come as soon as a style is clearly ahead, never before 12 swipes. After 20, show the best answer so far, or say there is no clear pattern yet.
-  - **Results:** the top 2-3 body styles, each with its best unseen cars, then the ones already liked so that a style with few cars left still looks full. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
+  - **Full model list:** every mainstream model sold new in the US from 2016 on, whether or not it is in the deck. Each has the same details and traits as a deck car, so both are scored the same way. A photo is optional.
+  - **Results:** the top 2-3 body styles. First the best matches, up to 10 in all, with photos and a reason for each. Then, under each style, every other model that fits, closest first, including ones that were never in the deck. Cars already liked are marked, and passed ones are left out. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
+  - **What fits:** the right body style, then ranked by size, price and traits, so someone who likes compact SUVs gets an order and not a wall of names.
+  - **Brands before testing:** add the most obvious missing cars to the deck, such as the Chevrolet Silverado, before trying it on people.
   - **Scoring:** each swipe can record where the card came from (deck, suggestion or random), so the test with people can be scored.
 
   Done when:
@@ -46,12 +49,14 @@
   - On a made-up catalog of 150 cars, that share rises again by swipe 40. The share of suggestions in their styles at 20 swipes is higher than with a random deck, and no lower at 40 and 80.
   - Half of simulated fans get results within 16 swipes, and the top style is right at least 95% of the time.
   - At most 10% of people who swipe at random get a result by 20 swipes. A first try at the rule gave 67%, so it needs to be stricter.
+  - Every deck car is in the full list, and a test compares the list with NHTSA's models by make and year, so each one missing is either added or left out with a reason.
+  - Someone who likes trucks sees every truck in the full list that they did not pass on.
   - People like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled.
 
 - [ ] M4 Like totals: "72% liked this", through a small API and Turso
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
-- [ ] M5 Full catalog: about 150 cars, 10-12 per body style where the US market allows
-      Done when: every photo and tag has been reviewed on one page
+- [ ] M5 Full deck: about 150 cars, 10-12 per body style where the US market allows, with every major brand represented
+      Done when: every photo and tag has been reviewed on one page, and a test fails if a major brand sells a main body style (compact SUV, large SUV, truck, sedan) and has no car of it in the deck. It works from the full model list, and any exception is written down with a reason.
 - [ ] M6 Filters, garage, details, sharing, link previews, full offline photos, iPhone carry-over, accessibility
       Done when: swipes survive installing on a real iPhone, airplane mode works with photos, and axe finds no violations
 
@@ -60,6 +65,7 @@
 - Vite + React over Astro, because the screens share saved state; trade-off: no separate HTML per page
 - Catalog in the repo, because it is hand-reviewed and an outage can't block a build; trade-off: a change needs a deploy
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
+- The deck and the full model list are separate, because swiping needs good photos but results should not miss a model for lack of one; trade-off: details for hundreds of models to write and check
 - Photos are committed, because builds must not depend on Wikimedia; trade-off: a larger repo
 - Totals start at a minimum number of votes, because "100% liked this" from one person is misleading
 - Dragging is hand-written, because an animation library was 39% of the JavaScript for one gesture; trade-off: more of our own code, covered by browser tests
@@ -69,10 +75,13 @@
 ## Risks
 
 - Hand-written tags may not match real taste: M3 tests this before the catalog grows
+- Brand coverage can tilt the deck toward SUVs and sedans, which most brands sell: score each style by its share of likes, not its count
 - People may judge the photo, not the car: front three-quarter, daylight, uncluttered
 - Safari deletes saved data after 7 days of use without a visit, unless the app is installed: install hint and a "taste link" backup in M6
 - iPhone keeps separate storage for the installed app: carry swipes over in a cookie, tested on a real phone in M6
 
 ## Open questions
 
+- Which brands count as major? Suggested: the 20 that sell the most in the US
+- Size of the full model list: probably 300-400, to be counted from NHTSA's data
 - Specs come from general knowledge and still need checking against a source; fueleconomy.gov was down on 2026-12-15
