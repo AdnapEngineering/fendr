@@ -49,12 +49,14 @@ export const carSchema = z
     lastYear: z.int().nullable(),
     body: z.enum(BODY_STYLES),
     size: z.enum(SIZES),
-    /** The most seats it was offered with. */
+    /** The most seats offered on any version. */
     seats: z.int().min(2).max(9),
     fuels: z.array(z.enum(FUELS)).min(1).refine(unique, 'Fuels repeat'),
-    /** Rough starting price when new: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 over $70k. */
+    /** Rough starting price, today's if still sold, otherwise when new: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 over $70k. */
     price: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     traits: z.array(z.enum(TRAITS)).min(2).max(4).refine(unique, 'Traits repeat'),
+    /** US model year the photo shows. Looks can change partway through a generation. */
+    photoYear: z.int(),
     /** File name on Wikimedia Commons, without the "File:" prefix. */
     photoFile: z.string().min(1),
     /** Describes the photo for people who cannot see it. */
@@ -67,6 +69,10 @@ export const carSchema = z
   .refine(car => car.lastYear === null || car.lastYear >= car.firstYear, {
     message: 'Ends before it starts',
     path: ['lastYear'],
+  })
+  .refine(car => car.photoYear >= car.firstYear && car.photoYear <= (car.lastYear ?? Infinity), {
+    message: 'Photo is from another generation',
+    path: ['photoYear'],
   });
 
 /** Credit for one photo, written by scripts/build-photos.ts from Commons' own records. */

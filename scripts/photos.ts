@@ -10,7 +10,7 @@ const HEADERS = { 'User-Agent': 'fendr-photo-builder/1.0' };
 const WIDTH = 960;
 /** Busy photos are compressed harder until they fit, so no card is much slower than the rest. */
 const MAX_BYTES = 70_000;
-const QUALITIES = [52, 46, 40, 34];
+const QUALITIES = [52, 46, 40, 34, 28];
 
 type Car = Pick<CarInput, 'id' | 'photoFile'>;
 type ImageInfo = {

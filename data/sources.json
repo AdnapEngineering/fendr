@@ -1,0 +1,905 @@
+{
+  "honda-cr-v": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/honda/cr-v",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Honda_CR-V",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "mazda-cx-50": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mazda/cx-50",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mazda_CX-50",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "hyundai-ioniq-5": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/ioniq-5",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Ioniq_5",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "subaru-crosstrek": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/subaru/crosstrek",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Subaru_Crosstrek",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "tesla-model-y": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/tesla/model-y",
+        "fields": ["firstYear", "lastYear", "body", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Tesla_Model_Y",
+        "fields": ["seats"]
+      }
+    ],
+    "unverified": [],
+    "note": "The seven-seat option was dropped for 2025, so the version in the photo may only seat five."
+  },
+  "genesis-gv70": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/genesis/gv70",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Genesis_GV70",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-grand-highlander": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/grand-highlander",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Grand_Highlander",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "chevrolet-tahoe": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/tahoe",
+        "fields": ["lastYear", "body", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Tahoe",
+        "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.guideautoweb.com/en/articles/80605/2026-chevrolet-tahoe-suburban-are-still-the-only-suvs-to-offer-this-feature",
+        "fields": ["seats"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/chevrolet/tahoe/2023",
+        "fields": ["fuels"]
+      }
+    ],
+    "unverified": [],
+    "note": "Nine seats only on the base LS with the optional front bench."
+  },
+  "volvo-xc90": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volvo/xc90",
+        "fields": ["firstYear", "lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volvo_XC90",
+        "fields": ["body"]
+      }
+    ],
+    "unverified": []
+  },
+  "kia-ev9": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/ev9",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_EV9",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "cadillac-escalade": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/cadillac/escalade",
+        "fields": ["lastYear", "body", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Cadillac_Escalade",
+        "fields": ["firstYear", "fuels"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/cadillac/escalade/2023",
+        "fields": ["fuels"]
+      }
+    ],
+    "unverified": ["seats"],
+    "note": "Car and Driver lists seven seats. Eight with the second-row bench is from general knowledge. The photo shows the longer ESV. The diesel has been dropped."
+  },
+  "hyundai-palisade": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/palisade",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Palisade",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "ford-bronco": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/bronco",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_Bronco",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "jeep-wrangler": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/jeep/wrangler",
+        "fields": ["lastYear", "body", "seats"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Jeep_Wrangler_(JL)",
+        "fields": ["firstYear", "fuels"]
+      },
+      {
+        "url": "https://www.caranddriver.com/jeep/wrangler-2024",
+        "fields": ["fuels"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/jeep/wrangler",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Diesel and plug-in hybrid versions have been dropped."
+  },
+  "toyota-4runner": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/4runner",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_4Runner",
+        "fields": ["firstYear"]
+      },
+      {
+        "url": "https://pressroom.toyota.com/2025-toyota-4runner-refines-adventure-ready-heritage/",
+        "fields": ["seats"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $45,085 with delivery, just over the $45k line. Seven seats only with the optional third row."
+  },
+  "land-rover-defender": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/land-rover/defender",
+        "fields": ["lastYear", "body", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Land_Rover_Defender_(L663)",
+        "fields": ["firstYear"]
+      },
+      {
+        "url": "https://media.jaguarlandrover.com/en-us/news/2022/05/introducing-new-land-rover-defender-130-0",
+        "fields": ["seats"]
+      }
+    ],
+    "unverified": [],
+    "note": "Eight seats only in the long Defender 130; the photo shows the 110."
+  },
+  "mercedes-benz-g-class": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mercedes-benz/g-class",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_G-Class",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The 2025 update is treated as the same generation."
+  },
+  "jeep-renegade": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/jeep/renegade",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Jeep_Renegade",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/jeep/renegade/2020",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "ford-f-150": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/f-150",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_F-Series_(fourteenth_generation)",
+        "fields": ["firstYear", "fuels"]
+      }
+    ],
+    "unverified": [],
+    "note": "The diesel was only sold in 2021."
+  },
+  "rivian-r1t": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/rivian/r1t",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Rivian_R1T",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-tacoma": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/tacoma",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Tacoma",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "ford-maverick": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/maverick",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_Maverick_(2022)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $29,990 with delivery, just under the $30k line."
+  },
+  "ram-1500": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ram/1500",
+        "fields": ["lastYear", "body", "seats", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ram_1500_(DT)",
+        "fields": ["firstYear", "fuels"]
+      }
+    ],
+    "unverified": [],
+    "note": "The diesel has been dropped. Starts at $45,370 with delivery, just over the $45k line."
+  },
+  "tesla-cybertruck": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/tesla/cybertruck",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Tesla_Cybertruck",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-camry": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/camry",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Camry_(XV80)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $30,995 with delivery, just over the $30k line."
+  },
+  "tesla-model-3": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/tesla/model-3",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "bmw-3-series": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/bmw/3-series",
+        "fields": ["body", "seats", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/BMW_3_Series_(G20)",
+        "fields": ["firstYear", "lastYear", "fuels"]
+      },
+      {
+        "url": "https://www.bmwblog.com/2026/09/29/2027-bmw-3-series-revealed/",
+        "fields": ["lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "A new generation arrives in early 2027 as a 2027 model; this card shows the outgoing one."
+  },
+  "honda-civic": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/honda/civic",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Honda_Civic_(eleventh_generation)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "chrysler-300": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chrysler/300",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chrysler_300",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/chrysler/300/2021",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "lucid-air": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/lucid/air",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Lucid_Air",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "volkswagen-golf-gti": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/golf-gti",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk8",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-prius": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/prius",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Prius",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $30,050 with delivery, just over the $30k line."
+  },
+  "mini-cooper": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mini/cooper",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mini_Hatch",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The two-door in the photo seats four. A four-door Cooper seats five."
+  },
+  "mazda-3": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mazda/3",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mazda3",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Also sold as a sedan; the card is for the hatchback."
+  },
+  "fiat-500e": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/fiat/500e",
+        "fields": ["firstYear", "lastYear", "body", "fuels", "price"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/fiat/500e/2026",
+        "fields": ["seats", "price"]
+      }
+    ],
+    "unverified": [],
+    "note": "The current price is an estimate by Car and Driver. European-market car in the photo."
+  },
+  "kia-soul": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/soul",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_Soul",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/kia/soul",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "ford-mustang": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/mustang",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_Mustang_(seventh_generation)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "porsche-911": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/911",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/porsche/911/2020",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-gr86": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/gr86",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_86",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "chevrolet-corvette": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/corvette",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C8)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "dodge-challenger": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/dodge/challenger",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Dodge_Challenger",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/dodge/challenger/2022",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "nissan-z": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/nissan/z",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Nissan_Z_(RZ34)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $45,805 with delivery, just over the $45k line. The photo is from before the 2027 front-end change."
+  },
+  "mazda-mx-5-miata": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mazda/mx-5-miata",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mazda_MX-5_(ND)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $32,295 with delivery."
+  },
+  "bmw-z4": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/bmw/z4",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/BMW_Z4_(G29)",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "fiat-124-spider": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/fiat/124-spider",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Fiat_124_Spider_(2016)",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/fiat/124-spider/2019",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "volkswagen-beetle-convertible": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/beetle",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_Beetle_(A5)",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/volkswagen/beetle",
+        "fields": ["price", "body"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "porsche-718-boxster": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/718-boxster",
+        "fields": ["firstYear", "lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Porsche_Boxster_and_Cayman",
+        "fields": ["lastYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/porsche/718-boxster",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Started near $80k in its last year and was cheaper earlier on."
+  },
+  "mercedes-benz-cle-cabriolet": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mercedes-benz/cle-class",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_CLE",
+        "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/mercedes-benz/cle-class/2026",
+        "fields": ["price", "body"]
+      }
+    ],
+    "unverified": [],
+    "note": "The 2026 Cabriolet started at $69,200, just under the $70k line."
+  },
+  "volkswagen-golf-sportwagen": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/golf-sportwagen",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk7",
+        "fields": ["body"]
+      },
+      {
+        "url": "https://www.conceptcarz.com/a10373/volkswagen-announces-pricing-of-2015-golf-sportwagen.aspx",
+        "fields": ["firstYear", "fuels"]
+      },
+      {
+        "url": "https://www.caranddriver.com/volkswagen/golf-sportwagen-2018",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "The diesel was only sold in 2015. Discontinued: price band uses its price when new, not the used price."
+  },
+  "volvo-v60-cross-country": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volvo/v60",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://blog.consumerguide.com/test-drive-2020-volvo-v60-cross-country/",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "buick-regal-tourx": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/buick/regal-tourx",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Buick_Regal",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.motorauthority.com/image/100598349_2018-buick-regal-tourx",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Started at $29,995 with delivery, just under the $30k line."
+  },
+  "mini-clubman": {
+    "sources": [
+      {
+        "url": "https://www.carvana.com/buy/2023-mini-clubman/",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.press.bmwgroup.com/usa/article/detail/T0439604EN_US/the-split-doors-close-on-an-icon%3A-farewell-mini-clubman",
+        "fields": ["body", "seats"]
+      },
+      {
+        "url": "https://www.motortrend.com/cars/mini/clubman/2023",
+        "fields": ["fuels", "price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "porsche-taycan-cross-turismo": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/taycan-cross-turismo",
+        "fields": ["firstYear", "lastYear", "body", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": []
+  },
+  "audi-a6-allroad": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/audi/a6-allroad",
+        "fields": ["firstYear", "lastYear", "body", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Car and Driver expected 2026 to be its last year in this form."
+  },
+  "honda-odyssey": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/honda/odyssey",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Honda_Odyssey_(North_America)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "chrysler-pacifica": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chrysler/pacifica",
+        "fields": ["lastYear", "body", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chrysler_Pacifica_(minivan)",
+        "fields": ["firstYear"]
+      },
+      {
+        "url": "https://media.stellantisnorthamerica.com/newsrelease.do?id=27612",
+        "fields": ["seats"]
+      }
+    ],
+    "unverified": [],
+    "note": "Car and Driver lists seven seats; Chrysler offers an eight-seat option."
+  },
+  "kia-carnival": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/carnival",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_Carnival",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-sienna": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/sienna",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Sienna",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "volkswagen-id-buzz": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/id-buzz",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_ID._Buzz",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Not sold as a 2026 model in the US; back for 2027."
+  },
+  "dodge-grand-caravan": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/dodge/grand-caravan",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Dodge_Caravan",
+        "fields": ["firstYear", "lastYear"]
+      },
+      {
+        "url": "https://www.iseecars.com/car/dodge-grand-caravan-price",
+        "fields": ["price"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "subaru-outback": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/subaru/outback",
+        "fields": ["firstYear", "lastYear", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["body"],
+    "note": "Car and Driver calls it a wagon. Listed as an SUV because the 2026 redesign looks like one."
+  }
+}

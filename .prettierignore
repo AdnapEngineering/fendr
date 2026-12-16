@@ -3,3 +3,4 @@ test-results
 playwright-report
 package-lock.json
 data/photos.json
+review-sheet.html

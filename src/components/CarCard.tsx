@@ -1,6 +1,13 @@
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import type { Car } from '../lib/catalog';
-import { BODY_LABELS, fuelLabel, priceLabel, yearsLabel } from '../lib/labels';
+import {
+  BODY_LABELS,
+  fuelLabel,
+  nameLines,
+  priceLabel,
+  priceTerm,
+  yearsLabel,
+} from '../lib/labels';
 import { Silhouette } from './Silhouette';
 import { LikeSign, PassSign } from './signs';
 
@@ -34,6 +41,7 @@ export const CarCard = memo(function CarCard({
   hint: boolean;
   onPhoto: () => void;
 }) {
+  const lines = nameLines(car.model);
   return (
     <div className={`flex h-full flex-col ${hint ? 'hint' : ''}`}>
       {/* Every tab is the same width, so the next card's stays hidden behind this one. */}
@@ -68,17 +76,23 @@ export const CarCard = memo(function CarCard({
               style={
                 {
                   '--letters': car.model.length,
+                  '--letters-split': Math.max(...lines.map(line => line.length)),
                   '--photo-shape': car.photo.height / car.photo.width,
                 } as CSSProperties
               }
             >
-              {car.model}
+              {lines.map(line => (
+                <span key={line} className="inline tall:block">
+                  {line}{' '}
+                </span>
+              ))}
             </span>
           </h2>
+          <p className="absolute top-5 right-6 text-xs short:top-4">{car.photoYear} model shown</p>
           <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base">
             <Fact label="Sold new" value={yearsLabel(car)} />
-            <Fact label="Price when new" value={priceLabel(car.price)} />
-            <Fact label="Seats" value={`Up to ${car.seats}`} roomy />
+            <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
+            <Fact label="Seats, at most" value={String(car.seats)} roomy />
             <Fact label="Runs on" value={fuelLabel(car.fuels)} roomy />
           </dl>
           <p className="truncate pt-2 text-xs tall:pt-3">
