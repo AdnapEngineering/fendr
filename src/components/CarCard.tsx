@@ -11,9 +11,6 @@ import {
 import { Silhouette } from './Silhouette';
 import { LikeSign, PassSign } from './signs';
 
-/** The shape of the space for a photo, at its tallest. The same as aspect-[12/7] below. */
-const PHOTO_SPACE = 12 / 7;
-
 /** A line on the sign. A roomy one only shows on screens tall enough to hold it. */
 function Fact({ label, value, roomy }: { label: string; value: string; roomy?: boolean }) {
   return (
@@ -57,10 +54,10 @@ export const CarCard = memo(function CarCard({
         <div className="relative aspect-[12/7] min-h-0 w-full shrink overflow-hidden bg-slate">
           {showPhoto && (
             <>
-              {car.photo.width / car.photo.height > PHOTO_SPACE && (
+              {car.backdrop && (
                 <img
-                  className="absolute inset-0 size-full scale-110 object-cover blur-md"
-                  src={car.photoUrl}
+                  className="absolute inset-0 size-full object-cover"
+                  src={car.backdrop}
                   alt=""
                   draggable={false}
                 />

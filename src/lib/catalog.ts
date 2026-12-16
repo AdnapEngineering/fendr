@@ -92,7 +92,11 @@ export type CarInput = z.input<typeof carSchema>;
 export type Photo = z.infer<typeof photoSchema>;
 export type CatalogCar = z.infer<typeof carSchema> & { photo: Photo };
 /** A car as the app sees it. */
-export type Car = CatalogCar & { photoUrl: string };
+export type Car = CatalogCar & {
+  photoUrl: string;
+  /** A tiny blurred copy, only for a photo too wide to fill its space on the card. */
+  backdrop?: string;
+};
 
 /**
  * Checks the hand-written cars and joins each to its photo credit. Throws one error listing
