@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { priceLabel, yearsLabel } from './labels';
+import { fuelLabel, priceLabel, yearsLabel } from './labels';
 
 it.each([
   [2021, null, '2021 to now'],
@@ -11,4 +11,12 @@ it.each([
 
 it('labels a price band', () => {
   expect(priceLabel(2)).toBe('$30k to $45k');
+});
+
+it.each([
+  [['electric'], 'Electric'],
+  [['gas', 'hybrid'], 'Gas or hybrid'],
+  [['gas', 'plug-in hybrid', 'diesel'], 'Gas, plug-in hybrid or diesel'],
+] as const)('labels fuels %j', (fuels, label) => {
+  expect(fuelLabel([...fuels])).toBe(label);
 });

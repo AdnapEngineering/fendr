@@ -14,11 +14,11 @@ export function loadCatalog(root: string): Car[] {
     Photo
   >;
   return buildCatalog(cars, credits).map(car => {
-    const path = join(root, 'public/photos', `${car.id}.webp`);
+    const path = join(root, 'public/photos', `${car.id}.avif`);
     if (!existsSync(path)) throw new Error(`${car.id}: photo file is missing; run npm run photos`);
     // The hash changes the address when a photo is swapped, so no phone keeps showing the old one.
     const hash = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 8);
-    return { ...car, photoUrl: `/photos/${car.id}.webp?v=${hash}` };
+    return { ...car, photoUrl: `/photos/${car.id}.avif?v=${hash}` };
   });
 }
 

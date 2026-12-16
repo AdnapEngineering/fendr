@@ -11,7 +11,7 @@ it('covers every body style', () => {
 
 it('gives every car a versioned photo address and a credit', () => {
   for (const car of catalog) {
-    expect(car.photoUrl).toMatch(/^\/photos\/[a-z0-9-]+\.webp\?v=[0-9a-f]{8}$/);
+    expect(car.photoUrl).toMatch(/^\/photos\/[a-z0-9-]+\.avif\?v=[0-9a-f]{8}$/);
     expect(car.photo.author).not.toBe('');
   }
 });

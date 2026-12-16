@@ -1,3 +1,5 @@
+# copies of the repo made for side work
+.claude/worktrees/
 dist/
 .astro/
 .wrangler/

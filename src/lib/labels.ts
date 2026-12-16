@@ -1,4 +1,4 @@
-import type { BodyStyle, Car } from './catalog';
+import type { BodyStyle, Car, Fuel } from './catalog';
 
 export const BODY_LABELS: Record<BodyStyle, string> = {
   'compact-suv': 'Compact SUV',
@@ -23,3 +23,9 @@ const PRICES = { 1: 'Under $30k', 2: '$30k to $45k', 3: '$45k to $70k', 4: 'Over
 
 /** Rough starting price when new. */
 export const priceLabel = (price: Car['price']): string => PRICES[price];
+
+/** "Gas", "Gas or hybrid", "Gas, hybrid or diesel". */
+export function fuelLabel(fuels: Fuel[]): string {
+  const text = [fuels.slice(0, -1).join(', '), fuels.at(-1)].filter(Boolean).join(' or ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
