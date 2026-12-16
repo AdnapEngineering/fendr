@@ -11,13 +11,13 @@ npm install
 npm run dev
 ```
 
-| Command            | What it does                                                                            |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `npm test`         | Unit tests, including checks on every car in the catalog                                |
-| `npm run test:e2e` | Browser tests against the real build (run `npx playwright install chromium` once first) |
-| `npm run check`    | Type check                                                                              |
-| `npm run photos`   | Downloads photos for new or changed cars and records their credits                      |
-| `npm run icons`    | Rebuilds the app icons from `public/icons/icon.svg`                                     |
+| Command            | What it does                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `npm test`         | Unit tests, including checks on every car in the catalog                                       |
+| `npm run test:e2e` | Browser tests against the real build (run `npx playwright install chromium webkit` once first) |
+| `npm run check`    | Type check                                                                                     |
+| `npm run photos`   | Downloads photos for new or changed cars and records their credits                             |
+| `npm run icons`    | Rebuilds the app icons from `public/icons/icon.svg`                                            |
 
 ## Adding a car
 

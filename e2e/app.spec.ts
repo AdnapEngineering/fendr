@@ -9,26 +9,75 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const photosLoaded = (page: Page) =>
   page.evaluate(() => [...document.images].every(img => img.complete && img.naturalWidth > 0));
 
-/** A real finger drag, through the browser's own touch handling. */
-async function touchDrag(page: Page, distance: number, steps = 10) {
+type Drag = { pace?: number; hold?: number; end?: 'release' | 'cancel' | 'keep' };
+
+/**
+ * Drags the top card sideways. Chromium gets real touches through its own gesture handling;
+ * WebKit has no way to send those, so it gets a mouse, which takes the same path in our code.
+ */
+async function drag(page: Page, distance: number, options: Drag = {}) {
+  // Holding still before letting go means only the distance counts, not the speed.
+  const { pace = 16, hold = 150, end = 'release' } = options;
   const box = (await topCard(page).boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 3;
-  const client = await page.context().newCDPSession(page);
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>
-    client.send('Input.dispatchTouchEvent', {
+  const steps = 8;
+  const touch = page.context().browser()!.browserType().name() === 'chromium';
+  const client = touch ? await page.context().newCDPSession(page) : null;
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', at?: number) =>
+    client!.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: at === undefined ? [] : [{ x: at, y }],
     });
-  await send('touchStart', x);
-  for (let step = 1; step <= steps; step++) {
-    await send('touchMove', x + (distance * step) / steps);
-    await page.waitForTimeout(16);
+
+  if (client) await send('touchStart', x);
+  else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
   }
-  // Holding still first means only the distance counts, not the speed.
-  await page.waitForTimeout(150);
-  await send('touchMove', x + distance);
-  await send('touchEnd');
+  for (let step = 1; step <= steps; step++) {
+    const at = x + (distance * step) / steps;
+    await (client ? send('touchMove', at) : page.mouse.move(at, y));
+    if (pace) await page.waitForTimeout(pace);
+  }
+  if (hold) {
+    await page.waitForTimeout(hold);
+    await (client ? send('touchMove', x + distance) : page.mouse.move(x + distance, y));
+  }
+  const release = () => (client ? send('touchEnd') : page.mouse.up());
+  if (end === 'release') await release();
+  if (end === 'cancel') await send('touchCancel');
+  return release;
+}
+
+/** Waits for the top card to be back in its resting place. */
+const atRest = (page: Page) =>
+  expect
+    .poll(() =>
+      topCard(page).evaluate(card =>
+        Math.abs(card.getBoundingClientRect().x - card.parentElement!.getBoundingClientRect().x)
+      )
+    )
+    .toBeLessThan(1);
+
+const seen = (page: Page, count: number, liked: number) =>
+  expect(page.getByText(`${count} of ${cars.length} cars seen, ${liked} liked`)).toBeVisible();
+
+/** Starts the deck with all but the last few cars already passed, however many cars there are. */
+async function skipToLast(page: Page, left: number) {
+  await page.evaluate(
+    ids =>
+      localStorage.setItem(
+        'fendr:swipes',
+        JSON.stringify({
+          version: 1,
+          seed: 1,
+          swipes: ids.map(car => ({ car, liked: false, at: 1 })),
+        })
+      ),
+    cars.slice(left).map(car => car.id)
+  );
+  await page.reload();
 }
 
 test.describe('swiping', () => {
@@ -43,7 +92,7 @@ test.describe('swiping', () => {
   ] as const) {
     test(`a drag to the ${direction} counts`, async ({ page }) => {
       const first = await carName(page);
-      await touchDrag(page, distance);
+      await drag(page, distance);
       await expect(page.getByText(`1 of ${cars.length} cars seen, ${result}`)).toBeVisible();
       expect(await carName(page)).not.toBe(first);
     });
@@ -51,13 +100,89 @@ test.describe('swiping', () => {
 
   test('a short drag puts the card back', async ({ page }) => {
     const first = await carName(page);
-    const start = (await topCard(page).boundingBox())!.x;
-    await touchDrag(page, 50);
-    await expect
-      .poll(async () => Math.abs((await topCard(page).boundingBox())!.x - start))
-      .toBeLessThan(1);
+    await drag(page, 50);
+    await atRest(page);
     expect(await carName(page)).toBe(first);
     await expect(page.getByText(/cars seen/)).toHaveCount(0);
+  });
+
+  test('a quick flick counts even when it is short', async ({ page }) => {
+    await drag(page, 70, { pace: 0, hold: 0 });
+    await seen(page, 1, 1);
+  });
+
+  test('a drag the browser takes over does not count', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can cancel a touch');
+    await drag(page, 150, { end: 'cancel' });
+    await atRest(page);
+    await expect(page.getByText(/cars seen/)).toHaveCount(0);
+  });
+
+  test('a swipe by key during a drag counts once', async ({ page }) => {
+    const release = await drag(page, 150, { end: 'keep' });
+    await page.keyboard.press('ArrowRight');
+    await release();
+    await page.waitForTimeout(400);
+    await seen(page, 1, 1);
+    await atRest(page);
+  });
+
+  test('undo during a drag swipes nothing', async ({ page }) => {
+    const first = await carName(page);
+    await button(page, 'Pass').click();
+    const second = await carName(page);
+    const release = await drag(page, 150, { end: 'keep' });
+    await button(page, 'Undo').evaluate((undo: HTMLButtonElement) => undo.click());
+    await release();
+    await atRest(page);
+    expect(await carName(page)).toBe(first);
+    await button(page, 'Pass').click();
+    expect(await carName(page)).toBe(second);
+    await atRest(page);
+  });
+
+  test('a mouse released off the card does not leave it stuck', async ({ page }) => {
+    const box = (await topCard(page).boundingBox())!;
+    const send = (type: string, x: number, buttons: number) =>
+      topCard(page).dispatchEvent(type, {
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: type === 'pointermove' ? -1 : 0,
+        buttons,
+        clientX: x,
+        clientY: box.y + 5,
+      });
+    await send('pointerdown', 200, 1);
+    await send('pointermove', 330, 0);
+    await atRest(page);
+    await expect(page.getByText(/cars seen/)).toHaveCount(0);
+  });
+
+  test('dragging does not make the page wider', async ({ page }) => {
+    const release = await drag(page, 140, { end: 'keep' });
+    await page.evaluate(() => window.scrollTo(200, 0));
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+    await release();
+  });
+
+  test('undo puts the car back on top after the catalog changes', async ({ page }) => {
+    // Swiped in an order this deck would never have dealt, with one car no longer in the catalog.
+    await page.evaluate(() => {
+      const swipes = ['kia-carnival', 'toyota-4runner', 'a-car-we-removed'];
+      localStorage.setItem(
+        'fendr:swipes',
+        JSON.stringify({
+          version: 1,
+          seed: 5,
+          swipes: swipes.map(car => ({ car, liked: true, at: 1 })),
+        })
+      );
+    });
+    await page.reload();
+    await button(page, 'Undo').click();
+    await expect(page.getByRole('status')).toHaveText('Back to Toyota 4Runner.');
+    expect(await carName(page)).toBe('Toyota 4Runner');
   });
 
   test('buttons and arrow keys count, and are announced', async ({ page }) => {
@@ -84,8 +209,8 @@ test.describe('swiping', () => {
     });
     await expect(button(page, 'Undo')).toBeDisabled();
     expect(await carName(page)).toBe(first);
-    await expect.poll(async () => Math.round((await topCard(page).boundingBox())!.x)).toBe(16);
-    await touchDrag(page, 150);
+    await atRest(page);
+    await drag(page, 150);
     await expect(page.getByText(`1 of ${cars.length} cars seen, 1 liked`)).toBeVisible();
   });
 
@@ -103,7 +228,7 @@ test.describe('swiping', () => {
     await expect(page.getByText(`1 of ${cars.length} cars seen, 0 liked`)).toBeVisible();
     await expect.poll(() => carName(page)).toBe(second);
     // The card has to land back in place, not just be on the page.
-    await expect.poll(async () => Math.round((await topCard(page).boundingBox())!.x)).toBe(16);
+    await atRest(page);
     await button(page, 'Pass').click();
     await expect(page.getByText(`2 of ${cars.length} cars seen, 0 liked`)).toBeVisible();
   });
@@ -117,13 +242,28 @@ test.describe('swiping', () => {
     expect(await carName(page)).toBe(next);
   });
 
-  test('the end lists the likes, and starting over asks first', async ({ page }) => {
+  test('the end is announced, lists the likes and can be undone', async ({ page }) => {
+    await skipToLast(page, 3);
     const liked = await carName(page);
     await button(page, 'Like').click();
-    for (let i = 1; i < cars.length; i++) await button(page, 'Pass').click();
+    await button(page, 'Pass').click();
+    const last = await carName(page);
+    await button(page, 'Pass').click();
     await expect(page.getByRole('heading', { name: 'You’ve seen every car' })).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('That was the last car.');
     await expect(page.getByRole('listitem')).toHaveText([liked]);
+    // Focus follows to the new screen instead of falling back to the top of the page.
+    const focusInMain = () => page.evaluate(() => !!document.activeElement?.closest('main'));
+    expect(await focusInMain()).toBe(true);
 
+    await button(page, 'Undo last swipe').click();
+    await expect.poll(() => carName(page)).toBe(last);
+    expect(await focusInMain()).toBe(true);
+  });
+
+  test('starting over asks first', async ({ page }) => {
+    await skipToLast(page, 1);
+    await button(page, 'Pass').click();
     await button(page, 'Start over').click();
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
@@ -131,7 +271,17 @@ test.describe('swiping', () => {
   });
 });
 
-test('works without motion for people who turn it off', async ({ page }) => {
+test('cards do not fly for people who turn motion off', async ({ page }) => {
+  await page.addInitScript(() => {
+    const moved: boolean[] = ((window as unknown as { moved: boolean[] }).moved = []);
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      moved.push(JSON.stringify(frames).includes('transform'));
+      return animate.call(this, frames, options);
+    };
+  });
+  const animations = () => page.evaluate(() => (window as unknown as { moved: boolean[] }).moved);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const first = await carName(page);
@@ -139,6 +289,12 @@ test('works without motion for people who turn it off', async ({ page }) => {
   await expect.poll(() => carName(page)).not.toBe(first);
   await button(page, 'Undo').click();
   await expect.poll(() => carName(page)).toBe(first);
+  await drag(page, 50);
+  expect(await animations()).toEqual([false]);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await button(page, 'Like').click();
+  expect(await animations()).toEqual([false, true]);
 });
 
 for (const [width, height] of [
@@ -147,6 +303,7 @@ for (const [width, height] of [
   [412, 915],
 ] as const) {
   test(`every car fits a ${width}x${height} screen`, async ({ page }) => {
+    test.slow(); // Goes through the whole catalog.
     await page.setViewportSize({ width, height });
     await page.goto('/');
     for (let i = 0; i < cars.length; i++) {
@@ -158,7 +315,10 @@ for (const [width, height] of [
             sign.getBoundingClientRect().bottom - sign.parentElement!.getBoundingClientRect().bottom
         );
       expect(hidden, name).toBeLessThanOrEqual(1);
-      await button(page, 'Pass').click();
+      await page.keyboard.press('ArrowLeft');
+      await expect
+        .poll(() => topCard(page).or(page.getByText('You’ve seen every car')).first().textContent())
+        .not.toContain(name);
     }
   });
 }
@@ -176,7 +336,8 @@ test('lists every car with a working photo and its credit', async ({ page }) => 
   await expect.poll(() => photosLoaded(page)).toBe(true);
 });
 
-test('opens and swipes offline after a visit', async ({ page, context }) => {
+test('opens and swipes offline after a visit', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot take a WebKit service worker offline');
   await page.goto('/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -205,7 +366,8 @@ test('the first photo loads before any other is asked for', async ({ page }) => 
     if (asked.length === 1) await held;
     await route.continue();
   });
-  await page.goto('/');
+  // The page itself never finishes loading while the photo is held back.
+  await page.goto('/', { waitUntil: 'commit' });
   await expect(topCard(page)).toBeVisible();
   await page.waitForTimeout(300);
   expect(asked).toHaveLength(1);
@@ -219,7 +381,7 @@ test('a photo that fails to load does not stop the swiping', async ({ page }) =>
   await page.route('**/photos/**', route => route.abort());
   await page.goto('/');
   await button(page, 'Like').click();
-  await touchDrag(page, 150);
+  await drag(page, 150);
   await expect(page.getByText(`2 of ${cars.length} cars seen, 2 liked`)).toBeVisible();
 });
 
