@@ -59,5 +59,5 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 - **Details:** tapping a car opens a guide green window from the bottom of the screen: photo, name, every fact we have, photo credit, Close. A tap outside it closes it too.
 - **In a shared link:** the same screen, but it says "their" and "they", since it may be a friend's.
 - **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "Photo credits".
-- **End:** white buttons, one to a row, with "Keep swiping" first.
+- **What next:** "Keep swiping" and "Share results" side by side at the start of the road, right under the sign, so nobody scrolls past the cars to find them. "Start over" is alone at the very end, because it erases everything. No undo: the deck has one.
 - **No pattern yet:** no sign. Say so plainly and offer "Keep swiping".

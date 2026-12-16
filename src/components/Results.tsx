@@ -173,6 +173,7 @@ export function ResultsView({
   answers,
   shared = false,
   canContinue = false,
+  next,
   children,
 }: {
   cars: Car[];
@@ -181,8 +182,10 @@ export function ResultsView({
   shared?: boolean;
   /** Whether there are cars left to swipe. */
   canContinue?: boolean;
-  /** The buttons at the end. */
-  children: ReactNode;
+  /** What to do next, right under the sign, so that nobody has to scroll past the cars for it. */
+  next: ReactNode;
+  /** Anything for the very end. */
+  children?: ReactNode;
 }) {
   const who = shared ? 'They' : 'You';
   const styles = results(cars, answers);
@@ -226,6 +229,7 @@ export function ResultsView({
           liked.length ? 'flex-1 pt-8' : 'pt-10'
         } ${styles.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
+        <div className="mb-10 grid gap-3 empty:hidden">{next}</div>
         {styles.map(style => (
           <StyleSection
             key={style.body}
@@ -247,8 +251,7 @@ export function ResultsView({
           </section>
         )}
         {!shared && liked.length > 0 && <InstallCard />}
-        {/* One to a row, so none moves when the last asks to be sure. */}
-        <div className="grid gap-3">{children}</div>
+        {children}
       </div>
     </>
   );
@@ -260,32 +263,39 @@ export function Results({
   answers,
   canContinue,
   onContinue,
-  onUndo,
   onStartOver,
 }: {
   cars: Car[];
   answers: Answer<Car>[];
   canContinue: boolean;
   onContinue: () => void;
-  onUndo: () => void;
   onStartOver: () => void;
 }) {
   const [sure, setSure] = useState(false);
+  const canShare = answers.some(({ liked }) => liked);
   return (
-    <ResultsView cars={cars} answers={answers} canContinue={canContinue}>
-      {canContinue && (
-        <button type="button" onClick={onContinue} className={button}>
-          Keep swiping
-        </button>
-      )}
-      {answers.some(({ liked }) => liked) && <ShareButton answers={answers} />}
-      <button type="button" onClick={onUndo} className={button}>
-        Undo last swipe
-      </button>
+    <ResultsView
+      cars={cars}
+      answers={answers}
+      canContinue={canContinue}
+      next={
+        (canContinue || canShare) && (
+          <div className="flex flex-wrap gap-3">
+            {canContinue && (
+              <button type="button" onClick={onContinue} className={`${button} flex-1`}>
+                Keep swiping
+              </button>
+            )}
+            {canShare && <ShareButton answers={answers} />}
+          </div>
+        )
+      }
+    >
+      {/* Apart from the others, because it erases everything. */}
       <button
         type="button"
         onClick={() => (sure ? onStartOver() : setSure(true))}
-        className={button}
+        className={`${button} w-full`}
       >
         {sure ? 'Erase my swipes and start over' : 'Start over'}
       </button>

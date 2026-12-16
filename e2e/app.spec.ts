@@ -283,7 +283,6 @@ test.describe('swiping', () => {
     const liked = await carName(page);
     await button(page, 'Like').click();
     await button(page, 'Pass').click();
-    const last = await carName(page);
     await button(page, 'Pass').click();
     await expect(page.getByRole('heading', { name: 'No clear pattern yet' })).toBeVisible();
     await expect(page.getByRole('status')).toContainText('Here are your results.');
@@ -293,8 +292,10 @@ test.describe('swiping', () => {
     const focusInMain = () => page.evaluate(() => !!document.activeElement?.closest('main'));
     expect(await focusInMain()).toBe(true);
 
-    await button(page, 'Undo last swipe').click();
-    await expect.poll(() => carName(page)).toBe(last);
+    // Every car has been seen, so there is nothing to go back to.
+    await button(page, 'Start over').click();
+    await button(page, 'Erase my swipes and start over').click();
+    await expect(topCard(page)).toBeVisible();
     expect(await focusInMain()).toBe(true);
   });
 
@@ -400,9 +401,12 @@ test.describe('results', () => {
     const last = await carName(page);
     await page.keyboard.press('ArrowLeft');
     await expect(page.getByRole('heading', { name: 'Nothing yet' })).toBeVisible();
-    await button(page, 'Undo last swipe').click();
+    // What to do next is in view without scrolling, and the deck can still take back a slip.
+    await expect(button(page, 'Keep swiping')).toBeInViewport({ ratio: 1 });
+    await button(page, 'Keep swiping').click();
+    await button(page, 'Undo').click();
     await expect.poll(() => carName(page)).toBe(last);
-    await seen(page, 19, 0);
+    await expect(page.getByText('19 swipes, ')).toBeVisible();
   });
 });
 

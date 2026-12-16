@@ -23,14 +23,14 @@ export function InstallCard() {
             <li>Choose Add to Home Screen.</li>
           </ol>
           <p className="mt-3 text-sm text-gravel">
-            The app starts without your likes. To bring them, copy your link with Share my results,
+            The app starts without your likes. To bring them, copy your link with Share results,
             then paste it in the app.
           </p>
         </>
       )}
       {way === 'safari' && (
         <p className="mt-2">
-          That only works from your browser. Use Share my results to copy your link, then open it in
+          That only works from your browser. Use Share results to copy your link, then open it in
           Safari.
         </p>
       )}

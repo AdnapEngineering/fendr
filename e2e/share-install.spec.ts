@@ -56,7 +56,8 @@ test('results can be shared, and the link lists the cars that fit', async ({ pag
   });
   await save(page);
   await expect(heading(page, 'Your kind of car')).toBeVisible();
-  await button(page, 'Share my results').click();
+  await expect(button(page, 'Share results')).toBeInViewport({ ratio: 1 });
+  await button(page, 'Share results').click();
   await expect(page.getByText('Link copied.')).toBeVisible();
   const url = await page.title();
   expect(url).toBe(`${new URL(page.url()).origin}/s#${code}`);
