@@ -114,6 +114,8 @@ export type Photo = z.infer<typeof photoSchema>;
 export type CatalogCar = z.infer<typeof carSchema> & { photo: Photo };
 /** A car as the app sees it. */
 export type Car = CatalogCar & {
+  /** Stands for the car in a results link. From data/car-numbers.ts. */
+  number: number;
   photoUrl: string;
   /** A tiny blurred copy, only for a photo too wide to fill its space on the card. */
   backdrop?: string;

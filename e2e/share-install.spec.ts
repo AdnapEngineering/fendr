@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { carNumbers } from '../data/car-numbers';
 import { cars } from '../data/cars';
+import { encodeSwipes } from '../src/lib/share';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
@@ -13,7 +15,9 @@ const swipes = [
   ...others.map(({ id }) => ({ car: id, liked: false })),
   ...trucks.map(({ id }) => ({ car: id, liked: true })),
 ];
-const code = swipes.map(({ car, liked }) => (liked ? car : `~${car}`)).join('.');
+const code = encodeSwipes(
+  swipes.map(({ car, liked }) => ({ car: { id: car, number: carNumbers[car]! }, liked }))
+);
 
 async function save(page: Page, list = swipes) {
   await page.goto('/');
@@ -55,7 +59,7 @@ test('results can be shared, and the link lists the cars that fit', async ({ pag
   await button(page, 'Share my results').click();
   await expect(page.getByText('Link copied.')).toBeVisible();
   const url = await page.title();
-  expect(url).toBe(`${new URL(page.url()).origin}/shared#${code}`);
+  expect(url).toBe(`${new URL(page.url()).origin}/s#${code}`);
 
   // A friend, with nothing of their own.
   await page.evaluate(() => localStorage.clear());
@@ -71,7 +75,7 @@ test('results can be shared, and the link lists the cars that fit', async ({ pag
 
 test('a link can be continued, but asks before replacing swipes', async ({ page }) => {
   await save(page, swipes.slice(0, 2));
-  await page.goto(`/shared#${code}`);
+  await page.goto(`/s#${code}`);
   await button(page, 'These are mine: continue').click();
   await button(page, 'Replace my 2 swipes').click();
   await expect(heading(page, 'Your kind of car')).toBeInViewport();
@@ -80,7 +84,7 @@ test('a link can be continued, but asks before replacing swipes', async ({ page 
 });
 
 test('a broken link says so', async ({ page }) => {
-  await page.goto('/shared#not a link');
+  await page.goto('/s#not a link');
   await expect(heading(page, 'This link doesn’t work')).toBeVisible();
 });
 
@@ -145,7 +149,7 @@ test.describe('installing on an iPhone', () => {
     await button(page, 'Bring them over').click();
     await expect(page.getByRole('alert')).toContainText('isn’t a Fendr results link');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.getByLabel('Your link').fill(`https://example.com/shared#${code}`);
+    await page.getByLabel('Your link').fill(`https://example.com/s#${code}`);
     await button(page, 'Bring them over').click();
     await expect(heading(page, 'Your kind of car')).toBeVisible();
     await expect(card(page)).toHaveCount(0);

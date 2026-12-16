@@ -1,7 +1,7 @@
 import { useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { Link, useLocation } from 'wouter';
 import type { Car } from '../lib/catalog';
-import { decodeSwipes, type SharedSwipe } from '../lib/share';
+import { decodeSwipes } from '../lib/share';
 import type { SwipeState, SwipeStore } from '../lib/swipes';
 import { button, heading } from './buttons';
 import { ResultsView } from './Results';
@@ -19,13 +19,6 @@ function onHash(listener: () => void) {
   return () => window.removeEventListener('hashchange', listener);
 }
 
-/** The cars in a link that are still in the deck, or null if there is nothing to show. */
-function readLink(text: string, cars: Car[]): SharedSwipe[] | null {
-  const known = new Set(cars.map(car => car.id));
-  const swipes = decodeSwipes(text)?.filter(({ car }) => known.has(car));
-  return swipes?.length ? swipes : null;
-}
-
 /** Results that came in a link: a friend's, or someone's own on another phone. */
 export function SharedScreen({
   cars,
@@ -39,7 +32,7 @@ export function SharedScreen({
   const hash = useSyncExternalStore(onHash, () => window.location.hash);
   const [, go] = useLocation();
   const [sure, setSure] = useState(false);
-  const swipes = useMemo(() => readLink(hash, cars), [hash, cars]);
+  const swipes = useMemo(() => decodeSwipes(hash, cars), [hash, cars]);
   const answers = useMemo(
     () => withCars(swipes ?? [], new Map(cars.map(car => [car.id, car]))),
     [swipes, cars]
@@ -93,7 +86,7 @@ export function RestoreScreen({ cars, store }: { cars: Car[]; store: SwipeStore 
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const swipes = readLink(String(new FormData(event.currentTarget).get('link')), cars);
+    const swipes = decodeSwipes(String(new FormData(event.currentTarget).get('link')), cars);
     if (!swipes) return setWrong(true);
     store.replace(swipes);
     go('/');

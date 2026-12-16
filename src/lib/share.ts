@@ -1,33 +1,60 @@
+import type { Car } from './catalog';
+import type { Answer } from './taste';
+
 /** One swipe, as a link carries it. */
 export type SharedSwipe = { car: string; liked: boolean };
+type NumberedCar = Pick<Car, 'id' | 'number'>;
 
-/** More than the deck will ever hold. Stops a made-up link from filling the phone. */
-const MOST = 500;
-const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** The characters that mean the same in every part of a web address. */
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+/** Two letters make 4096 values: this many cars, each liked or passed. */
+export const MOST_NUMBERS = LETTERS.length ** 2 / 2;
+
+/** Not "-" or "_" at the end of a link: some apps leave those out when they make it tappable. */
+const LAST_LETTERS = LETTERS.length - 2;
+
+/** A letter worked out from all the others, so that a link with a part missing is noticed. */
+function checkLetter(code: string): string {
+  let sum = 7;
+  for (const letter of code) sum = (sum * 33 + LETTERS.indexOf(letter) + 1) % LAST_LETTERS;
+  return LETTERS[sum]!;
+}
 
 /**
- * The swipes as text for a link: car ids in order, with "~" before a pass. Order matters, because
- * the results depend on when a pattern first showed.
+ * The swipes as text for a link: two letters for each, in order, then a check letter. Order matters,
+ * because the results depend on when a pattern first showed.
  */
-export const encodeSwipes = (swipes: SharedSwipe[]): string =>
-  swipes.map(({ car, liked }) => (liked ? car : `~${car}`)).join('.');
+export function encodeSwipes(swipes: { car: NumberedCar; liked: boolean }[]): string {
+  const code = swipes
+    .map(({ car, liked }) => {
+      const value = car.number * 2 + Number(liked);
+      return LETTERS[Math.floor(value / LETTERS.length)]! + LETTERS[value % LETTERS.length]!;
+    })
+    .join('');
+  return code + checkLetter(code);
+}
 
-/** The swipes in a link or in the part after its "#", or null if it holds none. */
-export function decodeSwipes(text: string): SharedSwipe[] | null {
-  const code = text.trim().split('#').at(-1)!;
+/**
+ * The swipes in a link, or in the part after its "#". Null if the link is damaged or has no swipes.
+ * Cars that have left the deck are skipped.
+ */
+export function decodeSwipes(text: string, cars: NumberedCar[]): SharedSwipe[] | null {
+  const all = text.trim().split('#').at(-1)!;
+  const code = all.slice(0, -1);
+  if (!/^([\w-]{2})+$/.test(code) || checkLetter(code) !== all.at(-1)) return null;
+  const byNumber = new Map(cars.map(car => [car.number, car.id]));
   const swipes = new Map<string, SharedSwipe>();
-  for (const part of code.split('.').slice(0, MOST)) {
-    const liked = !part.startsWith('~');
-    const car = liked ? part : part.slice(1);
-    if (!ID.test(car)) return null;
-    if (!swipes.has(car)) swipes.set(car, { car, liked });
+  for (let i = 0; i < code.length; i += 2) {
+    const value = LETTERS.indexOf(code[i]!) * LETTERS.length + LETTERS.indexOf(code[i + 1]!);
+    const car = byNumber.get(Math.floor(value / 2));
+    if (car && !swipes.has(car)) swipes.set(car, { car, liked: value % 2 === 1 });
   }
-  return [...swipes.values()];
+  return swipes.size ? [...swipes.values()] : null;
 }
 
 /** A link to these results. Browsers never send the part after "#", so no server sees the swipes. */
-export const shareLink = (swipes: SharedSwipe[]): string =>
-  `${window.location.origin}/shared#${encodeSwipes(swipes)}`;
+export const shareLink = (answers: Answer<Car>[]): string =>
+  `${window.location.origin}/s#${encodeSwipes(answers)}`;
 
 /**
  * Opens the phone's share sheet, or copies the link where there is none. Says what happened, so

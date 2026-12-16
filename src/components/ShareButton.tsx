@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { share, shareLink, type SharedSwipe } from '../lib/share';
+import type { Car } from '../lib/catalog';
+import { share, shareLink } from '../lib/share';
+import type { Answer } from '../lib/taste';
 import { button } from './buttons';
 
 /** Sends a link with the results in it, or copies it where there is no share sheet. */
-export function ShareButton({ swipes }: { swipes: SharedSwipe[] }) {
+export function ShareButton({ answers }: { answers: Answer<Car>[] }) {
   const [done, setDone] = useState<'shared' | 'copied' | 'failed'>();
-  const url = shareLink(swipes);
+  const url = shareLink(answers);
   return (
     <>
       <button
