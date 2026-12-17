@@ -70,14 +70,30 @@ test('results can be shared, and the link lists the cars that fit', async ({ pag
   await page.getByRole('button', { name: /^Show all \d+ trucks$/ }).click();
   await expect(page.getByText('GMC Sierra 1500')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expect(page).toHaveTitle('Shared results | Fendr');
   await page.getByRole('link', { name: 'Find my kind of car' }).click();
   await expect(page.getByTestId('top-card')).toBeVisible();
+  // A new page is named and takes focus, as it would if the browser had loaded it.
+  await expect(page).toHaveTitle('Fendr: find your kind of car');
+  await expect(page.locator('main')).toBeFocused();
 });
 
 test('a link can be continued, but asks before replacing swipes', async ({ page }) => {
   await save(page, swipes.slice(0, 2));
   await page.goto(`/s#${code}`);
   await button(page, 'These are mine: continue').click();
+  // A yes to one link is not a yes to the next one in the same tab.
+  const other = encodeSwipes(
+    swipes
+      .slice(0, 3)
+      .map(({ car }) => ({ car: { id: car, number: carNumbers[car]! }, liked: true }))
+  );
+  await page.evaluate(hash => void (location.hash = hash), other);
+  await expect(button(page, 'These are mine: continue')).toBeVisible();
+  await page.evaluate(hash => void (location.hash = hash), code);
+  // Nor is a double tap.
+  await button(page, 'These are mine: continue').dblclick();
+  await page.waitForTimeout(600);
   await button(page, 'Replace my 2 swipes').click();
   await expect(heading(page, 'Your kind of car')).toBeInViewport();
   await page.reload();
@@ -140,6 +156,15 @@ test.describe('installing on an iPhone', () => {
     await expect(card(page)).toHaveCount(0);
     await button(page, 'Install').click();
     await expect(card(page)).toBeInViewport();
+  });
+
+  test('is not offered to someone who liked nothing', async ({ page }) => {
+    await save(
+      page,
+      cars.slice(0, 20).map(({ id }) => ({ car: id, liked: false }))
+    );
+    await expect(heading(page, 'Nothing yet')).toBeVisible();
+    await expect(button(page, 'Install')).toHaveCount(0);
   });
 
   test('the installed app starts by taking in a link', async ({ page }) => {

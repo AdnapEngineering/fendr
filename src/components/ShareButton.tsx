@@ -22,13 +22,14 @@ export function ShareButton({ answers }: { answers: Answer<Car>[] }) {
       </button>
       <p
         aria-live="polite"
-        className={done === 'copied' ? 'basis-full text-center font-semibold' : 'sr-only'}
+        className={done && done !== 'shared' ? 'basis-full text-center font-semibold' : 'sr-only'}
       >
         {done === 'copied' && 'Link copied.'}
+        {done === 'failed' && 'Copying didn’t work. Here is the link.'}
       </p>
       {done === 'failed' && (
         <label className="basis-full block text-sm">
-          Copy this link:
+          Your link
           <input
             readOnly
             value={url}

@@ -5,6 +5,7 @@ import { moreThatFit, results, type Answer, type StyleResult } from '../lib/tast
 import { button, heading } from './buttons';
 import { CarDetails } from './CarDetails';
 import { CarPhoto } from './CarPhoto';
+import { ConfirmButton } from './ConfirmButton';
 import { InstallCard } from './InstallCard';
 import { ShareButton } from './ShareButton';
 import { PassSign } from './signs';
@@ -44,7 +45,7 @@ function ResultCar({ car, reason }: { car: Car; reason?: string }) {
   return (
     <li className="relative text-sm leading-snug">
       <div className="relative mb-2 aspect-[25/12] overflow-hidden rounded-md bg-slate">
-        <CarPhoto car={car} className="absolute inset-0 size-full object-cover" />
+        <CarPhoto car={car} loading="lazy" className="absolute inset-0 size-full object-cover" />
       </div>
       <h4 className="text-base leading-tight font-bold">
         {/* Reaches over the whole tile, photo included. */}
@@ -271,7 +272,6 @@ export function Results({
   onContinue: () => void;
   onStartOver: () => void;
 }) {
-  const [sure, setSure] = useState(false);
   const canShare = answers.some(({ liked }) => liked);
   return (
     <ResultsView
@@ -292,13 +292,12 @@ export function Results({
       }
     >
       {/* Apart from the others, because it erases everything. */}
-      <button
-        type="button"
-        onClick={() => (sure ? onStartOver() : setSure(true))}
+      <ConfirmButton
+        label="Start over"
+        question="Erase my swipes and start over"
+        onConfirm={onStartOver}
         className={`${button} w-full`}
-      >
-        {sure ? 'Erase my swipes and start over' : 'Start over'}
-      </button>
+      />
     </ResultsView>
   );
 }

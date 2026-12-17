@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application",
+    // Not "single-page-application": that answers a missing photo or script with the home page, and
+    // phones would keep it. Each page has its own file instead; see build/pages-plugin.ts.
+    "not_found_handling": "404-page",
   },
 }

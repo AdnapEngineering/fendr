@@ -91,11 +91,11 @@ export const CarCard = memo(function CarCard({
             <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
             <Fact label="Runs on" value={fuelLabel(car.fuels)} />
           </dl>
-          <Answer side={1} className="answer-like justify-start bg-go text-white">
+          <Answer side={1} className="answer-like bg-go text-white">
             <LikeSign className="size-18 short:size-14" />
             Like
           </Answer>
-          <Answer side={-1} className="answer-pass justify-end bg-caution text-asphalt">
+          <Answer side={-1} className="answer-pass bg-caution text-asphalt">
             <PassSign className="size-13 short:size-11" />
             Pass
           </Answer>
@@ -117,7 +117,7 @@ function Answer({
 }) {
   return (
     <div
-      className={`answer absolute inset-0 z-10 flex items-center gap-5 px-9 text-5xl leading-none font-extrabold tracking-tight ${className}`}
+      className={`answer absolute inset-0 z-10 flex items-center justify-center gap-5 text-5xl leading-none font-extrabold tracking-tight ${className}`}
       style={{ '--side': side } as CSSProperties}
       aria-hidden="true"
     >

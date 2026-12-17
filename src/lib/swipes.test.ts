@@ -84,6 +84,23 @@ describe('swipe store', () => {
     expect(store.get().problem).toBe('blocked');
   });
 
+  it('loses nothing while storage is full, and saves it all once there is room', () => {
+    const storage = memoryStorage();
+    const save = storage.setItem;
+    const store = createSwipeStore(() => storage);
+    store.record('ford-bronco', true);
+    storage.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+    store.record('kia-carnival', false);
+    store.record('mazda-3', true);
+    expect(answers(store).map(([car]) => car)).toEqual(['ford-bronco', 'kia-carnival', 'mazda-3']);
+    storage.setItem = save;
+    store.record('kia-soul', true);
+    expect(store.get().problem).toBeNull();
+    expect(answers(createSwipeStore(() => storage))).toHaveLength(4);
+  });
+
   it('tells listeners about changes, including ones from another tab', () => {
     const storage = memoryStorage();
     const store = createSwipeStore(() => storage);
