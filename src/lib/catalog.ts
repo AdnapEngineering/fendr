@@ -123,7 +123,7 @@ export type Car = CatalogCar & {
 
 /**
  * Checks the hand-written cars and joins each to its photo credit. Throws one error listing
- * every problem, so a bad catalog never reaches the database.
+ * every problem, so a bad catalog stops the build.
  */
 export function buildCatalog(cars: unknown[], photos: Record<string, unknown>): CatalogCar[] {
   const problems: string[] = [];
