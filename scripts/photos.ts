@@ -68,7 +68,7 @@ async function compress(original: Buffer) {
 /**
  * Downloads each car's Commons photo as a resized AVIF and returns the credit for every car.
  * Cars already downloaded keep their file and credit. Unlike a decorative image, a missing photo
- * leaves a blank card, so any failure throws, after the other cars have been tried.
+ * leaves a blank card, so every failure is reported, after the other cars have been tried.
  */
 export async function buildPhotos(
   cars: Car[],

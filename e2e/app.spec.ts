@@ -570,7 +570,7 @@ test('on a phone the buttons lie on the sign, clear of its text, and are easy to
 test('large text keeps the buttons on the sign and the heading clear of it', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/');
-  await page.addStyleTag({ content: 'html { font-size: 130% }' });
+  await page.evaluate(() => void (document.documentElement.style.fontSize = '130%'));
   const sign = (await topCard(page).locator('.guide-sign').boundingBox())!;
   for (const name of ['Pass', 'Undo', 'Like']) {
     const { box, over } = await button(page, name).evaluate(element => ({
@@ -668,6 +668,19 @@ test('link previews point at a picture that exists', async ({ page, request }) =
   expect(image.startsWith(site)).toBe(true);
   const picture = await request.get(new URL(image).pathname);
   expect(picture.headers()['content-type']).toBe('image/png');
+});
+
+test('runs under the security headers of the live site', async ({ page }) => {
+  const refused: string[] = [];
+  page.on('console', message => {
+    if (/Content.Security.Policy/i.test(message.text())) refused.push(message.text());
+  });
+  const response = (await page.goto('/'))!;
+  expect(response.headers()['content-security-policy']).toContain("default-src 'self'");
+  await expect(topCard(page)).toBeVisible();
+  await page.goto('/cars');
+  await expect(page.getByRole('img').first()).toBeVisible();
+  expect(refused).toEqual([]);
 });
 
 test('can be installed', async ({ page, request }) => {

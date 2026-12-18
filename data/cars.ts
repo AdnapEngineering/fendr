@@ -1,6 +1,6 @@
 import type { CarInput } from '../src/lib/catalog';
 
-// Written by hand. Prices are rough starting prices when new. After changing a photoFile, run
+// Written by hand. Prices are rough starting prices: today's, or when new for a car no longer sold. After changing a photoFile, run
 // `npm run photos` to download it and record its credit.
 export const cars: CarInput[] = [
   {
