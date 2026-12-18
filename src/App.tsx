@@ -64,6 +64,9 @@ export function App() {
   const [onCars] = useRoute('/cars');
   const [onDeck] = useRoute('/');
   const [onShared] = useRoute('/s');
+  const [onTest] = useRoute('/test');
+  // Someone testing goes back to the test, not to their own deck.
+  const [deck, setDeck] = useState('/');
   const [atResults, setAtResults] = useState(false);
   // The results spread out on a computer, and the header goes with them.
   const width = onCars
@@ -95,7 +98,11 @@ export function App() {
             </Link>
           )}
           {/* Always here: the licenses ask for credit, and the cards no longer have any. */}
-          <Link href={onCars ? '/' : '/cars'} className={headerLink}>
+          <Link
+            href={onCars ? deck : '/cars'}
+            onClick={() => !onCars && setDeck(onTest ? '/test' : '/')}
+            className={headerLink}
+          >
             {onCars ? 'Back to swiping' : canRestore ? 'Credits' : 'Photo credits'}
           </Link>
         </nav>

@@ -261,6 +261,12 @@ test('testers rate a mixed round before their results, apart from their own swip
   await expect(heading(page, 'Your kind of car')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await button(page, 'Show me the cars').click();
+  await expect(page.locator('main')).toBeFocused();
+  // Looking at the credits leads back here, not to their own deck.
+  await page.getByRole('link', { name: 'Photo credits' }).click();
+  await page.getByRole('link', { name: 'Back to swiping' }).click();
+  await expect(page).toHaveURL(/\/test$/);
+  await button(page, 'Show me the cars').click();
 
   await button(page, 'Like').click();
   await expect(page.getByText(/^Car 2 of \d+, then your results$/)).toBeVisible();
@@ -269,6 +275,19 @@ test('testers rate a mixed round before their results, apart from their own swip
   await button(page, 'Undo').click();
   await expect(page.getByText(/^Car 1 of \d+, then your results$/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  // The round is the one that was saved, whatever this version would deal. This one lost a car.
+  const total = await page.evaluate(() => {
+    const round = JSON.parse(localStorage.getItem('fendr:test-round')!);
+    round.cars.push('a-car-we-removed');
+    localStorage.setItem('fendr:test-round', JSON.stringify(round));
+    return round.cars.length - 1;
+  });
+  await page.reload();
+  await button(page, 'Show me the cars').click();
+  await expect(page.getByText(`Car 1 of ${total}, then your results`)).toBeVisible();
+  const tab = await page.context().newPage();
+  await tab.goto('/test');
+  await expect(heading(tab, 'Thanks. One more round.')).toBeVisible();
   for (let n = 0; n < 25 && (await page.getByTestId('top-card').count()); n++) {
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(50);
@@ -280,10 +299,20 @@ test('testers rate a mixed round before their results, apart from their own swip
   expect(await page.title()).toMatch(
     /^Fendr test: result \w+ after \d+ swipes, liked (\d+) of \1 suggestions and 10 of 10 random cars\. http.+\/s#[\w-]+$/
   );
+
+  // Another tab follows along, and starting again there leaves nothing behind.
+  await expect(heading(tab, 'That’s everything')).toBeVisible();
   await page.getByRole('link', { name: 'See my results' }).click();
   await expect(heading(page, 'Their kind of car')).toBeVisible();
 
   // Their own swipes are as they were.
   const own = await page.evaluate(() => JSON.parse(localStorage.getItem('fendr:swipes')!).swipes);
   expect(own).toHaveLength(swipes.length);
+
+  await button(tab, 'Test again').click();
+  await tab.waitForTimeout(600); // Sooner would be a double tap.
+  await button(tab, 'Erase this test and start again').click();
+  await expect(tab.getByTestId('top-card')).toBeVisible();
+  await expect(tab.locator('main')).toBeFocused();
+  expect(await tab.evaluate(() => localStorage.getItem('fendr:test-round'))).toBeNull();
 });

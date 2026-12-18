@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
-import { outcome, outcomeText, parseOutcomes, summary, testRound } from './people-test';
+import { outcome, outcomeText, parseOutcomes, parseRound, testRound, totals } from './people-test';
 import { simulate } from './simulate';
 import { favorites, guesses, results } from './taste';
 
@@ -13,8 +13,8 @@ describe('testRound', () => {
     const round = testRound(cars, trucks, 1);
     const suggested = results(cars, trucks).flatMap(({ suggestions }) => suggestions);
     expect([...round.suggested].sort()).toEqual(suggested.map(({ car }) => car.id).sort());
-    expect(round.random.size).toBe(10);
-    const ids = round.cars.map(({ id }) => id);
+    expect(round.random).toHaveLength(10);
+    const ids = round.cars;
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(ids)).toEqual(new Set([...round.suggested, ...round.random]));
     for (const { car } of trucks) expect(ids).not.toContain(car.id);
@@ -36,9 +36,9 @@ describe('testRound', () => {
     const unseen = cars.length - trucks.length;
     const rounds = Array.from({ length: 2000 }, (_, seed) => testRound(cars, trucks, seed * 7919));
     const both = rounds.map(
-      ({ random, suggested }) => [...random].filter(id => suggested.has(id)).length
+      ({ random, suggested }) => random.filter(id => suggested.includes(id)).length
     );
-    const expected = (10 * rounds[0]!.suggested.size) / unseen;
+    const expected = (10 * rounds[0]!.suggested.length) / unseen;
     expect(both.reduce((a, b) => a + b, 0) / rounds.length).toBeCloseTo(expected, 0);
   });
 
@@ -46,7 +46,7 @@ describe('testRound', () => {
     const none = simulate(cars, 1, 20, () => 0);
     const round = testRound(cars, none, 1);
     expect(round.cars).toEqual([]);
-    expect(outcome(none, round, [])).toEqual({
+    expect(outcome(round, [])).toEqual({
       kind: 'none',
       swipes: 20,
       suggestions: { liked: 0, of: 0 },
@@ -57,9 +57,11 @@ describe('testRound', () => {
 
 describe('outcomes', () => {
   const round = {
-    cars: [],
-    suggested: new Set(['a', 'b', 'c']),
-    random: new Set(['c', 'd']),
+    kind: 'body' as const,
+    swipes: 20,
+    cars: ['a', 'b', 'c', 'd'],
+    suggested: ['a', 'b', 'c'],
+    random: ['c', 'd'],
   };
   const ratings = [
     { car: 'a', liked: true },
@@ -67,7 +69,7 @@ describe('outcomes', () => {
     { car: 'c', liked: true },
     { car: 'd', liked: false },
   ];
-  const one = outcome(trucks, round, ratings);
+  const one = outcome(round, ratings);
 
   it('count a car that was both suggested and random for both', () => {
     expect(one).toEqual({
@@ -78,19 +80,45 @@ describe('outcomes', () => {
     });
   });
 
-  it('can be read back from messages, even with a line wrapped', () => {
-    const none = { ...one, kind: 'none' as const };
-    const text = `Ana:\n${outcomeText(one)} https://x/s#abc\n\n> ${outcomeText(none).replace('and', '\n and')}`;
-    expect(parseOutcomes(text)).toEqual([one, none]);
-    expect(parseOutcomes('Fendr test: nothing here')).toEqual([]);
+  it('leave out a car that was never rated, because it left the catalog', () => {
+    expect(outcome(round, ratings.slice(1)).suggestions).toEqual({ liked: 1, of: 2 });
+  });
+
+  const line = (from: typeof one, link: string) => `${outcomeText(from)} https://x/s#${link}`;
+  const none = { ...one, kind: 'none' as const };
+
+  it('can be read back from messages, even quoted and with lines wrapped', () => {
+    const wrapped = line(none, 'b').replace('and', '\n> and').replace(' https', '\n> > https');
+    expect(parseOutcomes(`Ana:\n${line(one, 'a')}\n\n> ${wrapped}`)).toEqual({
+      outcomes: [one, none],
+      unread: 0,
+    });
+  });
+
+  it('count once when a reply quotes them, but twice from two people', () => {
+    const twice = `${line(one, 'a')}\n> ${line(one, 'a')}\n${line(one, 'c')}`;
+    expect(parseOutcomes(twice).outcomes).toEqual([one, one]);
+  });
+
+  it('say when one could not be read', () => {
+    expect(parseOutcomes(`Fendr test: cut off\n${line(one, 'a')}`)).toEqual({
+      outcomes: [one],
+      unread: 1,
+    });
   });
 
   it('add up', () => {
-    expect(summary([one, one, { ...one, kind: 'none' }])).toEqual({
+    expect(totals([one, one, none])).toEqual({
       people: 3,
-      kinds: { body: 2, trait: 0, price: 0, none: 1 },
       suggestions: { liked: 6, of: 9 },
       random: { liked: 3, of: 6 },
     });
+  });
+
+  it('come from a round that survives being saved, and nothing else does', () => {
+    expect(parseRound(JSON.stringify(round))).toEqual(round);
+    for (const text of [null, '', '{}', '[]', '{"cars":[]}']) {
+      expect(parseRound(text)).toBeUndefined();
+    }
   });
 });
