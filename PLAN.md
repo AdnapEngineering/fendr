@@ -33,7 +33,7 @@
       Done when: browser tests swipe each way, undo works, and a reload keeps progress
 - [ ] M3 First taste engine and simple results, with about 60 cars, tried on 3-5 people
 
-  State (2026-12-17): built and tried on people. Testers often reached "No clear pattern yet", several times in a row, because their taste crossed body styles. Results can now name a trait or a price (PR after #23). Still open: the deck narrows only by body style, the no-pattern screen still shows no suggestions, and no tester numbers are recorded yet (see "Next, from testing" below).
+  State (2026-12-17): built and tried on people. Testers often reached "No clear pattern yet", several times in a row, because their taste crossed body styles. Results can now name a trait or a price (#25). Still open: the deck narrows only by body style, the no-pattern screen still shows no suggestions, and no tester numbers are recorded yet (see "Next, from testing" below).
 
   How it works:
   - **Narrowing:** the deck starts with every body style, then shows fewer and fewer as likes build up, until most cards come from the user's top 2-3. A few cards from other styles stay in, and one pass never rules out a style.
@@ -61,7 +61,7 @@
 
   Next, from testing (2026-12-17):
   1. [x] Reproduce testers' no-pattern results with simulated trait and price fans (#23)
-  2. [x] Results can name a trait or a price range
+  2. [x] Results can name a trait or a price range (#25)
   3. [ ] Never end on an empty screen: with no pattern, still show the cars they liked and the scorer's best few suggestions, labeled as a guess
   4. [ ] Record each tester's result kind and how many reached "No clear pattern yet" by 20 swipes; add a target for it
   5. [ ] Consider dealing the deck by liked traits too, not only body styles, so trait fans see more of their trait
