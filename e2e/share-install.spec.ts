@@ -314,5 +314,8 @@ test('testers rate a mixed round before their results, apart from their own swip
   await button(tab, 'Erase this test and start again').click();
   await expect(tab.getByTestId('top-card')).toBeVisible();
   await expect(tab.locator('main')).toBeFocused();
+  // Nor does the first tab bring the old test back.
+  await page.goBack();
+  await expect(page.getByTestId('top-card')).toBeVisible();
   expect(await tab.evaluate(() => localStorage.getItem('fendr:test-round'))).toBeNull();
 });

@@ -98,7 +98,7 @@ export function parseOutcomes(text: string): { outcomes: Outcome[]; unread: numb
   // Mail programs wrap long lines, and start each line they quote with ">".
   const flat = text.replace(/^[>\s]+/gm, '').replace(/\s+/g, ' ');
   const found = [...flat.matchAll(LINE)];
-  const once = new Map(found.map((match, i) => [match[7] ? match[0] : i, match]));
+  const once = new Map(found.map((match, i) => [match[7] ? match.slice(1).join() : i, match]));
   return {
     outcomes: [...once.values()].map(match => ({
       kind: match[1] as Outcome['kind'],

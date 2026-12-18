@@ -17,6 +17,12 @@ const road = 'road mt-8 flex-1 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]';
 // Apart from someone's own swipes, so that testing starts fresh and never changes them.
 const swipeStore = createSwipeStore(() => window.localStorage, 'fendr:test-swipes');
 const ratingStore = createSwipeStore(() => window.localStorage, 'fendr:test-ratings');
+// For as long as the app is open, even on its other pages: coming back here with old swipes would
+// bring back a test that another tab has since erased. Both at once, so that they always match.
+window.addEventListener('storage', () => {
+  swipeStore.reload(null);
+  ratingStore.reload(null);
+});
 const ROUND_KEY = 'fendr:test-round';
 const ignore = () => {};
 
@@ -73,12 +79,7 @@ export function TestScreen({ cars }: { cars: Car[] }) {
     setSaved(fresh);
   }, [fresh]);
   useEffect(() => {
-    // Everything at once, whichever part another tab changed, so that the parts always match.
-    const onStorage = () => {
-      swipeStore.reload(null);
-      ratingStore.reload(null);
-      setSaved(readRound());
-    };
+    const onStorage = () => setSaved(readRound());
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);

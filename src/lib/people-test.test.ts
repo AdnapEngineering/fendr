@@ -96,7 +96,7 @@ describe('outcomes', () => {
   });
 
   it('count once when a reply quotes them, but twice from two people', () => {
-    const twice = `${line(one, 'a')}\n> ${line(one, 'a')}\n${line(one, 'c')}`;
+    const twice = `${line(one, 'a')}\n> ${line(one, 'a').replace(/https.*/, '<$&>')}\n${line(one, 'c')}`;
     expect(parseOutcomes(twice).outcomes).toEqual([one, one]);
   });
 
