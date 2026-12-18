@@ -319,3 +319,94 @@ test('testers rate a mixed round before their results, apart from their own swip
   await expect(page.getByTestId('top-card')).toBeVisible();
   expect(await tab.evaluate(() => localStorage.getItem('fendr:test-round'))).toBeNull();
 });
+
+test.describe('the price filter', () => {
+  const names = (page: Page) => page.locator('section').getByRole('listitem').allTextContents();
+
+  test('narrows the suggestions, is remembered, and leaves the taste alone', async ({ page }) => {
+    await save(page);
+    await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'true');
+    await expect(heading(page, 'More that fit, closest first')).toBeVisible();
+    const line = page.getByText('You liked 4 of 4 trucks.');
+    await expect(line).toBeVisible();
+    const liked = trucks.map(car => `${car.make} ${car.model}`);
+
+    await button(page, '$45k to $70k').click();
+    await button(page, 'Over $70k').click();
+    await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'false');
+    const shown = (await names(page)).filter(text => !liked.some(name => text.startsWith(name)));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const text of shown) expect(text).toMatch(/\$45k to \$70k|Over \$70k/);
+    await expect(line).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.reload();
+    await expect(button(page, 'Over $70k')).toHaveAttribute('aria-pressed', 'true');
+    // Someone else's results are not filtered by it, and filtering them changes nothing here.
+    await page.goto(`/s#${code}`);
+    await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'true');
+    await button(page, 'Under $30k').click();
+    // Nor does a choice on one link carry over to the next in the same tab.
+    const other = encodeSwipes(
+      swipes
+        .slice(1)
+        .map(({ car, liked }) => ({ car: { id: car, number: carNumbers[car]! }, liked }))
+    );
+    await page.evaluate(hash => void (location.hash = hash), other);
+    await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'Under $30k')).toHaveAttribute('aria-pressed', 'false');
+    await page.goto('/');
+    await expect(button(page, 'Over $70k')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'Under $30k')).toHaveAttribute('aria-pressed', 'false');
+    await button(page, 'Any price').click();
+    await expect.poll(async () => (await names(page)).join()).toContain('$30k to $45k');
+  });
+
+  test('says so when nothing is at that price', async ({ page }) => {
+    // Every truck under $30k is already liked.
+    const cheap = cars.filter(car => car.body === 'truck' && car.price === 1);
+    const dearer = cars.filter(car => car.body === 'truck' && car.price !== 1).slice(0, 3);
+    await save(page, [
+      ...others.map(({ id }) => ({ car: id, liked: false })),
+      ...[...cheap, ...dearer].map(({ id }) => ({ car: id, liked: true })),
+    ]);
+    await button(page, 'Under $30k').click();
+    await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
+    await expect(heading(page, 'Already liked')).toBeVisible();
+  });
+
+  test('still says so when the other models can’t load', async ({ page }) => {
+    await page.route(/\/models-[^/]*\.js$/, route => route.abort());
+    await save(page);
+    await button(page, 'Over $70k').click();
+    await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
+  });
+
+  test('is not mentioned where there is nothing to filter', async ({ page }) => {
+    await save(
+      page,
+      cars.slice(0, 20).map(({ id }) => ({ car: id, liked: false }))
+    );
+    await page.evaluate(() => localStorage.setItem('fendr:prices', '[1]'));
+    await page.reload();
+    await expect(heading(page, 'Nothing yet')).toBeVisible();
+    await page.waitForTimeout(500); // The models load first.
+    await expect(page.getByText(/cars? fits?$/)).toHaveCount(0);
+  });
+
+  test('works on a guess too, and never hides itself', async ({ page }) => {
+    const styles = new Set<string>();
+    const mixed = cars.filter(car => !styles.has(car.body) && styles.add(car.body));
+    const rest = cars.filter(car => !mixed.includes(car)).slice(0, 10);
+    await save(
+      page,
+      [...mixed, ...rest].map(({ id }, i) => ({ car: id, liked: i % 2 === 0 }))
+    );
+    await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+    await button(page, 'Over $70k').click();
+    await expect(page.getByText('Nothing to guess at that price.')).toBeVisible();
+    await button(page, 'Over $70k').click();
+    const guess = page.locator('section', { has: heading(page, 'Our best guess so far') });
+    await expect(guess.getByRole('listitem')).toHaveCount(4);
+  });
+});

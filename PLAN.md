@@ -71,7 +71,7 @@
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
 - [ ] M5 Full deck: about 150 cars, 10-12 per body style where the US market allows, with every major brand represented
       Done when: every photo and tag has been reviewed on one page, and a test fails if a major brand sells a main body style (compact SUV, large SUV, truck, sedan) and has no car of it in the deck. It works from the full model list, and any exception is written down with a reason.
-- [ ] M6 Filters and garage. Done early: car details, share links, link previews, the install offer, and carrying swipes to the installed iPhone app by pasting a link
+- [ ] M6 Filters and garage. Done early: a price filter on the results, car details, share links, link previews, the install offer, and carrying swipes to the installed iPhone app by pasting a link
       Done when: swipes survive installing on a real iPhone, airplane mode works on a real phone, and axe finds no violations
 
 ## Decisions
@@ -81,6 +81,7 @@
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
 - The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
 - A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: no way to take one back. Each car is a permanent number in `data/car-numbers.ts`, two letters in the link, so 20 swipes make a link of about 85 characters
+- Price is filtered in the results, never in the deck, because only 11 of the 61 deck cars start under $30k, too few to learn a taste from; trade-off: people still swipe on cars they would not pay for. It changes what is suggested, not the taste, and `/test` scores unfiltered suggestions
 - Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
 - Cards show three facts: years, price and what it runs on. Seats are in the details, because more on the card slows the swiping; no transmission, because nearly every car would say automatic
 - A car still sold lists only the fuels it can be bought new with today, because people read it as a choice they have
