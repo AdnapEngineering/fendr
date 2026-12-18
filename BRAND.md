@@ -61,3 +61,10 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 - **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "Photo credits".
 - **What next:** "Keep swiping" and "Share results" side by side at the start of the road, right under the sign, so nobody scrolls past the cars to find them. "Start over" is alone at the very end, because it erases everything. No undo: the deck has one.
 - **No pattern yet:** no sign. Say so plainly and offer "Keep swiping".
+
+## On a computer
+
+- **Beside the deck**, from 1024px wide: "About Fendr" on the left and "Made for your phone", with a QR code, on the right. Both are guide signs, so they read the same on the sky and the road. Never on a phone, where the card needs the room.
+- **Results** spread out to four cars a row, with the "More that fit" list in two columns. The sign, the buttons, the install offer and "Start over" stay the width of the deck. "About Fendr" waits after the last section.
+- **With a mouse**, Pass and Like show the arrow key that does the same.
+- The QR code is `public/qr.svg`. Run `npm run qr` if the address changes.

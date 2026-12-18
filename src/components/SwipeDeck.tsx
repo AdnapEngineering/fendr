@@ -7,6 +7,16 @@ import { LikeSign, PassSign } from './signs';
 
 type Move = { car: Car; liked: boolean };
 
+/** The arrow key that does the same, beside a button's name, for someone with a mouse. */
+const Key = ({ children }: { children: string }) => (
+  <kbd
+    aria-hidden="true"
+    className="ml-1.5 hidden rounded border border-white/50 px-1.5 font-sans text-sm leading-tight sm:pointer-fine:inline-block"
+  >
+    {children}
+  </kbd>
+);
+
 /** Milliseconds for a swiped card to leave the page. */
 const AFTER_SWIPE = 300;
 
@@ -145,12 +155,16 @@ export function SwipeDeck({
               <button
                 type="button"
                 onClick={() => swipe(false)}
+                aria-keyshortcuts="ArrowLeft"
                 className="group mr-6 flex flex-col items-center gap-3 justify-self-end rounded-lg px-1 short:gap-2"
               >
                 <span className="m-2.5 transition-transform group-active:scale-90 short:m-2 phone:m-1">
                   <PassSign className="size-13 short:size-11 phone:size-5.5 phone:bg-transparent phone-roomy:size-[28px] phone:text-caution" />
                 </span>
-                Pass
+                <span>
+                  Pass
+                  <Key>←</Key>
+                </span>
               </button>
               <button
                 type="button"
@@ -166,12 +180,16 @@ export function SwipeDeck({
               <button
                 type="button"
                 onClick={() => swipe(true)}
+                aria-keyshortcuts="ArrowRight"
                 className="group ml-6 flex flex-col items-center gap-2 justify-self-start rounded-lg px-1 short:gap-1"
               >
                 <span className="transition-transform group-active:scale-90">
                   <LikeSign className="size-18 short:size-15 phone:size-7 phone:border-2 phone:bg-transparent phone-roomy:size-[36px]" />
                 </span>
-                Like
+                <span>
+                  Like
+                  <Key>→</Key>
+                </span>
               </button>
             </div>
           </div>

@@ -10,7 +10,10 @@ export function InstallCard() {
   const { way, dismissed } = useInstall();
   if (!way || dismissed) return null;
   return (
-    <div id={INSTALL_CARD} className="mb-10 rounded-sign border-2 border-white/40 p-5">
+    <div
+      id={INSTALL_CARD}
+      className="mb-10 rounded-sign border-2 border-white/40 p-5 lg:max-w-[26rem]"
+    >
       <h2 className="text-xl font-extrabold">Keep Fendr on your phone</h2>
       {way === 'button' && <p className="mt-2">Your likes stay saved, and it works offline.</p>}
       {way === 'steps' && (

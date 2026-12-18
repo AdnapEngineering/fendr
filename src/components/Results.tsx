@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
 import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
 import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
@@ -18,7 +19,7 @@ const share = ({ liked, seen, body }: StyleResult<Car>) =>
 /** A distance sign: places on the left, how many were liked on the right. */
 function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boolean }) {
   return (
-    <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4">
+    <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4 lg:max-w-[26rem]">
       <h2 className="font-semibold">{shared ? 'Cars they liked' : 'Cars you liked'}</h2>
       <dl className="mt-2 grid gap-1">
         {styles.map(({ body, liked }, index) => (
@@ -68,7 +69,8 @@ function ResultCar({ car, reason }: { car: Car; reason?: string }) {
   );
 }
 
-const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6';
+/** Two to a row on a phone, four on a computer. */
+const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-6';
 
 /** Rows to show before "Show all". */
 const FEW = 8;
@@ -79,9 +81,12 @@ function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
   return (
     <>
       <h3 className="mt-6 font-semibold">More that fit, closest first</h3>
-      <ul className="mt-2 divide-y divide-white/20">
+      <ul className="mt-2 divide-y divide-white/20 lg:columns-2 lg:gap-x-10 lg:divide-y-0">
         {models.slice(0, all ? undefined : FEW).map(({ id, make, model, price, lastYear }) => (
-          <li key={id} className="flex items-baseline justify-between gap-3 py-2 leading-tight">
+          <li
+            key={id}
+            className="flex break-inside-avoid items-baseline justify-between gap-3 py-2 leading-tight lg:border-b lg:border-white/20"
+          >
             <span className="font-bold">
               {make} {model}
             </span>
@@ -230,7 +235,7 @@ export function ResultsView({
           liked.length ? 'flex-1 pt-8' : 'pt-10'
         } ${styles.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
-        <div className="mb-10 grid gap-3 empty:hidden">{next}</div>
+        <div className="mb-10 grid gap-3 empty:hidden lg:max-w-[26rem]">{next}</div>
         {styles.map(style => (
           <StyleSection
             key={style.body}
@@ -252,6 +257,8 @@ export function ResultsView({
           </section>
         )}
         {!shared && liked.length > 0 && <InstallCard />}
+        {/* Beside the deck it had room; here it waits at the end. */}
+        {liked.length > 0 && <AboutSign className="mb-10 hidden lg:block lg:max-w-[26rem]" />}
         {children}
       </div>
     </>
@@ -296,7 +303,7 @@ export function Results({
         label="Start over"
         question="Erase my swipes and start over"
         onConfirm={onStartOver}
-        className={`${button} w-full`}
+        className={`${button} w-full lg:max-w-[26rem]`}
       />
     </ResultsView>
   );
