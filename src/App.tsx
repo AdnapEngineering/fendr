@@ -6,6 +6,7 @@ import { INSTALL_CARD } from './components/InstallCard';
 import { Logo } from './components/Logo';
 import { RestoreScreen, SharedScreen } from './components/SharedScreen';
 import { SwipeScreen } from './components/SwipeScreen';
+import { TestScreen } from './components/TestScreen';
 import { install, isApplePhone, isInstalled, reopenInstall, useInstall } from './lib/install';
 import { createSwipeStore } from './lib/swipes';
 
@@ -39,6 +40,7 @@ const TITLES: Record<string, string> = {
   '/cars': 'Photo credits | Fendr',
   '/s': 'Shared results | Fendr',
   '/restore': 'Bring your likes | Fendr',
+  '/test': 'Help test Fendr | Fendr',
 };
 
 /** Does what a browser does for a new page: names it, and moves focus to it. */
@@ -61,7 +63,17 @@ export function App() {
   const state = useSyncExternalStore(store.subscribe, store.get);
   const [onCars] = useRoute('/cars');
   const [onDeck] = useRoute('/');
+  const [onShared] = useRoute('/s');
+  const [onTest] = useRoute('/test');
+  // Someone testing goes back to the test, not to their own deck.
+  const [deck, setDeck] = useState('/');
   const [atResults, setAtResults] = useState(false);
+  // The results spread out on a computer, and the header goes with them.
+  const width = onCars
+    ? 'max-w-3xl'
+    : atResults || onShared
+      ? 'max-w-[26rem] lg:max-w-5xl'
+      : 'max-w-[26rem]';
   // An iPhone gives the installed app its own storage, so it starts empty.
   const canRestore = onDeck && !state.swipes.length && isInstalled() && isApplePhone();
   useEffect(() => {
@@ -73,7 +85,7 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)]">
       <header
-        className={`mx-auto flex w-full items-center justify-between px-4 py-1 short:py-0 ${onCars ? 'max-w-3xl' : 'max-w-[26rem]'}`}
+        className={`mx-auto flex w-full items-center justify-between px-4 py-1 short:py-0 ${width}`}
       >
         <Link href="/" aria-label="Fendr" className="flex min-h-11 items-center rounded">
           <Logo className="h-7" />
@@ -86,7 +98,11 @@ export function App() {
             </Link>
           )}
           {/* Always here: the licenses ask for credit, and the cards no longer have any. */}
-          <Link href={onCars ? '/' : '/cars'} className={headerLink}>
+          <Link
+            href={onCars ? deck : '/cars'}
+            onClick={() => !onCars && setDeck(onTest ? '/test' : '/')}
+            className={headerLink}
+          >
             {onCars ? 'Back to swiping' : canRestore ? 'Credits' : 'Photo credits'}
           </Link>
         </nav>
@@ -100,6 +116,9 @@ export function App() {
         </Route>
         <Route path="/restore">
           <RestoreScreen cars={cars} store={store} />
+        </Route>
+        <Route path="/test">
+          <TestScreen cars={cars} />
         </Route>
         <Route>
           <SwipeScreen cars={cars} state={state} store={store} onResults={setAtResults} />

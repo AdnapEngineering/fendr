@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Car } from '../lib/catalog';
 import { cardsAhead, nextCards } from '../lib/deck';
 import type { Swipe, SwipeState, SwipeStore } from '../lib/swipes';
-import { favoriteStyles, resultsDue, type Answer } from '../lib/taste';
+import { favorites, resultsDue, type Answer } from '../lib/taste';
+import { AboutSign, PhoneSign } from './About';
 import { LaneLine } from './LaneLine';
 import { Results } from './Results';
 import { SwipeDeck } from './SwipeDeck';
@@ -11,6 +12,18 @@ import { SwipeDeck } from './SwipeDeck';
 function photosAhead(): number {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   return connection?.saveData ? 1 : 5;
+}
+
+/** Says why swipes are not being saved, if they are not. */
+export function StorageProblem({ problem }: Pick<SwipeState, 'problem'>) {
+  if (!problem) return null;
+  return (
+    <p className="pb-3 text-sm font-semibold">
+      {problem === 'blocked'
+        ? 'Your browser is blocking storage, so your swipes will be lost when you close this page.'
+        : 'Fendr has been updated. Reload this page to get your swipes back.'}
+    </p>
+  );
 }
 
 export function SwipeScreen({
@@ -52,15 +65,9 @@ export function SwipeScreen({
 
   return (
     <main
-      className={`isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4 ${due ? '' : 'sm:min-h-[34rem] phone:before:flex-1'}`}
+      className={`relative isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4 ${worthKeeping ? 'lg:max-w-5xl' : ''} ${due ? '' : 'sm:min-h-[34rem] phone:before:flex-1'}`}
     >
-      {state.problem && (
-        <p className="pb-3 text-sm font-semibold">
-          {state.problem === 'blocked'
-            ? 'Your browser is blocking storage, so your swipes will be lost when you close this page.'
-            : 'Fendr has been updated. Reload this page to get your swipes back.'}
-        </p>
-      )}
+      <StorageProblem problem={state.problem} />
       {!due && (
         // Sits in the gap beside the card's tab.
         <h1 className="-mb-9 flex h-9 w-[calc(100%-11rem)] items-center text-[0.9375rem] leading-none font-extrabold tracking-tight min-[360px]:text-lg min-[360px]:leading-none phone:text-[min(1.125rem,4.4vw)] phone:leading-none">
@@ -85,7 +92,7 @@ export function SwipeScreen({
             total={cars.length}
             body={cards[0]?.body}
             resumed={state.resumedAt !== null}
-            onResults={favoriteStyles(answers).length > 0 ? () => store.showResults() : undefined}
+            onResults={favorites(answers).length > 0 ? () => store.showResults() : undefined}
           />
         }
         finished={() => (
@@ -101,6 +108,17 @@ export function SwipeScreen({
           />
         )}
       />
+      {!due && (
+        // Beside the card on a screen wide enough to have room, and after the deck when read aloud.
+        <>
+          <div className="absolute top-0 right-full mr-8 hidden w-60 lg:block xl:mr-12 xl:w-72">
+            <AboutSign />
+          </div>
+          <div className="absolute top-0 left-full ml-8 hidden w-60 lg:block xl:ml-12">
+            <PhoneSign />
+          </div>
+        </>
+      )}
     </main>
   );
 }

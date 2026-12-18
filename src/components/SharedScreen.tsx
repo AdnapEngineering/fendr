@@ -55,8 +55,10 @@ export function SharedScreen({
   // Taking over a link's swipes erases the ones here, so it asks first if there are any.
   const mine = state.swipes.length;
   return (
-    <main className={page}>
+    <main className={`${page} ${answers.some(({ liked }) => liked) ? 'lg:max-w-5xl' : ''}`}>
       <ResultsView
+        // A price chosen for one link is not a choice for the next.
+        key={hash}
         cars={cars}
         answers={answers}
         shared

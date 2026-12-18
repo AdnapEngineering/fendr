@@ -53,7 +53,7 @@ export default defineConfig({
         skipWaiting: true,
         // Copies of index.html, which it falls back to for every page.
         globIgnores: PAGES.map(page => `${page}.html`),
-        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*'],
+        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*', 'qr.svg'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [

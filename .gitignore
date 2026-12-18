@@ -14,3 +14,5 @@ data/*.db*
 .dev.vars
 .DS_Store
 review-sheet.html
+# what testers sent back; only the totals go in PLAN.md
+testers.txt

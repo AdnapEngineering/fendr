@@ -3,7 +3,7 @@
 ## Goal
 
 - For: anyone with a phone who is curious or starting to shop, with no sign-up
-- Moves: the deck slowly narrows to the few body styles the user likes; after as few swipes as it takes, usually 12-20, the user sees the styles they like, why, up to 10 best matches, and every other model that fits
+- Moves: the deck slowly narrows to the few body styles the user likes; after as few swipes as it takes, usually 12-20, the user sees what they like (body styles, or a look such as "sporty", or a price range), why, up to 10 best matches, and every other model that fits
 - Must not get worse: swiping stays instant, works offline, and suggestions never degrade with more swipes
 
 ## Scope
@@ -33,16 +33,21 @@
       Done when: browser tests swipe each way, undo works, and a reload keeps progress
 - [ ] M3 First taste engine and simple results, with about 60 cars, tried on 3-5 people
 
+  State (2026-12-17): built and tried on people. Testers often reached "No clear pattern yet", several times in a row, because their taste crossed body styles. Results can now name a trait or a price (#25). The no-pattern screen now shows a guess, the deck leans toward liked traits, and `/test` scores the suggestions with people. Still open: no tester numbers are recorded yet, and M3 is done only when they are (see "Next, from testing" below).
+
   How it works:
   - **Narrowing:** the deck starts with every body style, then shows fewer and fewer as likes build up, until most cards come from the user's top 2-3. A few cards from other styles stay in, and one pass never rules out a style.
+  - **Leaning:** within a body style, cars that fit the answers so far come up more often, so someone who likes sporty cars sees more of them in every style.
   - **Steady cards:** the next two cards never change, because the next one is already on screen. Narrowing applies from the third.
   - **Held back:** once a style is leading, its best 2-3 unseen cars are kept for the results.
-  - **As few swipes as possible:** results come as soon as a style is clearly ahead, never before 12 swipes. After 20, show the best answer so far, or say there is no clear pattern yet.
+  - **As few swipes as possible:** results come as soon as a pattern is clearly ahead, never before 12 swipes. After 20, show the best answer so far, or say there is no clear pattern yet and show the four closest cars, labeled as a guess.
+  - **Patterns beyond body style:** a pattern can be 1-3 body styles, 1-2 traits (such as sporty or rugged), or 1-2 neighboring price ranges. The one that clears its bar by the most wins, and the most recent clear one is shown. Traits and prices have a higher bar (2.5 more) only to count, not to compare, because there are more of them for chance to fit; body style isn't favored just because it is checked first. Added after testing with people (2026-12-17).
   - **Full model list:** every mainstream model sold new in the US from 2016 on, whether or not it is in the deck. Each has the same details and traits as a deck car, so both are scored the same way. A photo is optional.
-  - **Results:** the top 2-3 body styles. First the best matches, up to 10 in all, with photos and a reason for each. Then, under each style, every other model that fits, closest first, including ones that were never in the deck. Cars already liked are marked, and passed ones are left out. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
-  - **What fits:** the right body style, then ranked by size, price and traits, so someone who likes compact SUVs gets an order and not a wall of names.
+  - **Results:** the top 1-3 body styles, or 1-2 traits, or 1-2 price ranges. First the best matches, up to 10 in all, with photos and a reason for each. Then, under each group, every other model that fits, closest first, including ones that were never in the deck. Cars already liked are marked, and passed ones are left out. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
+  - **What fits:** the right body style (or trait, or price), then ranked by size, price and traits, so someone who likes compact SUVs gets an order and not a wall of names. A car in two groups, such as one both sporty and sleek, shows only under the first.
+  - **Signs:** a body style gets its silhouette on the sign and in its heading; a trait or a price is words only, because silhouettes are body shapes.
   - **Brands before testing:** nine less typical cars made way for common ones, such as the Toyota RAV4 and Chevrolet Silverado, before trying it on people. They moved to the full model list. The first card of each body style is now a typical one, so the first answer is about the style.
-  - **Scoring:** each swipe can record where the card came from (deck, suggestion or random), so the test with people can be scored.
+  - **The test with people:** send someone `/test`. They swipe as usual, then rate the suggestions mixed with 10 random unseen cars, and see their results only after that, so nothing gives away which is which. It is kept apart from their own swipes, and nothing leaves the phone until they send the answers back as one line of text. `npm run testers` adds up the lines pasted into `testers.txt`, with guesses apart from suggestions that came from a clear pattern. A round is saved when it starts, so a deploy midway doesn't change it.
 
   Done when:
   - A simulated fan likes 90% of cars in their 1-3 styles and 10% of the rest. Averaged over 200 decks of the real catalog, the share of cards from their styles is higher in swipes 11-20 than in 1-10.
@@ -52,12 +57,21 @@
   - Every deck car is in the full list, and a test compares the list with NHTSA's models by make and year, so each one missing is either added or left out with a reason. Exotics, commercial vans and heavy-duty versions are left out.
   - Someone who likes trucks sees every truck in the full list that they did not pass on.
   - People like at least 6 of their 10 suggestions, and more than in 10 random cars mixed in unlabelled.
+  - Simulated people whose taste crosses body styles get results: of 200 each, one-trait fans at least 50% by 20 swipes and 70% by 30; either-of-two-traits fans 40% and 60%; one-price fans 40% and 70%. At least 85% of those results name the trait or price they like, not only a body style that goes with it. Measured 2026-12-17: 57/78%, 47/69%, 50/78%, named right 80-92%.
+  - Random swipers stay at most 10% by 20 swipes with traits and prices counted. Measured: at most 10.0%, at a like rate of 0.5, nearly all of it body-style results that were there before. This limit is at its edge.
+
+  Next, from testing (2026-12-17):
+  1. [x] Reproduce testers' no-pattern results with simulated trait and price fans (#23)
+  2. [x] Results can name a trait or a price range (#25)
+  3. [x] Never end on an empty screen: with no pattern, still show the cars they liked and the scorer's best few suggestions, labeled as a guess
+  4. [ ] Record each tester's result kind and how many reached "No clear pattern yet" by 20 swipes. `/test` and `npm run testers` collect it; it needs 3-5 people. Suggested target: at most 1 in 3 with no clear pattern
+  5. [x] Deal the deck by liked traits too. Measured 2026-12-18 on 1000 simulated fans of one trait: their trait is on 47% of cards in swipes 11-20, up from 40%, and 61% get results by 20 swipes, up from 58%. Random swipers are no more often fooled. Trade-off: about 1.5 points fewer suggestions with their trait, because swiping uses up some of the best ones
 
 - [ ] M4 Like totals: "72% liked this", through a small API and Turso
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
 - [ ] M5 Full deck: about 150 cars, 10-12 per body style where the US market allows, with every major brand represented
       Done when: every photo and tag has been reviewed on one page, and a test fails if a major brand sells a main body style (compact SUV, large SUV, truck, sedan) and has no car of it in the deck. It works from the full model list, and any exception is written down with a reason.
-- [ ] M6 Filters and garage. Done early: car details, share links, link previews, the install offer, and carrying swipes to the installed iPhone app by pasting a link
+- [ ] M6 Filters and garage. Done early: a price filter on the results, car details, share links, link previews, the install offer, and carrying swipes to the installed iPhone app by pasting a link
       Done when: swipes survive installing on a real iPhone, airplane mode works on a real phone, and axe finds no violations
 
 ## Decisions
@@ -67,6 +81,7 @@
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
 - The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
 - A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: no way to take one back. Each car is a permanent number in `data/car-numbers.ts`, two letters in the link, so 20 swipes make a link of about 85 characters
+- Price is filtered in the results, never in the deck, because only 11 of the 61 deck cars start under $30k, too few to learn a taste from; trade-off: people still swipe on cars they would not pay for. It changes what is suggested, not the taste, and `/test` scores unfiltered suggestions
 - Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
 - Cards show three facts: years, price and what it runs on. Seats are in the details, because more on the card slows the swiping; no transmission, because nearly every car would say automatic
 - A car still sold lists only the fuels it can be bought new with today, because people read it as a choice they have
@@ -76,11 +91,12 @@
 - Totals start at a minimum number of votes, because "100% liked this" from one person is misleading
 - Dragging is hand-written, because an animation library was 39% of the JavaScript for one gesture; trade-off: more of our own code, covered by browser tests
 - The first photo loads alone, then three at a time, because loading seven together made the first a second slower on slow 4G
+- A trait or a price can be the result, not only a body style, because testers' tastes crossed body styles; trade-off: more patterns for chance to fit, so they need a higher bar, and trait fans still sometimes get a body style that goes with their trait
 - Photos are AVIF, because they are about half the size of WebP here; trade-off: iPhones need iOS 16.4 or later, which Tailwind already requires
 
 ## Risks
 
-- Hand-written tags may not match real taste: M3 tests this before the catalog grows
+- Hand-written tags may not match real taste: M3 tests this before the catalog grows. Testing showed taste often follows looks or price across body styles, which is why traits and prices now count as patterns; that depends on the traits being tagged well
 - Brand coverage can tilt the deck toward SUVs and sedans, which most brands sell: score each style by its share of likes, not its count
 - People may judge the photo, not the car: front three-quarter, daylight, uncluttered
 - Safari deletes saved data after 7 days of use without a visit, unless the app is installed: the results offer to install, and a results link is a backup

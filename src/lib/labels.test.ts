@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { fuelLabel, nameLines, priceLabel, priceTerm, yearsLabel } from './labels';
+import {
+  fuelLabel,
+  groupLabel,
+  groupPlural,
+  nameLines,
+  priceLabel,
+  priceTerm,
+  yearsLabel,
+} from './labels';
 
 it.each([
   [2021, null, '2021 to now'],
@@ -35,4 +43,13 @@ it.each([
   ['Extraordinarily', ['Extraordinarily']],
 ])('splits %s into %j', (name, lines) => {
   expect(nameLines(name)).toEqual(lines);
+});
+
+it('names a body style, a trait and a price, on a sign and in a sentence', () => {
+  expect(groupLabel({ kind: 'body', value: 'off-road-suv' })).toBe('Off-road SUV');
+  expect(groupPlural({ kind: 'body', value: 'off-road-suv' })).toBe('off-road SUVs');
+  expect(groupLabel({ kind: 'trait', value: 'sporty' })).toBe('Sporty');
+  expect(groupPlural({ kind: 'trait', value: 'sporty' })).toBe('sporty cars');
+  expect(groupLabel({ kind: 'price', value: 1 })).toBe('Under $30k');
+  expect(groupPlural({ kind: 'price', value: 2 })).toBe('cars from $30k to $45k');
 });

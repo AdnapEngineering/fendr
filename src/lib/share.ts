@@ -57,13 +57,17 @@ export const shareLink = (answers: Answer<Car>[]): string =>
   `${window.location.origin}/s#${encodeSwipes(answers)}`;
 
 /**
- * Opens the phone's share sheet, or copies the link where there is none. Says what happened, so
- * that the page can show the link itself if neither worked.
+ * Opens the phone's share sheet, or copies the text or link where there is none. Says what happened, so
+ * that the page can show it if neither worked.
  */
-export async function share(url: string): Promise<'shared' | 'copied' | 'failed'> {
+export async function share(data: {
+  title?: string;
+  url?: string;
+  text?: string;
+}): Promise<'shared' | 'copied' | 'failed'> {
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'My kind of car, from Fendr', url });
+      await navigator.share(data);
       return 'shared';
     } catch (error) {
       // They closed the share sheet.
@@ -71,7 +75,7 @@ export async function share(url: string): Promise<'shared' | 'copied' | 'failed'
     }
   }
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(data.text ?? data.url ?? '');
     return 'copied';
   } catch {
     return 'failed';

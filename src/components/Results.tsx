@@ -1,36 +1,51 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
-import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
-import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
+import { groupLabel, groupPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
+import { atPrices, readPrices, savePrices, type Price } from '../lib/prices';
+import {
+  guesses,
+  moreThatFit,
+  results,
+  type Answer,
+  type Group,
+  type GroupResult,
+} from '../lib/taste';
 import { button, heading } from './buttons';
 import { CarDetails } from './CarDetails';
 import { CarPhoto } from './CarPhoto';
 import { ConfirmButton } from './ConfirmButton';
 import { InstallCard } from './InstallCard';
+import { PriceFilter } from './PriceFilter';
 import { ShareButton } from './ShareButton';
 import { PassSign } from './signs';
 import { Silhouette } from './Silhouette';
 
-/** "5 of 6 off-road SUVs" */
-const share = ({ liked, seen, body }: StyleResult<Car>) =>
-  `${liked.length} of ${seen} ${bodyPlural(body)}`;
+/** "5 of 6 off-road SUVs", "7 of 9 sporty cars" */
+const share = ({ liked, seen, group }: GroupResult<Car>) =>
+  `${liked.length} of ${seen} ${groupPlural(group)}`;
+
+const groupKey = ({ kind, value }: Group) => `${kind}-${value}`;
 
 /** A distance sign: places on the left, how many were liked on the right. */
-function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boolean }) {
+function GroupSign({ groups, shared }: { groups: GroupResult<Car>[]; shared: boolean }) {
   return (
-    <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4">
+    <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4 lg:max-w-[26rem]">
       <h2 className="font-semibold">{shared ? 'Cars they liked' : 'Cars you liked'}</h2>
       <dl className="mt-2 grid gap-1">
-        {styles.map(({ body, liked }, index) => (
+        {groups.map(({ group, liked }, index) => (
           <div
-            key={body}
+            key={groupKey(group)}
             className="flex items-center gap-3 text-xl font-extrabold min-[360px]:text-2xl"
           >
             <dt className="flex items-center gap-3">
-              <span className="arrive" style={{ animationDelay: `${index * 120}ms` }}>
-                <Silhouette body={body} className="mb-1.5 w-12 min-[360px]:w-14" />
-              </span>
-              {BODY_LABELS[body]}
+              {/* Silhouettes are body shapes, so a trait or a price goes without one. */}
+              {group.kind === 'body' && (
+                <span className="arrive" style={{ animationDelay: `${index * 120}ms` }}>
+                  <Silhouette body={group.value} className="mb-1.5 w-12 min-[360px]:w-14" />
+                </span>
+              )}
+              {groupLabel(group)}
             </dt>
             <dd className="ml-auto">{liked.length}</dd>
           </div>
@@ -40,14 +55,23 @@ function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boo
   );
 }
 
-function ResultCar({ car, reason }: { car: Car; reason?: string }) {
+function ResultCar({
+  car,
+  reason,
+  level: Name = 'h4',
+}: {
+  car: Car;
+  reason?: string;
+  /** One below the heading it is under, so that no level is skipped. */
+  level?: 'h3' | 'h4';
+}) {
   const [open, setOpen] = useState(false);
   return (
     <li className="relative text-sm leading-snug">
       <div className="relative mb-2 aspect-[25/12] overflow-hidden rounded-md bg-slate">
         <CarPhoto car={car} loading="lazy" className="absolute inset-0 size-full object-cover" />
       </div>
-      <h4 className="text-base leading-tight font-bold">
+      <Name className="text-base leading-tight font-bold">
         {/* Reaches over the whole tile, photo included. */}
         <button
           type="button"
@@ -57,7 +81,7 @@ function ResultCar({ car, reason }: { car: Car; reason?: string }) {
         >
           {car.make} {car.model}
         </button>
-      </h4>
+      </Name>
       <p>
         {priceLabel(car.price)}
         {car.lastYear !== null && ' when new'}
@@ -68,20 +92,24 @@ function ResultCar({ car, reason }: { car: Car; reason?: string }) {
   );
 }
 
-const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6';
+/** Two to a row on a phone, four on a computer. */
+const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-6';
 
 /** Rows to show before "Show all". */
 const FEW = 8;
 
 /** Models without photos, closest match first. */
-function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
+function MoreModels({ group, models }: { group: Group; models: Model[] }) {
   const [all, setAll] = useState(false);
   return (
     <>
       <h3 className="mt-6 font-semibold">More that fit, closest first</h3>
-      <ul className="mt-2 divide-y divide-white/20">
+      <ul className="mt-2 divide-y divide-white/20 lg:columns-2 lg:gap-x-10 lg:divide-y-0">
         {models.slice(0, all ? undefined : FEW).map(({ id, make, model, price, lastYear }) => (
-          <li key={id} className="flex items-baseline justify-between gap-3 py-2 leading-tight">
+          <li
+            key={id}
+            className="flex break-inside-avoid items-baseline justify-between gap-3 py-2 leading-tight lg:border-b lg:border-white/20"
+          >
             <span className="font-bold">
               {make} {model}
             </span>
@@ -101,28 +129,32 @@ function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
           onClick={() => setAll(!all)}
           className="mt-1 min-h-11 rounded font-semibold underline"
         >
-          {all ? 'Show fewer' : `Show all ${models.length} ${bodyPlural(body)}`}
+          {all ? 'Show fewer' : `Show all ${models.length} ${groupPlural(group)}`}
         </button>
       )}
     </>
   );
 }
 
-function StyleSection({
-  style: { body, suggestions, liked },
+function GroupSection({
+  result: { group, suggestions, shown },
   more,
+  none,
   shared,
 }: {
-  style: StyleResult<Car>;
+  result: GroupResult<Car>;
   more: Model[];
+  /** Nothing in the group is at the chosen prices. */
+  none: boolean;
   shared: boolean;
 }) {
   return (
     <section className="mb-10">
       <h2 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
-        <Silhouette body={body} className="mb-1.5 w-14" />
-        {BODY_LABELS[body]}
+        {group.kind === 'body' && <Silhouette body={group.value} className="mb-1.5 w-14" />}
+        {groupLabel(group)}
       </h2>
+      {none && <p className="mt-3">Nothing more here at that price.</p>}
       {suggestions.length > 0 && (
         <>
           <h3 className="mt-3 font-semibold">
@@ -135,13 +167,17 @@ function StyleSection({
           </ul>
         </>
       )}
-      {more.length > 0 && <MoreModels body={body} models={more} />}
-      <h3 className="mt-6 font-semibold">Already liked</h3>
-      <ul className={grid}>
-        {liked.map(car => (
-          <ResultCar key={car.id} car={car} />
-        ))}
-      </ul>
+      {more.length > 0 && <MoreModels group={group} models={more} />}
+      {shown.length > 0 && (
+        <>
+          <h3 className="mt-6 font-semibold">Already liked</h3>
+          <ul className={grid}>
+            {shown.map(car => (
+              <ResultCar key={car.id} car={car} />
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -150,24 +186,28 @@ function StyleSection({
  * The models outside the deck. They load with the first results and not with the page, so they
  * never slow the first card. Until then, or if they can't load, the results do without them.
  */
-function useModels(): Model[] {
-  const [models, setModels] = useState<Model[]>([]);
+function useModels(): { models: Model[]; settled: boolean } {
+  const [state, setState] = useState<{ models: Model[]; settled: boolean }>({
+    models: [],
+    settled: false,
+  });
   useEffect(() => {
     let wanted = true;
     import('../../data/models').then(
-      loaded => wanted && setModels(loaded.models),
-      () => {}
+      loaded => wanted && setState({ models: loaded.models, settled: true }),
+      () => wanted && setState({ models: [], settled: true })
     );
     return () => {
       wanted = false;
     };
   }, []);
-  return models;
+  return state;
 }
 
 /**
- * What the swipes say so far: the body styles someone likes, with cars to look at next. Without a
- * clear pattern it says so, because a guess would look as sure as a real answer.
+ * What the swipes say so far: the body styles, looks or prices someone likes, with cars to look at
+ * next. Without a clear pattern it says so, and calls the few cars it shows a guess, so that they
+ * never look as sure as a real answer.
  */
 export function ResultsView({
   cars,
@@ -189,24 +229,51 @@ export function ResultsView({
   children?: ReactNode;
 }) {
   const who = shared ? 'They' : 'You';
-  const styles = results(cars, answers);
-  const models = useModels();
+  // Someone else's results start unfiltered, and filtering them is not a choice to remember.
+  const [chosen, setChosen] = useState<Price[]>(() => (shared ? [] : readPrices()));
+  // When the taste itself is a price, another price would only contradict it.
+  const byPrice = results(cars, answers)[0]?.group.kind === 'price';
+  const prices = byPrice ? [] : chosen;
+  // Only what is suggested changes: the taste comes from the swipes.
+  const priced = atPrices(cars, prices);
+  const groups = results(priced, answers);
+  /** Whether a guess is possible at any price. */
+  const canGuess = !groups.length && guesses(cars, answers).length > 0;
+  const canFilter = !byPrice && (groups.length > 0 || canGuess);
+  const guessed = canGuess ? guesses(priced, answers) : [];
+  const { models, settled } = useModels();
+  const everyModel = atPrices([...cars, ...models], prices);
+  const sections = groups.map((result, index) => ({
+    result,
+    more: models.length
+      ? moreThatFit(
+          everyModel,
+          answers,
+          result,
+          groups.slice(0, index).map(({ group }) => group)
+        )
+      : [],
+  }));
+  const showing =
+    guessed.length +
+    sections.reduce((sum, { result, more }) => sum + result.suggestions.length + more.length, 0);
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   return (
     <>
-      {styles.length > 0 ? (
+      {groups.length > 0 ? (
         <>
           <h1 className={heading}>{shared ? 'Their kind of car' : 'Your kind of car'}</h1>
           <p className="mt-3">
-            {who} liked {listed(styles.map(share))}.
+            {who} liked {listed(groups.map(share))}.
           </p>
-          <StyleSign styles={styles} shared={shared} />
+          <GroupSign groups={groups} shared={shared} />
         </>
       ) : liked.length > 0 ? (
         <>
           <h1 className={heading}>No clear pattern yet</h1>
           <p className="mt-3">
-            {who} liked {liked.length} of {answers.length}, but no body style stands out.
+            {who} liked {liked.length} of {answers.length}, but no body style, look or price stands
+            out.
             {!shared && canContinue && ' A few more swipes may settle it.'}
           </p>
         </>
@@ -228,30 +295,63 @@ export function ResultsView({
       <div
         className={`road pb-[max(2rem,env(safe-area-inset-bottom))] ${
           liked.length ? 'flex-1 pt-8' : 'pt-10'
-        } ${styles.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
+        } ${groups.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
-        <div className="mb-10 grid gap-3 empty:hidden">{next}</div>
-        {styles.map(style => (
-          <StyleSection
-            key={style.body}
-            style={style}
+        <div className="mb-10 grid gap-3 empty:hidden lg:max-w-[26rem]">{next}</div>
+        {canFilter && (
+          <PriceFilter
+            prices={prices}
+            onChange={next => {
+              setChosen(next);
+              if (!shared) savePrices(next);
+            }}
+          />
+        )}
+        <p aria-live="polite" className="sr-only">
+          {canFilter &&
+            settled &&
+            prices.length > 0 &&
+            `${showing} ${showing === 1 ? 'car fits' : 'cars fit'}`}
+        </p>
+        {sections.map(({ result, more }) => (
+          <GroupSection
+            key={groupKey(result.group)}
+            result={result}
+            more={more}
+            // Not while the models are loading, because one of them may be at that price.
+            none={prices.length > 0 && settled && !more.length && !result.suggestions.length}
             shared={shared}
-            more={models.length ? moreThatFit([...cars, ...models], answers, style) : []}
           />
         ))}
-        {!styles.length && liked.length > 0 && (
+        {canGuess && (
+          <section className="mb-10">
+            <h2 className="text-xl font-extrabold">Our best guess so far</h2>
+            <p className="mt-1">
+              The closest to what {shared ? 'they' : 'you'} liked, but only a guess.
+            </p>
+            {!guessed.length && <p className="mt-3">Nothing to guess at that price.</p>}
+            <ul className={`${grid} empty:hidden`}>
+              {guessed.map(({ car, traits, like }) => (
+                <ResultCar key={car.id} level="h3" car={car} reason={reasonLabel(traits, like)} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {!groups.length && liked.length > 0 && (
           <section className="mb-10">
             <h2 className="text-xl font-extrabold">
               {shared ? 'The cars they liked' : 'The cars you liked'}
             </h2>
             <ul className={grid}>
               {liked.map(car => (
-                <ResultCar key={car.id} car={car} />
+                <ResultCar key={car.id} level="h3" car={car} />
               ))}
             </ul>
           </section>
         )}
         {!shared && liked.length > 0 && <InstallCard />}
+        {/* Beside the deck it had room; here it waits at the end. */}
+        {liked.length > 0 && <AboutSign className="mb-10 hidden lg:block lg:max-w-[26rem]" />}
         {children}
       </div>
     </>
@@ -296,7 +396,7 @@ export function Results({
         label="Start over"
         question="Erase my swipes and start over"
         onConfirm={onStartOver}
-        className={`${button} w-full`}
+        className={`${button} w-full lg:max-w-[26rem]`}
       />
     </ResultsView>
   );

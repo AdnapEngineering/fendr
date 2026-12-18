@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
-import { BODY_STYLES, FUELS, SIZES, TRAITS, type BodyStyle } from './catalog';
+import { BODY_STYLES, FUELS, SIZES, TRAITS, type BodyStyle, type Trait } from './catalog';
 import { randomFrom } from './random';
 import { simulate } from './simulate';
 import {
-  favoriteStyles,
+  favorites,
+  guesses,
+  sameGroup,
+  type Group,
   LAST_RESULT,
   leadingStyles,
   results,
@@ -31,9 +34,9 @@ const share = (answers: Answer[], loves: BodyStyle[]) =>
 
 /** The swipe at which results first show, or undefined if none do by the last one. */
 const resultAt = (answers: Answer[]) => {
-  if (!favoriteStyles(answers).length) return undefined;
+  if (!favorites(answers).length) return undefined;
   for (let n = 1; n <= answers.length; n++) {
-    if (favoriteStyles(answers.slice(0, n)).length) return n;
+    if (favorites(answers.slice(0, n)).length) return n;
   }
   return undefined;
 };
@@ -53,9 +56,10 @@ describe('a person with a taste', () => {
   it('gets results within 16 swipes half of the time, and the top style right', () => {
     const at = people.map(p => ({ ...p, n: resultAt(p.answers) })).filter(p => p.n);
     expect(at.filter(p => p.n! <= 16).length / DECKS).toBeGreaterThanOrEqual(0.5);
-    const right = at.filter(p =>
-      p.loves.includes(favoriteStyles(p.answers.slice(0, p.n!))[0] as BodyStyle)
-    );
+    const right = at.filter(p => {
+      const [top] = favorites(p.answers.slice(0, p.n!));
+      return top?.kind === 'body' && p.loves.includes(top.value);
+    });
     expect(right.length / at.length).toBeGreaterThanOrEqual(0.95);
   });
 
@@ -64,7 +68,7 @@ describe('a person with a taste', () => {
   });
 
   it('still has unseen cars to be shown in the styles they like', () => {
-    const found = people.filter(p => favoriteStyles(p.answers).length);
+    const found = people.filter(p => favorites(p.answers).length);
     for (const { answers } of found) {
       expect(results(cars, answers)[0]!.suggestions.length).toBeGreaterThanOrEqual(2);
     }
@@ -81,6 +85,111 @@ it.each([0.2, 0.35, 0.5, 0.65])(
     expect(fooled.length / people.length).toBeLessThanOrEqual(0.1);
   }
 );
+
+/**
+ * People who tried the app (2026-12) often reached "No clear pattern yet", more than once, because
+ * their taste crossed body styles. These people like 90% of cars with a trait, or at a price, and
+ * 10% of the rest. Before results could name a trait or a price, about a quarter of trait fans got
+ * a result by 20 swipes. Measured 2026-12-17 with these rules, by 20 and by 30 swipes: one trait
+ * 0.57 and 0.78, either of two traits 0.47 and 0.69, one price 0.50 and 0.78.
+ */
+describe('a person whose taste crosses body styles', () => {
+  const has = (car: TasteCar, trait: Trait) => car.traits.includes(trait);
+  /** Thirty swipes each. The first twenty are the same as a run that stops at twenty. */
+  const play = (likes: (deck: number) => (car: TasteCar) => boolean) =>
+    decks.map(deck => simulate(cars, deck * 977 + 3, 30, car => (likes(deck)(car) ? 0.9 : 0.1)));
+  /** The share of people with a result by this swipe. */
+  const found = (people: Answer[][], by: number) =>
+    people.filter(answers => favorites(answers.slice(0, by)).length).length / people.length;
+  /** Of those with a result at 30 swipes, the share whose top group is one they like. */
+  const right = (people: Answer[][], loves: (deck: number) => Group[]) => {
+    const named = people.map((answers, deck) => ({ top: favorites(answers)[0], deck }));
+    const some = named.filter(({ top }) => top);
+    return (
+      some.filter(({ top, deck }) => loves(deck).some(g => sameGroup(g, top!))).length / some.length
+    );
+  };
+
+  const traitOf = (deck: number): Trait => TRAITS[deck % TRAITS.length]!;
+  const otherTraitOf = (deck: number): Trait => TRAITS[(deck * 5 + 2) % TRAITS.length]!;
+  // Price 4 is left out: no car in the deck has it yet.
+  const priceOf = (deck: number) => (1 + (deck % 3)) as 1 | 2 | 3;
+
+  const traitFans = play(deck => car => has(car, traitOf(deck)));
+  const twoTraitFans = play(deck => car => has(car, traitOf(deck)) || has(car, otherTraitOf(deck)));
+  const priceFans = play(deck => car => car.price === priceOf(deck));
+
+  it('has a taste the deck can show: every trait is on cars of at least five body styles', () => {
+    for (const trait of TRAITS) {
+      const bodies = new Set(cars.filter(car => has(car, trait)).map(car => car.body));
+      expect(bodies.size, trait).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('who likes one trait sees more of it as they swipe', () => {
+    const share = (from: number, to: number) =>
+      average(
+        traitFans.flatMap((answers, deck) =>
+          answers.slice(from, to).map(({ car }) => Number(has(car, traitOf(deck))))
+        )
+      );
+    expect(share(10, 20)).toBeGreaterThan(share(0, 10) * 1.5);
+  });
+
+  it('is shown a guess they mostly like when no pattern shows by 20 swipes', () => {
+    const likes = (car: TasteCar, deck: number) => Number(has(car, traitOf(deck)));
+    const without = traitFans
+      .map((answers, deck) => ({ answers: answers.slice(0, LAST_RESULT), deck }))
+      .filter(({ answers }) => !favorites(answers).length && answers.some(({ liked }) => liked));
+    expect(without.length).toBeGreaterThan(0);
+    const guessed = without.flatMap(({ answers, deck }) => {
+      const found = guesses(cars, answers);
+      expect(found).toHaveLength(4);
+      return found.map(({ car }) => likes(car, deck));
+    });
+    const unseen = without.flatMap(({ answers, deck }) =>
+      cars.filter(car => !answers.some(answer => answer.car === car)).map(car => likes(car, deck))
+    );
+    expect(average(guessed)).toBeGreaterThan(average(unseen) * 1.5);
+  });
+
+  it('who likes one trait gets results by 20 swipes at least half the time', () => {
+    expect(found(traitFans, LAST_RESULT)).toBeGreaterThanOrEqual(0.5);
+    expect(found(traitFans, 30)).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it('who likes either of two traits gets results by 30 swipes most of the time', () => {
+    expect(found(twoTraitFans, LAST_RESULT)).toBeGreaterThanOrEqual(0.4);
+    expect(found(twoTraitFans, 30)).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it('who likes one price range gets results by 30 swipes most of the time', () => {
+    expect(found(priceFans, LAST_RESULT)).toBeGreaterThanOrEqual(0.4);
+    expect(found(priceFans, 30)).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it('is told the trait or price they like, not only a body style that goes with it', () => {
+    const trait = (value: Trait): Group => ({ kind: 'trait', value });
+    expect(right(traitFans, deck => [trait(traitOf(deck))])).toBeGreaterThanOrEqual(0.85);
+    expect(
+      right(twoTraitFans, deck => [trait(traitOf(deck)), trait(otherTraitOf(deck))])
+    ).toBeGreaterThanOrEqual(0.85);
+    expect(
+      right(priceFans, deck => [{ kind: 'price', value: priceOf(deck) }])
+    ).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('gets suggestions with the trait they like, from any body style', () => {
+    const shown = traitFans.flatMap((answers, deck) =>
+      results(cars, answers)
+        .filter(({ group }) => sameGroup(group, { kind: 'trait', value: traitOf(deck) }))
+        .flatMap(({ suggestions }) => suggestions.map(({ car }) => ({ car, deck })))
+    );
+    expect(shown.length).toBeGreaterThan(0);
+    for (const { car, deck } of shown) expect(car.traits).toContain(traitOf(deck));
+    expect(new Set(shown.map(({ car }) => car.body)).size).toBeGreaterThanOrEqual(5);
+  });
+});
 
 describe('a catalog of 150 cars', () => {
   const random = randomFrom(42);
@@ -146,7 +255,12 @@ describe('results', () => {
   it('names the style, its liked cars and only unseen suggestions, with a reason', () => {
     const [style, ...rest] = results(cars, likesTrucks);
     expect(rest).toEqual([]);
-    expect(style).toMatchObject({ body: 'truck', seen: 4, liked: trucks.map(t => t.car) });
+    expect(style).toMatchObject({
+      group: { kind: 'body', value: 'truck' },
+      seen: 4,
+      liked: trucks.map(t => t.car),
+      shown: trucks.map(t => t.car),
+    });
     expect(style!.suggestions.map(s => s.car.id).sort()).toEqual([
       'chevrolet-silverado-1500',
       'nissan-frontier',
@@ -156,10 +270,42 @@ describe('results', () => {
     }
   });
 
+  it('names a look that crosses body styles, and suggests cars with it from any style', () => {
+    const styles = new Set<string>();
+    const sporty = cars.filter(
+      car => car.traits.includes('sporty') && !styles.has(car.body) && styles.add(car.body)
+    );
+    const plain = cars.filter(car => !car.traits.includes('sporty')).filter((_, i) => i % 3 === 0);
+    const look = [
+      ...plain.slice(0, 13).map(car => ({ car, liked: false })),
+      ...sporty.map(car => ({ car, liked: true })),
+    ];
+    const [group, ...rest] = results(cars, look);
+    expect(rest).toEqual([]);
+    expect(group).toMatchObject({ group: { kind: 'trait', value: 'sporty' }, liked: sporty });
+    const suggested = group!.suggestions.map(({ car }) => car);
+    for (const car of suggested) expect(car.traits).toContain('sporty');
+    expect(new Set(suggested.map(car => car.body)).size).toBeGreaterThan(1);
+  });
+
   it('finds nothing in liking everything, passing on everything, or no swipes', () => {
-    expect(favoriteStyles(answer(true, ...others.slice(0, 20)))).toEqual([]);
-    expect(favoriteStyles(answer(false, ...others.slice(0, 20)))).toEqual([]);
+    expect(favorites(answer(true, ...others.slice(0, 20)))).toEqual([]);
+    expect(favorites(answer(false, ...others.slice(0, 20)))).toEqual([]);
     expect(leadingStyles([])).toEqual({ styles: [], evidence: 0 });
+  });
+
+  it('can guess without a pattern, but not from passes alone or once every car is seen', () => {
+    const mixed = [...answer(true, 'ford-bronco'), ...answer(false, 'honda-civic', 'kia-carnival')];
+    const found = guesses(cars, mixed);
+    expect(found).toHaveLength(4);
+    for (const { car } of found) expect(mixed.map(m => m.car)).not.toContain(car);
+    expect(guesses(cars, answer(false, 'honda-civic', 'kia-carnival'))).toEqual([]);
+    expect(
+      guesses(
+        cars,
+        cars.map((car, i) => ({ car, liked: i % 2 === 0 }))
+      )
+    ).toEqual([]);
   });
 
   it('are due as soon as they are clear, and at 20 swipes at the latest', () => {
@@ -184,6 +330,6 @@ describe('results', () => {
 
   it('stay once found, even if later swipes muddy them', () => {
     const muddied = [...likesTrucks, ...answer(true, ...others.slice(9, 20))];
-    expect(favoriteStyles(muddied).length).toBeGreaterThan(0);
+    expect(favorites(muddied).length).toBeGreaterThan(0);
   });
 });
