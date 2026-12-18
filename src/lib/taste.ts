@@ -15,6 +15,8 @@ const MOST_STYLES = 3;
 /** Swipes between one look at the results and the next. */
 const MORE_SWIPES = 10;
 const MOST_SUGGESTIONS = 10;
+/** Fewer when no pattern shows, since they are only a guess: one row on a computer, two on a phone. */
+const MOST_GUESSES = 4;
 /** Puts a model still on sale ahead of a discontinued one that fits about as well. */
 const DISCONTINUED = 0.04;
 
@@ -247,6 +249,22 @@ export function results<T extends TasteCar>(cars: T[], answers: Answer<T>[]): Gr
       shown: liked.filter(here),
     };
   });
+}
+
+/**
+ * The unseen cars closest to what they liked, for when no pattern shows. None if they liked
+ * nothing, because then there is nothing to be close to.
+ */
+export function guesses<T extends TasteCar>(cars: T[], answers: Answer<T>[]): Suggestion<T>[] {
+  const seen = new Set(answers.map(({ car }) => car.id));
+  const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
+  if (!liked.length) return [];
+  const score = scorer(answers);
+  return cars
+    .filter(car => !seen.has(car.id))
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, MOST_GUESSES)
+    .map(car => ({ car, ...reason(car, liked) }));
 }
 
 /**

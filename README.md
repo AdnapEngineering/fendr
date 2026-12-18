@@ -10,8 +10,8 @@ Or skip the swiping and [see a finished result](https://fendr.adnapengineering.w
 
 ## How it works
 
-- **The deck adapts.** You see one typical car of each body style, then more of what you like. Other styles still come up, so one pass never rules a style out.
-- **Results come when they are clear:** after 12 to 20 swipes. If nothing stands out, Fendr says so instead of guessing.
+- **The deck adapts.** You see one typical car of each body style, then more of what you like. Cars with a look you like, such as sporty, come up more too. Other styles still appear, so one pass never rules a style out.
+- **Results come when they are clear:** after 12 to 20 swipes. If nothing stands out, Fendr says so, and labels the few cars it shows as a guess.
 - **You get a list to shop from:** up to 10 suggestions with a reason for each, then every other model that fits, out of 457.
 - **Your swipes stay on your phone.** There are no accounts. Swipes are saved in the browser, and a results link carries them in the part that browsers never send to a server.
 - **It installs and works offline**, as a progressive web app.
@@ -37,6 +37,10 @@ npm run dev
 | `npm run photos`        | Downloads photos for new or changed cars and records their credits                             |
 | `npm run icons`         | Rebuilds the app icons from `public/icons/icon.svg`                                            |
 | `npm run preview-image` | Redraws the picture shown when someone shares a link                                           |
+
+## Testing it on people
+
+Send someone [/test](https://fendr.adnapengineering.workers.dev/test). They swipe as usual, then rate Fendr's suggestions mixed with random cars, and send you one line of text with a link to their results. Paste the lines into `testers.txt`, which git ignores, and run `npm run testers` for the totals.
 
 ## Adding a car
 

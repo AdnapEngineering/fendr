@@ -2,7 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
 import { groupLabel, groupPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
-import { moreThatFit, results, type Answer, type Group, type GroupResult } from '../lib/taste';
+import {
+  guesses,
+  moreThatFit,
+  results,
+  type Answer,
+  type Group,
+  type GroupResult,
+} from '../lib/taste';
 import { button, heading } from './buttons';
 import { CarDetails } from './CarDetails';
 import { CarPhoto } from './CarPhoto';
@@ -46,14 +53,23 @@ function GroupSign({ groups, shared }: { groups: GroupResult<Car>[]; shared: boo
   );
 }
 
-function ResultCar({ car, reason }: { car: Car; reason?: string }) {
+function ResultCar({
+  car,
+  reason,
+  level: Name = 'h4',
+}: {
+  car: Car;
+  reason?: string;
+  /** One below the heading it is under, so that no level is skipped. */
+  level?: 'h3' | 'h4';
+}) {
   const [open, setOpen] = useState(false);
   return (
     <li className="relative text-sm leading-snug">
       <div className="relative mb-2 aspect-[25/12] overflow-hidden rounded-md bg-slate">
         <CarPhoto car={car} loading="lazy" className="absolute inset-0 size-full object-cover" />
       </div>
-      <h4 className="text-base leading-tight font-bold">
+      <Name className="text-base leading-tight font-bold">
         {/* Reaches over the whole tile, photo included. */}
         <button
           type="button"
@@ -63,7 +79,7 @@ function ResultCar({ car, reason }: { car: Car; reason?: string }) {
         >
           {car.make} {car.model}
         </button>
-      </h4>
+      </Name>
       <p>
         {priceLabel(car.price)}
         {car.lastYear !== null && ' when new'}
@@ -180,8 +196,9 @@ function useModels(): Model[] {
 }
 
 /**
- * What the swipes say so far: the body styles, looks or prices someone likes, with cars to look at next. Without a
- * clear pattern it says so, because a guess would look as sure as a real answer.
+ * What the swipes say so far: the body styles, looks or prices someone likes, with cars to look at
+ * next. Without a clear pattern it says so, and calls the few cars it shows a guess, so that they
+ * never look as sure as a real answer.
  */
 export function ResultsView({
   cars,
@@ -204,6 +221,7 @@ export function ResultsView({
 }) {
   const who = shared ? 'They' : 'You';
   const groups = results(cars, answers);
+  const guessed = groups.length ? [] : guesses(cars, answers);
   const models = useModels();
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   return (
@@ -263,6 +281,19 @@ export function ResultsView({
             }
           />
         ))}
+        {guessed.length > 0 && (
+          <section className="mb-10">
+            <h2 className="text-xl font-extrabold">Our best guess so far</h2>
+            <p className="mt-1">
+              The closest to what {shared ? 'they' : 'you'} liked, but only a guess.
+            </p>
+            <ul className={grid}>
+              {guessed.map(({ car, traits, like }) => (
+                <ResultCar key={car.id} level="h3" car={car} reason={reasonLabel(traits, like)} />
+              ))}
+            </ul>
+          </section>
+        )}
         {!groups.length && liked.length > 0 && (
           <section className="mb-10">
             <h2 className="text-xl font-extrabold">
@@ -270,7 +301,7 @@ export function ResultsView({
             </h2>
             <ul className={grid}>
               {liked.map(car => (
-                <ResultCar key={car.id} car={car} />
+                <ResultCar key={car.id} level="h3" car={car} />
               ))}
             </ul>
           </section>

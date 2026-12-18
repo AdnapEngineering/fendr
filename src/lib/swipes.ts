@@ -1,3 +1,4 @@
+/** Where someone's own swipes are kept. */
 const KEY = 'fendr:swipes';
 
 export type Swipe = { car: string; liked: boolean; at: number };
@@ -58,10 +59,10 @@ const isNewer = (value: unknown) =>
   typeof value === 'object' && value !== null && Number((value as Saved).version) > 1;
 
 /**
- * The swipes on this device, kept in localStorage. Everything else the app knows about someone's
+ * The swipes on this device, kept in localStorage, by default someone's own. Everything else the app knows about someone's
  * taste is worked out from these.
  */
-export function createSwipeStore(getStorage: () => Storage) {
+export function createSwipeStore(getStorage: () => Storage, storageKey = KEY) {
   const listeners = new Set<() => void>();
   let state = read() ?? write(empty());
 
@@ -69,7 +70,7 @@ export function createSwipeStore(getStorage: () => Storage) {
   function read(): SwipeState | null {
     let saved: unknown;
     try {
-      saved = parse(getStorage().getItem(KEY));
+      saved = parse(getStorage().getItem(storageKey));
     } catch {
       return { ...empty(), problem: 'blocked' };
     }
@@ -83,7 +84,7 @@ export function createSwipeStore(getStorage: () => Storage) {
   function write(next: Omit<SwipeState, 'problem'>): SwipeState {
     const { seed, swipes, resumedAt } = next;
     try {
-      getStorage().setItem(KEY, JSON.stringify({ version: 1, seed, swipes, resumedAt }));
+      getStorage().setItem(storageKey, JSON.stringify({ version: 1, seed, swipes, resumedAt }));
       return { seed, swipes, resumedAt, problem: null };
     } catch {
       return { seed, swipes, resumedAt, problem: 'blocked' };
@@ -152,7 +153,7 @@ export function createSwipeStore(getStorage: () => Storage) {
     },
     /** Picks up swipes made in another tab. */
     reload(key: string | null) {
-      if (key === KEY || key === null) set(read() ?? write(empty()));
+      if (key === storageKey || key === null) set(read() ?? write(empty()));
     },
   };
 }
