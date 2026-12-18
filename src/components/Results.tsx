@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
-import { BODY_LABELS, bodyPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
-import { moreThatFit, results, type Answer, type StyleResult } from '../lib/taste';
+import { groupLabel, groupPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
+import { moreThatFit, results, type Answer, type Group, type GroupResult } from '../lib/taste';
 import { button, heading } from './buttons';
 import { CarDetails } from './CarDetails';
 import { CarPhoto } from './CarPhoto';
@@ -12,26 +12,31 @@ import { ShareButton } from './ShareButton';
 import { PassSign } from './signs';
 import { Silhouette } from './Silhouette';
 
-/** "5 of 6 off-road SUVs" */
-const share = ({ liked, seen, body }: StyleResult<Car>) =>
-  `${liked.length} of ${seen} ${bodyPlural(body)}`;
+/** "5 of 6 off-road SUVs", "7 of 9 sporty cars" */
+const share = ({ liked, seen, group }: GroupResult<Car>) =>
+  `${liked.length} of ${seen} ${groupPlural(group)}`;
+
+const groupKey = ({ kind, value }: Group) => `${kind}-${value}`;
 
 /** A distance sign: places on the left, how many were liked on the right. */
-function StyleSign({ styles, shared }: { styles: StyleResult<Car>[]; shared: boolean }) {
+function GroupSign({ groups, shared }: { groups: GroupResult<Car>[]; shared: boolean }) {
   return (
     <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4 lg:max-w-[26rem]">
       <h2 className="font-semibold">{shared ? 'Cars they liked' : 'Cars you liked'}</h2>
       <dl className="mt-2 grid gap-1">
-        {styles.map(({ body, liked }, index) => (
+        {groups.map(({ group, liked }, index) => (
           <div
-            key={body}
+            key={groupKey(group)}
             className="flex items-center gap-3 text-xl font-extrabold min-[360px]:text-2xl"
           >
             <dt className="flex items-center gap-3">
-              <span className="arrive" style={{ animationDelay: `${index * 120}ms` }}>
-                <Silhouette body={body} className="mb-1.5 w-12 min-[360px]:w-14" />
-              </span>
-              {BODY_LABELS[body]}
+              {/* Silhouettes are body shapes, so a trait or a price goes without one. */}
+              {group.kind === 'body' && (
+                <span className="arrive" style={{ animationDelay: `${index * 120}ms` }}>
+                  <Silhouette body={group.value} className="mb-1.5 w-12 min-[360px]:w-14" />
+                </span>
+              )}
+              {groupLabel(group)}
             </dt>
             <dd className="ml-auto">{liked.length}</dd>
           </div>
@@ -76,7 +81,7 @@ const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-6';
 const FEW = 8;
 
 /** Models without photos, closest match first. */
-function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
+function MoreModels({ group, models }: { group: Group; models: Model[] }) {
   const [all, setAll] = useState(false);
   return (
     <>
@@ -106,27 +111,27 @@ function MoreModels({ body, models }: { body: Car['body']; models: Model[] }) {
           onClick={() => setAll(!all)}
           className="mt-1 min-h-11 rounded font-semibold underline"
         >
-          {all ? 'Show fewer' : `Show all ${models.length} ${bodyPlural(body)}`}
+          {all ? 'Show fewer' : `Show all ${models.length} ${groupPlural(group)}`}
         </button>
       )}
     </>
   );
 }
 
-function StyleSection({
-  style: { body, suggestions, liked },
+function GroupSection({
+  result: { group, suggestions, shown },
   more,
   shared,
 }: {
-  style: StyleResult<Car>;
+  result: GroupResult<Car>;
   more: Model[];
   shared: boolean;
 }) {
   return (
     <section className="mb-10">
       <h2 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
-        <Silhouette body={body} className="mb-1.5 w-14" />
-        {BODY_LABELS[body]}
+        {group.kind === 'body' && <Silhouette body={group.value} className="mb-1.5 w-14" />}
+        {groupLabel(group)}
       </h2>
       {suggestions.length > 0 && (
         <>
@@ -140,13 +145,17 @@ function StyleSection({
           </ul>
         </>
       )}
-      {more.length > 0 && <MoreModels body={body} models={more} />}
-      <h3 className="mt-6 font-semibold">Already liked</h3>
-      <ul className={grid}>
-        {liked.map(car => (
-          <ResultCar key={car.id} car={car} />
-        ))}
-      </ul>
+      {more.length > 0 && <MoreModels group={group} models={more} />}
+      {shown.length > 0 && (
+        <>
+          <h3 className="mt-6 font-semibold">Already liked</h3>
+          <ul className={grid}>
+            {shown.map(car => (
+              <ResultCar key={car.id} car={car} />
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -171,7 +180,7 @@ function useModels(): Model[] {
 }
 
 /**
- * What the swipes say so far: the body styles someone likes, with cars to look at next. Without a
+ * What the swipes say so far: the body styles, looks or prices someone likes, with cars to look at next. Without a
  * clear pattern it says so, because a guess would look as sure as a real answer.
  */
 export function ResultsView({
@@ -194,24 +203,25 @@ export function ResultsView({
   children?: ReactNode;
 }) {
   const who = shared ? 'They' : 'You';
-  const styles = results(cars, answers);
+  const groups = results(cars, answers);
   const models = useModels();
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   return (
     <>
-      {styles.length > 0 ? (
+      {groups.length > 0 ? (
         <>
           <h1 className={heading}>{shared ? 'Their kind of car' : 'Your kind of car'}</h1>
           <p className="mt-3">
-            {who} liked {listed(styles.map(share))}.
+            {who} liked {listed(groups.map(share))}.
           </p>
-          <StyleSign styles={styles} shared={shared} />
+          <GroupSign groups={groups} shared={shared} />
         </>
       ) : liked.length > 0 ? (
         <>
           <h1 className={heading}>No clear pattern yet</h1>
           <p className="mt-3">
-            {who} liked {liked.length} of {answers.length}, but no body style stands out.
+            {who} liked {liked.length} of {answers.length}, but no body style, look or price stands
+            out.
             {!shared && canContinue && ' A few more swipes may settle it.'}
           </p>
         </>
@@ -233,18 +243,27 @@ export function ResultsView({
       <div
         className={`road pb-[max(2rem,env(safe-area-inset-bottom))] ${
           liked.length ? 'flex-1 pt-8' : 'pt-10'
-        } ${styles.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
+        } ${groups.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
         <div className="mb-10 grid gap-3 empty:hidden lg:max-w-[26rem]">{next}</div>
-        {styles.map(style => (
-          <StyleSection
-            key={style.body}
-            style={style}
+        {groups.map((result, index) => (
+          <GroupSection
+            key={groupKey(result.group)}
+            result={result}
             shared={shared}
-            more={models.length ? moreThatFit([...cars, ...models], answers, style) : []}
+            more={
+              models.length
+                ? moreThatFit(
+                    [...cars, ...models],
+                    answers,
+                    result,
+                    groups.slice(0, index).map(({ group }) => group)
+                  )
+                : []
+            }
           />
         ))}
-        {!styles.length && liked.length > 0 && (
+        {!groups.length && liked.length > 0 && (
           <section className="mb-10">
             <h2 className="text-xl font-extrabold">
               {shared ? 'The cars they liked' : 'The cars you liked'}

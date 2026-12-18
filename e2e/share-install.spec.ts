@@ -78,6 +78,41 @@ test('results can be shared, and the link lists the cars that fit', async ({ pag
   await expect(page.locator('main')).toBeFocused();
 });
 
+test('a link from someone whose taste is a look names the look, across body styles', async ({
+  page,
+}) => {
+  // One sporty car of each body style liked, and cars without that look passed.
+  const styles = new Set<string>();
+  const sporty = cars.filter(
+    car => car.traits.includes('sporty') && !styles.has(car.body) && styles.add(car.body)
+  );
+  const plain = cars.filter(car => !car.traits.includes('sporty')).filter((_, i) => i % 3 === 0);
+  const look = [
+    ...plain.slice(0, 13).map(car => ({ car, liked: false })),
+    ...sporty.map(car => ({ car, liked: true })),
+  ];
+  await page.goto(
+    `/s#${encodeSwipes(look.map(({ car, liked }) => ({ car: { id: car.id, number: carNumbers[car.id]! }, liked })))}`
+  );
+  await expect(heading(page, 'Their kind of car')).toBeVisible();
+  await expect(
+    page.getByText(`They liked ${sporty.length} of ${sporty.length} sporty cars.`)
+  ).toBeVisible();
+  const section = page.locator('section', {
+    has: page.getByRole('heading', { level: 2, name: 'Sporty' }),
+  });
+  await expect(section).toBeVisible();
+  // Suggestions are sporty, from more than one body style.
+  const bodies = new Set<string>();
+  for (const name of await section.getByRole('listitem').getByRole('heading').allTextContents()) {
+    const car = cars.find(each => `${each.make} ${each.model}` === name)!;
+    expect(car.traits, name).toContain('sporty');
+    bodies.add(car.body);
+  }
+  expect(bodies.size).toBeGreaterThan(1);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test('a link can be continued, but asks before replacing swipes', async ({ page }) => {
   await save(page, swipes.slice(0, 2));
   await page.goto(`/s#${code}`);

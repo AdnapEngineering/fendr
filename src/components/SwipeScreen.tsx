@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Car } from '../lib/catalog';
 import { cardsAhead, nextCards } from '../lib/deck';
 import type { Swipe, SwipeState, SwipeStore } from '../lib/swipes';
-import { favoriteStyles, resultsDue, type Answer } from '../lib/taste';
+import { favorites, resultsDue, type Answer } from '../lib/taste';
 import { AboutSign, PhoneSign } from './About';
 import { LaneLine } from './LaneLine';
 import { Results } from './Results';
@@ -86,7 +86,7 @@ export function SwipeScreen({
             total={cars.length}
             body={cards[0]?.body}
             resumed={state.resumedAt !== null}
-            onResults={favoriteStyles(answers).length > 0 ? () => store.showResults() : undefined}
+            onResults={favorites(answers).length > 0 ? () => store.showResults() : undefined}
           />
         }
         finished={() => (

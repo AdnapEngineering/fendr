@@ -1,6 +1,6 @@
 # Fendr
 
-Swipe on real cars to find your kind of car. Fendr is a mobile-first web app that learns which styles you like and suggests makes and models, covering cars sold new in the US since 2016.
+Swipe on real cars to find your kind of car. Fendr is a mobile-first web app that learns which styles you like (a body style, a look such as sporty, or a price range) and suggests makes and models, covering cars sold new in the US since 2016.
 
 **Try it: [fendr.adnapengineering.workers.dev](https://fendr.adnapengineering.workers.dev/)**. It works best on a phone, and there is no sign-up.
 
@@ -16,11 +16,11 @@ Or skip the swiping and [see a finished result](https://fendr.adnapengineering.w
 - **Your swipes stay on your phone.** There are no accounts. Swipes are saved in the browser, and a results link carries them in the part that browsers never send to a server.
 - **It installs and works offline**, as a progressive web app.
 
-The scoring is plain code with no AI, in `src/lib/taste.ts` and `src/lib/deck.ts`. Tests run it on simulated people and fail if it gets worse: the top style has to be right for 95% of them, and at most 10% of those who swipe at random may get a result.
+The scoring is plain code with no AI, in `src/lib/taste.ts` and `src/lib/deck.ts`. Tests run it on simulated people and fail if it gets worse: the top style has to be right for 95% of those who like body styles, most people who like a trait or a price range have to get a result that names it, and at most 10% of those who swipe at random may get a result.
 
 **Built with** React 19, TypeScript, Vite, Tailwind, Vitest and Playwright, on Cloudflare. Browser tests run in Chromium and WebKit with accessibility checks, and every merge to `main` deploys.
 
-**Status:** early. Next is trying it on a few people. The plan and the reasons behind it are in [PLAN.md](PLAN.md), and the design rules in [BRAND.md](BRAND.md).
+**Status:** tried on a few people. They often got "No clear pattern yet" because their taste crossed body styles, so results can now name a trait or a price range as well. The plan, what testing found and what's next are in [PLAN.md](PLAN.md), and the design rules in [BRAND.md](BRAND.md).
 
 ## Run it
 

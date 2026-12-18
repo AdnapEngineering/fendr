@@ -1,4 +1,5 @@
 import type { BodyStyle, Car, Fuel, Trait } from './catalog';
+import type { Group } from './taste';
 
 export const BODY_LABELS: Record<BodyStyle, string> = {
   'compact-suv': 'Compact SUV',
@@ -32,6 +33,27 @@ export function reasonLabel(
 ): string | undefined {
   if (!like || !traits.length) return undefined;
   return `${sentence(listed(traits))}, like the ${like.make} ${like.model}`;
+}
+
+/** A group as a sign or heading names it: "Off-road SUV", "Sporty", "Under $30k". */
+export function groupLabel(group: Group): string {
+  if (group.kind === 'body') return BODY_LABELS[group.value];
+  if (group.kind === 'trait') return sentence(group.value);
+  return priceLabel(group.value);
+}
+
+const PRICED_CARS = {
+  1: 'cars under $30k',
+  2: 'cars from $30k to $45k',
+  3: 'cars from $45k to $70k',
+  4: 'cars over $70k',
+} as const;
+
+/** A group in the middle of a sentence: "off-road SUVs", "sporty cars", "cars under $30k". */
+export function groupPlural(group: Group): string {
+  if (group.kind === 'body') return bodyPlural(group.value);
+  if (group.kind === 'trait') return `${group.value} cars`;
+  return PRICED_CARS[group.value];
 }
 
 /** The US model years of the generation shown: "2021 to now", "2017 to 2020" or "2019". */
