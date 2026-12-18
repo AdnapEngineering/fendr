@@ -5,6 +5,7 @@ import { randomFrom } from './random';
 import { simulate } from './simulate';
 import {
   favorites,
+  guesses,
   sameGroup,
   type Group,
   LAST_RESULT,
@@ -123,6 +124,33 @@ describe('a person whose taste crosses body styles', () => {
       const bodies = new Set(cars.filter(car => has(car, trait)).map(car => car.body));
       expect(bodies.size, trait).toBeGreaterThanOrEqual(5);
     }
+  });
+
+  it('who likes one trait sees more of it as they swipe', () => {
+    const share = (from: number, to: number) =>
+      average(
+        traitFans.flatMap((answers, deck) =>
+          answers.slice(from, to).map(({ car }) => Number(has(car, traitOf(deck))))
+        )
+      );
+    expect(share(10, 20)).toBeGreaterThan(share(0, 10) * 1.5);
+  });
+
+  it('is shown a guess they mostly like when no pattern shows by 20 swipes', () => {
+    const likes = (car: TasteCar, deck: number) => Number(has(car, traitOf(deck)));
+    const without = traitFans
+      .map((answers, deck) => ({ answers: answers.slice(0, LAST_RESULT), deck }))
+      .filter(({ answers }) => !favorites(answers).length && answers.some(({ liked }) => liked));
+    expect(without.length).toBeGreaterThan(0);
+    const guessed = without.flatMap(({ answers, deck }) => {
+      const found = guesses(cars, answers);
+      expect(found).toHaveLength(4);
+      return found.map(({ car }) => likes(car, deck));
+    });
+    const unseen = without.flatMap(({ answers, deck }) =>
+      cars.filter(car => !answers.some(answer => answer.car === car)).map(car => likes(car, deck))
+    );
+    expect(average(guessed)).toBeGreaterThan(average(unseen) * 1.5);
   });
 
   it('who likes one trait gets results by 20 swipes at least half the time', () => {
@@ -264,6 +292,20 @@ describe('results', () => {
     expect(favorites(answer(true, ...others.slice(0, 20)))).toEqual([]);
     expect(favorites(answer(false, ...others.slice(0, 20)))).toEqual([]);
     expect(leadingStyles([])).toEqual({ styles: [], evidence: 0 });
+  });
+
+  it('can guess without a pattern, but not from passes alone or once every car is seen', () => {
+    const mixed = [...answer(true, 'ford-bronco'), ...answer(false, 'honda-civic', 'kia-carnival')];
+    const found = guesses(cars, mixed);
+    expect(found).toHaveLength(4);
+    for (const { car } of found) expect(mixed.map(m => m.car)).not.toContain(car);
+    expect(guesses(cars, answer(false, 'honda-civic', 'kia-carnival'))).toEqual([]);
+    expect(
+      guesses(
+        cars,
+        cars.map((car, i) => ({ car, liked: i % 2 === 0 }))
+      )
+    ).toEqual([]);
   });
 
   it('are due as soon as they are clear, and at 20 swipes at the latest', () => {

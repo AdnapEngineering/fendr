@@ -216,3 +216,74 @@ test.describe('installing on an iPhone', () => {
     await expect(card(page)).toHaveCount(0);
   });
 });
+
+test('with no clear pattern, a few cars are still suggested, as a guess', async ({ page }) => {
+  // One car of each body style, every other one liked.
+  const styles = new Set<string>();
+  const mixed = cars
+    .filter(car => !styles.has(car.body) && styles.add(car.body))
+    .map((car, i) => ({ car: car.id, liked: i % 2 === 0 }));
+  const rest = cars.filter(car => !mixed.some(each => each.car === car.id)).slice(0, 10);
+  await save(page, [...mixed, ...rest.map((car, i) => ({ car: car.id, liked: i % 2 === 0 }))]);
+  await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+  const guess = page.locator('section', { has: heading(page, 'Our best guess so far') });
+  await expect(guess.getByRole('listitem')).toHaveCount(4);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test('testers rate a mixed round before their results, apart from their own swipes', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => void (document.title = text) },
+    });
+  });
+  await save(page);
+  await page.evaluate(
+    list =>
+      localStorage.setItem(
+        'fendr:test-swipes',
+        JSON.stringify({ version: 1, seed: 1, swipes: list.map(swipe => ({ ...swipe, at: 1 })) })
+      ),
+    swipes.slice(0, 10)
+  );
+  await page.goto('/test');
+  // The last few swipes are made here, and no result shows before the second round.
+  await expect(page.getByTestId('top-card')).toBeVisible();
+  for (let n = 0; n < 12 && !(await heading(page, 'Thanks. One more round.').count()); n++) {
+    const body = await page.getByTestId('top-card').locator('p').first().textContent();
+    await button(page, body!.includes('Truck') ? 'Like' : 'Pass').click();
+    await page.waitForTimeout(350);
+  }
+  await expect(heading(page, 'Thanks. One more round.')).toBeVisible();
+  await expect(heading(page, 'Your kind of car')).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await button(page, 'Show me the cars').click();
+
+  await button(page, 'Like').click();
+  await expect(page.getByText(/^Car 2 of \d+, then your results$/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^Car 2 of \d+, then your results$/)).toBeVisible();
+  await button(page, 'Undo').click();
+  await expect(page.getByText(/^Car 1 of \d+, then your results$/)).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  for (let n = 0; n < 25 && (await page.getByTestId('top-card').count()); n++) {
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(50);
+  }
+  await expect(heading(page, 'That’s everything')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await button(page, 'Send my answers').click();
+  await expect(page.getByText('Answers copied.')).toBeVisible();
+  expect(await page.title()).toMatch(
+    /^Fendr test: result \w+ after \d+ swipes, liked (\d+) of \1 suggestions and 10 of 10 random cars\. http.+\/s#[\w-]+$/
+  );
+  await page.getByRole('link', { name: 'See my results' }).click();
+  await expect(heading(page, 'Their kind of car')).toBeVisible();
+
+  // Their own swipes are as they were.
+  const own = await page.evaluate(() => JSON.parse(localStorage.getItem('fendr:swipes')!).swipes);
+  expect(own).toHaveLength(swipes.length);
+});

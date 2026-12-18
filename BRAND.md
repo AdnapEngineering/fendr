@@ -60,7 +60,7 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 - **In a shared link:** the same screen, but it says "their" and "they", since it may be a friend's.
 - **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "Photo credits".
 - **What next:** "Keep swiping" and "Share results" side by side at the start of the road, right under the sign, so nobody scrolls past the cars to find them. "Start over" is alone at the very end, because it erases everything. No undo: the deck has one.
-- **No pattern yet:** no sign. Say so plainly ("…but no body style, look or price stands out") and offer "Keep swiping".
+- **No pattern yet:** no sign. Say so plainly ("…but no body style, look or price stands out") and offer "Keep swiping". On the road, "Our best guess so far" shows the four closest cars before the ones already liked, and says it is only a guess.
 
 ## On a computer
 

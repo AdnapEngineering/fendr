@@ -33,20 +33,21 @@
       Done when: browser tests swipe each way, undo works, and a reload keeps progress
 - [ ] M3 First taste engine and simple results, with about 60 cars, tried on 3-5 people
 
-  State (2026-12-17): built and tried on people. Testers often reached "No clear pattern yet", several times in a row, because their taste crossed body styles. Results can now name a trait or a price (#25). Still open: the deck narrows only by body style, the no-pattern screen still shows no suggestions, and no tester numbers are recorded yet (see "Next, from testing" below).
+  State (2026-12-17): built and tried on people. Testers often reached "No clear pattern yet", several times in a row, because their taste crossed body styles. Results can now name a trait or a price (#25). The no-pattern screen now shows a guess, the deck leans toward liked traits, and `/test` scores the suggestions with people. Still open: no tester numbers are recorded yet, and M3 is done only when they are (see "Next, from testing" below).
 
   How it works:
   - **Narrowing:** the deck starts with every body style, then shows fewer and fewer as likes build up, until most cards come from the user's top 2-3. A few cards from other styles stay in, and one pass never rules out a style.
+  - **Leaning:** within a body style, cars that fit the answers so far come up more often, so someone who likes sporty cars sees more of them in every style.
   - **Steady cards:** the next two cards never change, because the next one is already on screen. Narrowing applies from the third.
   - **Held back:** once a style is leading, its best 2-3 unseen cars are kept for the results.
-  - **As few swipes as possible:** results come as soon as a pattern is clearly ahead, never before 12 swipes. After 20, show the best answer so far, or say there is no clear pattern yet.
+  - **As few swipes as possible:** results come as soon as a pattern is clearly ahead, never before 12 swipes. After 20, show the best answer so far, or say there is no clear pattern yet and show the four closest cars, labeled as a guess.
   - **Patterns beyond body style:** a pattern can be 1-3 body styles, 1-2 traits (such as sporty or rugged), or 1-2 neighboring price ranges. The one that clears its bar by the most wins, and the most recent clear one is shown. Traits and prices have a higher bar (2.5 more) only to count, not to compare, because there are more of them for chance to fit; body style isn't favored just because it is checked first. Added after testing with people (2026-12-17).
   - **Full model list:** every mainstream model sold new in the US from 2016 on, whether or not it is in the deck. Each has the same details and traits as a deck car, so both are scored the same way. A photo is optional.
   - **Results:** the top 1-3 body styles, or 1-2 traits, or 1-2 price ranges. First the best matches, up to 10 in all, with photos and a reason for each. Then, under each group, every other model that fits, closest first, including ones that were never in the deck. Cars already liked are marked, and passed ones are left out. "Keep swiping" sharpens them. This replaces "x of 61 cars seen" and "You've seen every car".
   - **What fits:** the right body style (or trait, or price), then ranked by size, price and traits, so someone who likes compact SUVs gets an order and not a wall of names. A car in two groups, such as one both sporty and sleek, shows only under the first.
   - **Signs:** a body style gets its silhouette on the sign and in its heading; a trait or a price is words only, because silhouettes are body shapes.
   - **Brands before testing:** nine less typical cars made way for common ones, such as the Toyota RAV4 and Chevrolet Silverado, before trying it on people. They moved to the full model list. The first card of each body style is now a typical one, so the first answer is about the style.
-  - **Scoring:** each swipe can record where the card came from (deck, suggestion or random), so the test with people can be scored.
+  - **The test with people:** send someone `/test`. They swipe as usual, then rate the suggestions mixed with 10 random unseen cars, and see their results only after that, so nothing gives away which is which. It is kept apart from their own swipes, and nothing leaves the phone until they send the answers back as one line of text. `npm run testers` adds up the lines pasted into `testers.txt`.
 
   Done when:
   - A simulated fan likes 90% of cars in their 1-3 styles and 10% of the rest. Averaged over 200 decks of the real catalog, the share of cards from their styles is higher in swipes 11-20 than in 1-10.
@@ -62,9 +63,9 @@
   Next, from testing (2026-12-17):
   1. [x] Reproduce testers' no-pattern results with simulated trait and price fans (#23)
   2. [x] Results can name a trait or a price range (#25)
-  3. [ ] Never end on an empty screen: with no pattern, still show the cars they liked and the scorer's best few suggestions, labeled as a guess
-  4. [ ] Record each tester's result kind and how many reached "No clear pattern yet" by 20 swipes; add a target for it
-  5. [ ] Consider dealing the deck by liked traits too, not only body styles, so trait fans see more of their trait
+  3. [x] Never end on an empty screen: with no pattern, still show the cars they liked and the scorer's best few suggestions, labeled as a guess
+  4. [ ] Record each tester's result kind and how many reached "No clear pattern yet" by 20 swipes. `/test` and `npm run testers` collect it; it needs 3-5 people. Suggested target: at most 1 in 3 with no clear pattern
+  5. [x] Deal the deck by liked traits too. Measured 2026-12-18 on 1000 simulated fans of one trait: their trait is on 47% of cards in swipes 11-20, up from 40%, and 61% get results by 20 swipes, up from 58%. Random swipers are no more often fooled. Trade-off: about 1.5 points fewer suggestions with their trait, because swiping uses up some of the best ones
 
 - [ ] M4 Like totals: "72% liked this", through a small API and Turso
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down

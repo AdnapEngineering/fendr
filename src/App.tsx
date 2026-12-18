@@ -6,6 +6,7 @@ import { INSTALL_CARD } from './components/InstallCard';
 import { Logo } from './components/Logo';
 import { RestoreScreen, SharedScreen } from './components/SharedScreen';
 import { SwipeScreen } from './components/SwipeScreen';
+import { TestScreen } from './components/TestScreen';
 import { install, isApplePhone, isInstalled, reopenInstall, useInstall } from './lib/install';
 import { createSwipeStore } from './lib/swipes';
 
@@ -39,6 +40,7 @@ const TITLES: Record<string, string> = {
   '/cars': 'Photo credits | Fendr',
   '/s': 'Shared results | Fendr',
   '/restore': 'Bring your likes | Fendr',
+  '/test': 'Help test Fendr | Fendr',
 };
 
 /** Does what a browser does for a new page: names it, and moves focus to it. */
@@ -107,6 +109,9 @@ export function App() {
         </Route>
         <Route path="/restore">
           <RestoreScreen cars={cars} store={store} />
+        </Route>
+        <Route path="/test">
+          <TestScreen cars={cars} />
         </Route>
         <Route>
           <SwipeScreen cars={cars} state={state} store={store} onResults={setAtResults} />
