@@ -154,7 +154,7 @@ function GroupSection({
         {group.kind === 'body' && <Silhouette body={group.value} className="mb-1.5 w-14" />}
         {groupLabel(group)}
       </h2>
-      {none && <p className="mt-3">No other {groupPlural(group)} start at that price.</p>}
+      {none && <p className="mt-3">Nothing more here at that price.</p>}
       {suggestions.length > 0 && (
         <>
           <h3 className="mt-3 font-semibold">
@@ -186,19 +186,22 @@ function GroupSection({
  * The models outside the deck. They load with the first results and not with the page, so they
  * never slow the first card. Until then, or if they can't load, the results do without them.
  */
-function useModels(): Model[] {
-  const [models, setModels] = useState<Model[]>([]);
+function useModels(): { models: Model[]; settled: boolean } {
+  const [state, setState] = useState<{ models: Model[]; settled: boolean }>({
+    models: [],
+    settled: false,
+  });
   useEffect(() => {
     let wanted = true;
     import('../../data/models').then(
-      loaded => wanted && setModels(loaded.models),
-      () => {}
+      loaded => wanted && setState({ models: loaded.models, settled: true }),
+      () => wanted && setState({ models: [], settled: true })
     );
     return () => {
       wanted = false;
     };
   }, []);
-  return models;
+  return state;
 }
 
 /**
@@ -236,8 +239,9 @@ export function ResultsView({
   const groups = results(priced, answers);
   /** Whether a guess is possible at any price. */
   const canGuess = !groups.length && guesses(cars, answers).length > 0;
+  const canFilter = !byPrice && (groups.length > 0 || canGuess);
   const guessed = canGuess ? guesses(priced, answers) : [];
-  const models = useModels();
+  const { models, settled } = useModels();
   const everyModel = atPrices([...cars, ...models], prices);
   const sections = groups.map((result, index) => ({
     result,
@@ -294,7 +298,7 @@ export function ResultsView({
         } ${groups.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
         <div className="mb-10 grid gap-3 empty:hidden lg:max-w-[26rem]">{next}</div>
-        {!byPrice && (groups.length > 0 || canGuess) && (
+        {canFilter && (
           <PriceFilter
             prices={prices}
             onChange={next => {
@@ -304,17 +308,18 @@ export function ResultsView({
           />
         )}
         <p aria-live="polite" className="sr-only">
-          {prices.length > 0 && `${showing} ${showing === 1 ? 'car fits' : 'cars fit'}`}
+          {canFilter &&
+            settled &&
+            prices.length > 0 &&
+            `${showing} ${showing === 1 ? 'car fits' : 'cars fit'}`}
         </p>
         {sections.map(({ result, more }) => (
           <GroupSection
             key={groupKey(result.group)}
             result={result}
             more={more}
-            // Not before the models have loaded, because one of them may be at that price.
-            none={
-              prices.length > 0 && models.length > 0 && !more.length && !result.suggestions.length
-            }
+            // Not while the models are loading, because one of them may be at that price.
+            none={prices.length > 0 && settled && !more.length && !result.suggestions.length}
             shared={shared}
           />
         ))}

@@ -48,12 +48,13 @@ describe('prices', () => {
     }
   });
 
-  it('can be chosen where storage is blocked', () => {
+  it('last while the page is open where storage is blocked', () => {
     const blocked = () => {
       throw new Error('blocked');
     };
     vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked });
     expect(readPrices()).toEqual([]);
-    expect(() => savePrices([1])).not.toThrow();
+    savePrices([1]);
+    expect(readPrices()).toEqual([1]);
   });
 });

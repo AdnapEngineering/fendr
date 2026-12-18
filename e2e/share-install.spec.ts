@@ -346,6 +346,15 @@ test.describe('the price filter', () => {
     await page.goto(`/s#${code}`);
     await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'true');
     await button(page, 'Under $30k').click();
+    // Nor does a choice on one link carry over to the next in the same tab.
+    const other = encodeSwipes(
+      swipes
+        .slice(1)
+        .map(({ car, liked }) => ({ car: { id: car, number: carNumbers[car]! }, liked }))
+    );
+    await page.evaluate(hash => void (location.hash = hash), other);
+    await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'Under $30k')).toHaveAttribute('aria-pressed', 'false');
     await page.goto('/');
     await expect(button(page, 'Over $70k')).toHaveAttribute('aria-pressed', 'true');
     await expect(button(page, 'Under $30k')).toHaveAttribute('aria-pressed', 'false');
@@ -362,8 +371,27 @@ test.describe('the price filter', () => {
       ...[...cheap, ...dearer].map(({ id }) => ({ car: id, liked: true })),
     ]);
     await button(page, 'Under $30k').click();
-    await expect(page.getByText('No other trucks start at that price.')).toBeVisible();
+    await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
     await expect(heading(page, 'Already liked')).toBeVisible();
+  });
+
+  test('still says so when the other models can’t load', async ({ page }) => {
+    await page.route(/\/models-[^/]*\.js$/, route => route.abort());
+    await save(page);
+    await button(page, 'Over $70k').click();
+    await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
+  });
+
+  test('is not mentioned where there is nothing to filter', async ({ page }) => {
+    await save(
+      page,
+      cars.slice(0, 20).map(({ id }) => ({ car: id, liked: false }))
+    );
+    await page.evaluate(() => localStorage.setItem('fendr:prices', '[1]'));
+    await page.reload();
+    await expect(heading(page, 'Nothing yet')).toBeVisible();
+    await page.waitForTimeout(500); // The models load first.
+    await expect(page.getByText(/cars? fits?$/)).toHaveCount(0);
   });
 
   test('works on a guess too, and never hides itself', async ({ page }) => {
