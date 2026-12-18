@@ -3,6 +3,7 @@ import type { Car } from '../lib/catalog';
 import { cardsAhead, nextCards } from '../lib/deck';
 import type { Swipe, SwipeState, SwipeStore } from '../lib/swipes';
 import { favoriteStyles, resultsDue, type Answer } from '../lib/taste';
+import { AboutSign, PhoneSign } from './About';
 import { LaneLine } from './LaneLine';
 import { Results } from './Results';
 import { SwipeDeck } from './SwipeDeck';
@@ -52,7 +53,7 @@ export function SwipeScreen({
 
   return (
     <main
-      className={`isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4 ${due ? '' : 'sm:min-h-[34rem] phone:before:flex-1'}`}
+      className={`relative isolate mx-auto flex w-full max-w-[26rem] flex-1 flex-col px-4 ${worthKeeping ? 'lg:max-w-5xl' : ''} ${due ? '' : 'sm:min-h-[34rem] phone:before:flex-1'}`}
     >
       {state.problem && (
         <p className="pb-3 text-sm font-semibold">
@@ -101,6 +102,17 @@ export function SwipeScreen({
           />
         )}
       />
+      {!due && (
+        // Beside the card on a screen wide enough to have room, and after the deck when read aloud.
+        <>
+          <div className="absolute top-0 right-full mr-8 hidden w-60 lg:block xl:mr-12 xl:w-72">
+            <AboutSign />
+          </div>
+          <div className="absolute top-0 left-full ml-8 hidden w-60 lg:block xl:ml-12">
+            <PhoneSign />
+          </div>
+        </>
+      )}
     </main>
   );
 }

@@ -4,6 +4,8 @@ Swipe on real cars to find your kind of car. Fendr is a mobile-first web app tha
 
 **Try it: [fendr.adnapengineering.workers.dev](https://fendr.adnapengineering.workers.dev/)**. It works best on a phone, and there is no sign-up.
 
+Or skip the swiping and [see a finished result](https://fendr.adnapengineering.workers.dev/s#ACAdAEAfAGAhAIAjAKApAMArAOAtAQA): someone who likes off-road SUVs and trucks.
+
 ![Three phone screens: a card for a Ford Bronco with Pass, Undo and Like buttons, results showing a taste for trucks, and the details of a Nissan Frontier](docs/screens.webp)
 
 ## How it works

@@ -261,14 +261,14 @@ test.describe('swiping', () => {
 
   test('swiped cards leave the page', async ({ page }) => {
     for (let i = 0; i < 3; i++) await button(page, 'Like').click();
-    await expect(page.locator('.guide-sign')).toHaveCount(2);
+    await expect(page.locator('.pile .guide-sign')).toHaveCount(2);
   });
 
   test('undo works while the card is still flying away', async ({ page }) => {
     const first = await carName(page);
     await page.evaluate(() => {
       const press = (name: string) =>
-        [...document.querySelectorAll('button')].find(b => b.textContent === name)!.click();
+        [...document.querySelectorAll('button')].find(b => b.innerText.trim() === name)!.click();
       press('Like');
       setTimeout(() => press('Undo'), 60);
     });
@@ -690,3 +690,75 @@ for (const path of ['/', '/cars']) {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+test.describe('on a computer', () => {
+  // A 1366x768 laptop, less the browser's toolbars. Often what a recruiter opens a link on.
+  test.use({ viewport: { width: 1366, height: 657 }, isMobile: false, hasTouch: false });
+  const about = (page: Page) => page.getByRole('complementary', { name: 'About Fendr' });
+  const phone = (page: Page) => page.getByRole('complementary', { name: 'Made for your phone' });
+
+  test('the deck has what Fendr is and a way onto a phone beside it', async ({ page }) => {
+    await page.goto('/');
+    const pile = (await page.locator('.pile').boundingBox())!;
+    for (const sign of [about(page), phone(page)]) {
+      await expect(sign).toBeInViewport({ ratio: 1 });
+      const box = (await sign.boundingBox())!;
+      // Clear of the card, on one side or the other.
+      expect(box.x + box.width <= pile.x || box.x >= pile.x + pile.width).toBe(true);
+    }
+    await expect(about(page).getByRole('link', { name: 'Code on GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/AdnapEngineering/fendr'
+    );
+    await expect(phone(page).getByRole('img')).toHaveJSProperty('complete', true);
+    expect(
+      await phone(page)
+        .getByRole('img')
+        .evaluate(img => (img as HTMLImageElement).naturalWidth)
+    ).toBeGreaterThan(0);
+    // The buttons say which key does the same, and fit without scrolling.
+    for (const [name, key] of [
+      ['Pass', 'ArrowLeft'],
+      ['Like', 'ArrowRight'],
+    ] as const) {
+      await expect(button(page, name)).toHaveAttribute('aria-keyshortcuts', key);
+      await expect(button(page, name).locator('kbd')).toBeVisible();
+      await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    }
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test('results spread out four to a row, with what Fendr is at the end', async ({ page }) => {
+    await page.goto('/');
+    const trucks = cars.filter(car => car.body === 'truck').slice(0, 4);
+    const others = cars.filter(car => car.body !== 'truck').slice(0, 10);
+    await withSwipes(page, [
+      ...others.map(({ id }) => ({ car: id, liked: false })),
+      ...trucks.map(({ id }) => ({ car: id, liked: true })),
+    ]);
+    await expect(page.getByRole('heading', { name: 'Your kind of car' })).toBeVisible();
+    // The side signs belong to the deck: there is no room beside the results.
+    await expect(phone(page)).toBeHidden();
+    const liked = page.locator('section').last().getByRole('list').last().getByRole('listitem');
+    await expect(liked).toHaveCount(4);
+    const tops = await liked.evaluateAll(items =>
+      items.map(item => item.getBoundingClientRect().top)
+    );
+    expect(new Set(tops).size).toBe(1);
+    // The header lines up with them.
+    const header = (await page.locator('header').boundingBox())!;
+    const main = (await page.locator('main').boundingBox())!;
+    expect(Math.abs(header.x - main.x)).toBeLessThan(1);
+    expect(Math.abs(header.width - main.width)).toBeLessThan(1);
+    await about(page).scrollIntoViewIfNeeded();
+    await expect(about(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+test('a phone keeps the deck to itself', async ({ page }) => {
+  await page.goto('/');
+  await expect(topCard(page)).toBeVisible();
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  await expect(page.locator('kbd').first()).toBeHidden();
+});

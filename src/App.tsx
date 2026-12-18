@@ -61,7 +61,14 @@ export function App() {
   const state = useSyncExternalStore(store.subscribe, store.get);
   const [onCars] = useRoute('/cars');
   const [onDeck] = useRoute('/');
+  const [onShared] = useRoute('/s');
   const [atResults, setAtResults] = useState(false);
+  // The results spread out on a computer, and the header goes with them.
+  const width = onCars
+    ? 'max-w-3xl'
+    : atResults || onShared
+      ? 'max-w-[26rem] lg:max-w-5xl'
+      : 'max-w-[26rem]';
   // An iPhone gives the installed app its own storage, so it starts empty.
   const canRestore = onDeck && !state.swipes.length && isInstalled() && isApplePhone();
   useEffect(() => {
@@ -73,7 +80,7 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)]">
       <header
-        className={`mx-auto flex w-full items-center justify-between px-4 py-1 short:py-0 ${onCars ? 'max-w-3xl' : 'max-w-[26rem]'}`}
+        className={`mx-auto flex w-full items-center justify-between px-4 py-1 short:py-0 ${width}`}
       >
         <Link href="/" aria-label="Fendr" className="flex min-h-11 items-center rounded">
           <Logo className="h-7" />
