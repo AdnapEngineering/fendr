@@ -25,6 +25,11 @@ const DISCONTINUED = 0.04;
  */
 const CLEAR = 5.3;
 const CLEAR_AT_LAST = 4.6;
+/**
+ * Added to the bar for patterns that are not body styles. There are more traits and prices to
+ * choose from, which gives chance more tries; taste.test.ts holds random swipers to the same limit.
+ */
+const EXTRA: Record<'body' | 'trait' | 'price', number> = { body: 0, trait: 2.5, price: 2.5 };
 
 /** What a car has in common with others, and how much each part says about taste. */
 function features(car: TasteCar): [name: string, weight: number][] {
@@ -64,19 +69,45 @@ export function scorer(answers: Answer[]): (car: TasteCar) => number {
   };
 }
 
-type Count = { body: BodyStyle; seen: number; liked: number };
+/** A kind of car someone can like: a body style, a trait such as "sporty", or a price range. */
+export type Group =
+  | { kind: 'body'; value: BodyStyle }
+  | { kind: 'trait'; value: Trait }
+  | { kind: 'price'; value: TasteCar['price'] };
+type Kind = Group['kind'];
 
-function countStyles(answers: Answer[]): Count[] {
-  const counts = new Map<BodyStyle, Count>();
+/**
+ * The kinds of pattern, in the order they are tried. Body style comes first, because the deck is
+ * dealt by it and most people think in it. Traits and price are for tastes that cross body styles,
+ * which people who tried Fendr often had.
+ */
+const KINDS: Kind[] = ['body', 'trait', 'price'];
+/** Most groups a result can name, of each kind. More than this is liking cars in general. */
+const MOST: Record<Kind, number> = { body: MOST_STYLES, trait: 2, price: 2 };
+
+function groupsOf(car: TasteCar, kind: Kind): Group[] {
+  if (kind === 'body') return [{ kind, value: car.body }];
+  if (kind === 'trait') return car.traits.map(value => ({ kind, value }));
+  return [{ kind, value: car.price }];
+}
+
+export const sameGroup = (a: Group, b: Group): boolean => a.kind === b.kind && a.value === b.value;
+export const inGroup = (car: TasteCar, group: Group): boolean =>
+  groupsOf(car, group.kind).some(own => sameGroup(own, group));
+const inAny = (car: TasteCar, groups: Group[]) => groups.some(group => inGroup(car, group));
+
+type Count = { group: Group; seen: number; liked: number };
+
+function countGroups(answers: Answer[], kind: Kind): Count[] {
+  const counts = new Map<string, Count>();
   for (const { car, liked } of answers) {
-    const count = counts.get(car.body) ?? { body: car.body, seen: 0, liked: 0 };
-    counts.set(car.body, {
-      body: car.body,
-      seen: count.seen + 1,
-      liked: count.liked + Number(liked),
-    });
+    for (const group of groupsOf(car, kind)) {
+      const key = String(group.value);
+      const count = counts.get(key) ?? { group, seen: 0, liked: 0 };
+      counts.set(key, { group, seen: count.seen + 1, liked: count.liked + Number(liked) });
+    }
   }
-  // By share of likes, not by number, so a style with more cars in the deck gets no head start.
+  // By share of likes, not by number, so a group with more cars in the deck gets no head start.
   const share = ({ seen, liked }: Count) => (liked + 0.35) / (seen + 1);
   return [...counts.values()].sort((a, b) => share(b) - share(a));
 }
@@ -88,46 +119,78 @@ function likelihood(liked: number, seen: number): number {
 }
 
 /**
- * The one to three body styles that best explain the answers, best first, and how much better they
- * do it than no preference at all.
+ * The groups of one kind that best explain the answers, best first, and how much better they do it
+ * than no preference at all. A car is in the pattern if it is in any of the groups.
  */
-export function leadingStyles(answers: Answer[]): { styles: BodyStyle[]; evidence: number } {
-  const counts = countStyles(answers);
+function leading(answers: Answer[], kind: Kind): { groups: Group[]; evidence: number } {
+  const counts = countGroups(answers, kind);
   const liked = answers.filter(answer => answer.liked).length;
   const none = likelihood(liked, answers.length);
-  let best = { styles: [] as BodyStyle[], evidence: 0 };
-  let inSeen = 0;
-  let inLiked = 0;
-  for (const [index, count] of counts.slice(0, MOST_STYLES).entries()) {
-    inSeen += count.seen;
-    inLiked += count.liked;
-    const outSeen = answers.length - inSeen;
+  let best = { groups: [] as Group[], evidence: 0 };
+  const chosen: Group[] = [];
+  for (const [index, count] of counts.slice(0, MOST[kind]).entries()) {
+    // Two prices only if they are next to each other: "under $45k", never "cheap or dear".
+    const first = chosen[0];
+    if (first?.kind === 'price' && Math.abs(Number(count.group.value) - first.value) !== 1) break;
+    chosen.push(count.group);
+    const inside = answers.filter(({ car }) => inAny(car, chosen));
+    const inLiked = inside.filter(answer => answer.liked).length;
+    const outSeen = answers.length - inside.length;
     if (!count.liked || !outSeen) break;
-    // Each extra style is another chance to fit noise, so it has to earn its place.
+    // Each extra group is another chance to fit noise, so it has to earn its place.
     const evidence =
-      likelihood(inLiked, inSeen) + likelihood(liked - inLiked, outSeen) - none - index * 1.2;
-    if (evidence > best.evidence) {
-      best = { styles: counts.slice(0, index + 1).map(({ body }) => body), evidence };
-    }
+      likelihood(inLiked, inside.length) +
+      likelihood(liked - inLiked, outSeen) -
+      none -
+      index * 1.2;
+    if (evidence > best.evidence) best = { groups: [...chosen], evidence };
   }
   return best;
 }
 
-/** Whether a preference shows that chance would rarely produce. */
-function isClear(answers: Answer[]): boolean {
-  if (answers.length < FIRST_RESULT) return false;
-  const { styles, evidence } = leadingStyles(answers);
-  const top = answers.filter(({ car, liked }) => liked && car.body === styles[0]).length;
-  return top >= 3 && evidence >= (answers.length === LAST_RESULT ? CLEAR_AT_LAST : CLEAR);
+/** The one to three body styles that best explain the answers, best first. The deck uses it. */
+export function leadingStyles(answers: Answer[]): { styles: BodyStyle[]; evidence: number } {
+  const { groups, evidence } = leading(answers, 'body');
+  return { styles: groups.map(group => group.value as BodyStyle), evidence };
 }
 
 /**
- * The body styles someone likes, best first, or none if no pattern has shown yet. Once one has, more
- * swipes can change the styles but never take the results away.
+ * How far the best pattern of this kind clears the bar, or nothing if it doesn't: it needs at least
+ * three liked cars, and evidence that chance would rarely produce.
  */
-export function favoriteStyles(answers: Answer[]): BodyStyle[] {
-  const shown = answers.some((_, index) => isClear(answers.slice(0, index + 1)));
-  return shown ? leadingStyles(answers).styles : [];
+function margin(answers: Answer[], kind: Kind): number | undefined {
+  if (answers.length < FIRST_RESULT) return undefined;
+  const { groups, evidence } = leading(answers, kind);
+  const [top] = groups;
+  if (!top) return undefined;
+  const likedInTop = answers.filter(({ car, liked }) => liked && inGroup(car, top)).length;
+  const bar = answers.length === LAST_RESULT ? CLEAR_AT_LAST : CLEAR;
+  // The extra bar decides whether a pattern counts, not which one wins, so that a strong trait
+  // isn't beaten by a body style that only goes along with it.
+  return likedInTop >= 3 && evidence >= bar + EXTRA[kind] ? evidence - bar : undefined;
+}
+
+/** The kind of pattern that clears its bar by the most, if any does. */
+function clearest(answers: Answer[]): Kind | undefined {
+  let best: { kind: Kind; by: number } | undefined;
+  for (const kind of KINDS) {
+    const by = margin(answers, kind);
+    if (by !== undefined && (!best || by > best.by)) best = { kind, by };
+  }
+  return best?.kind;
+}
+
+/**
+ * The groups someone likes, best first and all of one kind, or none if no pattern has shown yet.
+ * The kind is the one that was clearest most recently. Once a pattern has shown, more swipes can
+ * change it but never take the results away.
+ */
+export function favorites(answers: Answer[]): Group[] {
+  for (let n = answers.length; n >= FIRST_RESULT; n--) {
+    const kind = clearest(answers.slice(0, n));
+    if (kind) return leading(answers, kind).groups;
+  }
+  return [];
 }
 
 /**
@@ -136,10 +199,10 @@ export function favoriteStyles(answers: Answer[]): BodyStyle[] {
  * was no pattern when they chose and one shows up.
  */
 export function resultsDue(answers: Answer[], resumedAt: number | null): boolean {
-  const found = favoriteStyles(answers).length > 0;
+  const found = favorites(answers).length > 0;
   if (resumedAt === null) return found || answers.length >= LAST_RESULT;
   if (answers.length >= resumedAt + MORE_SWIPES) return true;
-  return found && answers.length > resumedAt && !favoriteStyles(answers.slice(0, resumedAt)).length;
+  return found && answers.length > resumedAt && !favorites(answers.slice(0, resumedAt)).length;
 }
 
 export type Suggestion<T extends TasteCar> = {
@@ -148,44 +211,59 @@ export type Suggestion<T extends TasteCar> = {
   traits: Trait[];
   like: T | undefined;
 };
-export type StyleResult<T extends TasteCar> = {
-  body: BodyStyle;
+export type GroupResult<T extends TasteCar> = {
+  group: Group;
+  /** How many cars in the group they swiped on. */
   seen: number;
   suggestions: Suggestion<T>[];
+  /** Every car in the group they liked, for counting. */
   liked: T[];
+  /**
+   * The liked cars to list under this group. A car in two groups, such as one both sporty and
+   * sleek, is listed only under the first.
+   */
+  shown: T[];
 };
 
-/** The best unseen cars in each favorite style, with the ones already liked. */
-export function results<T extends TasteCar>(cars: T[], answers: Answer<T>[]): StyleResult<T>[] {
-  const styles = favoriteStyles(answers);
+/** The best unseen cars in each favorite group, with the ones already liked. */
+export function results<T extends TasteCar>(cars: T[], answers: Answer<T>[]): GroupResult<T>[] {
+  const groups = favorites(answers);
   const seen = new Set(answers.map(({ car }) => car.id));
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   const score = scorer(answers);
+  /** The first favorite group a car is in, so each car shows once. */
+  const home = (car: T) => groups.find(group => inGroup(car, group));
   const best = cars
-    .filter(car => styles.includes(car.body) && !seen.has(car.id))
+    .filter(car => home(car) && !seen.has(car.id))
     .sort((a, b) => score(b) - score(a))
     .slice(0, MOST_SUGGESTIONS);
-  return styles.map(body => ({
-    body,
-    seen: answers.filter(({ car }) => car.body === body).length,
-    suggestions: best.filter(car => car.body === body).map(car => ({ car, ...reason(car, liked) })),
-    liked: liked.filter(car => car.body === body),
-  }));
+  return groups.map(group => {
+    const here = (car: T) => home(car) === group;
+    return {
+      group,
+      seen: answers.filter(({ car }) => inGroup(car, group)).length,
+      suggestions: best.filter(here).map(car => ({ car, ...reason(car, liked) })),
+      liked: liked.filter(car => inGroup(car, group)),
+      shown: liked.filter(here),
+    };
+  });
 }
 
 /**
- * Every other model in a style, the closest to their taste first. Leaves out cars they have swiped
- * on and ones already suggested, and prefers ones still sold when two fit about as well.
+ * Every other model in a group, the closest to their taste first. Leaves out cars they have swiped
+ * on, ones already suggested and ones in an earlier group, and prefers ones still sold when two fit
+ * about as well.
  */
 export function moreThatFit<T extends TasteCar & Pick<Car, 'lastYear'>>(
   models: T[],
   answers: Answer[],
-  { body, suggestions }: Pick<StyleResult<TasteCar>, 'body' | 'suggestions'>
+  { group, suggestions }: Pick<GroupResult<TasteCar>, 'group' | 'suggestions'>,
+  earlier: Group[] = []
 ): T[] {
   const gone = new Set([...answers, ...suggestions].map(({ car }) => car.id));
   const score = scorer(answers);
   return models
-    .filter(model => model.body === body && !gone.has(model.id))
+    .filter(model => inGroup(model, group) && !inAny(model, earlier) && !gone.has(model.id))
     .map(model => ({ model, score: score(model) - (model.lastYear === null ? 0 : DISCONTINUED) }))
     .sort((a, b) => b.score - a.score || a.model.id.localeCompare(b.model.id))
     .map(({ model }) => model);

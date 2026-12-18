@@ -54,13 +54,13 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 
 ## The results screen
 
-- **Sky:** "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs"), then one distance sign: a `Silhouette`, the body style, and how many they liked on the right.
-- **Road:** one section per body style, best first, headed by its silhouette and name as on `/cars`. Suggestions first, each with a reason ("Boxy and rugged, like the Jeep Wrangler"), then a plain list of other models that fit, then the cars already liked. Two to a row, in a 25:12 photo space, which is a little wider than on the cards.
+- **Sky:** "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs", or "7 of 9 sporty cars", or "6 of 8 cars under $30k"), then one distance sign: a `Silhouette`, the body style, and how many they liked on the right. A trait or a price has no silhouette, since silhouettes are body shapes: its name ("Sporty", "Under $30k") stands alone.
+- **Road:** one section per body style, trait or price, best first, headed by its silhouette (body styles only) and name as on `/cars`. Suggestions first, each with a reason ("Boxy and rugged, like the Jeep Wrangler"), then a plain list of other models that fit, then the cars already liked. Two to a row, in a 25:12 photo space, which is a little wider than on the cards.
 - **Details:** tapping a car opens a guide green window from the bottom of the screen: photo, name, every fact we have, photo credit, Close. A tap outside it closes it too.
 - **In a shared link:** the same screen, but it says "their" and "they", since it may be a friend's.
 - **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "Photo credits".
 - **What next:** "Keep swiping" and "Share results" side by side at the start of the road, right under the sign, so nobody scrolls past the cars to find them. "Start over" is alone at the very end, because it erases everything. No undo: the deck has one.
-- **No pattern yet:** no sign. Say so plainly and offer "Keep swiping".
+- **No pattern yet:** no sign. Say so plainly ("…but no body style, look or price stands out") and offer "Keep swiping".
 
 ## On a computer
 

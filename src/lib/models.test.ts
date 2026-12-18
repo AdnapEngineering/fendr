@@ -85,7 +85,10 @@ describe('moreThatFit', () => {
         suvs.filter(c => !electric.includes(c))
       ),
     ];
-    const more = moreThatFit(models, taste, { body: 'compact-suv', suggestions: [] });
+    const more = moreThatFit(models, taste, {
+      group: { kind: 'body', value: 'compact-suv' },
+      suggestions: [],
+    });
     const futuristic = (list: typeof more) =>
       list.filter(model => model.traits.includes('futuristic')).length / list.length;
     expect(futuristic(more.slice(0, 10))).toBeGreaterThan(2 * futuristic(more));
