@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
-import { BODY_STYLES, FUELS, SIZES, TRAITS, type BodyStyle } from './catalog';
+import { BODY_STYLES, FUELS, SIZES, TRAITS, type BodyStyle, type Trait } from './catalog';
 import { randomFrom } from './random';
 import { simulate } from './simulate';
 import {
@@ -81,6 +81,64 @@ it.each([0.2, 0.35, 0.5, 0.65])(
     expect(fooled.length / people.length).toBeLessThanOrEqual(0.1);
   }
 );
+
+/**
+ * People tried on the app (2026-12) often reached "No clear pattern yet", more than once, because
+ * their taste crossed body styles. These people like 90% of cars with a trait, or at a price, and
+ * 10% of the rest. Only body styles can count as a pattern so far, so most of them get no result.
+ * The tests below are marked as failing: each one flips, and the mark comes off, when results can
+ * name a pattern that is not a body style.
+ */
+describe('a person whose taste crosses body styles', () => {
+  const has = (car: TasteCar, trait: Trait) => car.traits.includes(trait);
+  const play = (likes: (deck: number) => (car: TasteCar) => boolean) =>
+    decks.map(deck =>
+      simulate(cars, deck * 977 + 3, LAST_RESULT, car => (likes(deck)(car) ? 0.9 : 0.1))
+    );
+  /** The share of people with a result by the last swipe. */
+  const found = (people: Answer[][]) =>
+    people.filter(answers => favoriteStyles(answers).length).length / people.length;
+
+  const traitFans = play(deck => car => has(car, TRAITS[deck % TRAITS.length]!));
+  const twoTraitFans = play(deck => {
+    const one = TRAITS[deck % TRAITS.length]!;
+    const other = TRAITS[(deck * 5 + 2) % TRAITS.length]!;
+    return car => has(car, one) || has(car, other);
+  });
+  // Price 4 is left out: no car in the deck has it yet.
+  const priceFans = play(deck => car => car.price === 1 + (deck % 3));
+
+  it('has a taste the deck can show: every trait is on cars of at least five body styles', () => {
+    for (const trait of TRAITS) {
+      const bodies = new Set(cars.filter(car => has(car, trait)).map(car => car.body));
+      expect(bodies.size, trait).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('gets results at about the rate a body-style fan does today', () => {
+    const styleFans = decks.map(deck =>
+      simulate(cars, deck * 977 + 3, LAST_RESULT, fan(deck).chance)
+    );
+    // Measured 2026-12-17: about 0.7 for body-style fans and 0.24 for trait fans.
+    expect(found(styleFans)).toBeGreaterThanOrEqual(0.6);
+    expect(found(traitFans)).toBeLessThan(0.35);
+  });
+
+  it.fails('who likes one trait gets results by 20 swipes at least half the time', () => {
+    expect(found(traitFans)).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it.fails(
+    'who likes either of two traits gets results by 20 swipes at least half the time',
+    () => {
+      expect(found(twoTraitFans)).toBeGreaterThanOrEqual(0.5);
+    }
+  );
+
+  it.fails('who likes one price range gets results by 20 swipes at least half the time', () => {
+    expect(found(priceFans)).toBeGreaterThanOrEqual(0.5);
+  });
+});
 
 describe('a catalog of 150 cars', () => {
   const random = randomFrom(42);
