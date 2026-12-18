@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
 import { groupLabel, groupPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
+import { atPrices, readPrices, savePrices, type Price } from '../lib/prices';
 import {
   guesses,
   moreThatFit,
@@ -15,6 +16,7 @@ import { CarDetails } from './CarDetails';
 import { CarPhoto } from './CarPhoto';
 import { ConfirmButton } from './ConfirmButton';
 import { InstallCard } from './InstallCard';
+import { PriceFilter } from './PriceFilter';
 import { ShareButton } from './ShareButton';
 import { PassSign } from './signs';
 import { Silhouette } from './Silhouette';
@@ -137,10 +139,13 @@ function MoreModels({ group, models }: { group: Group; models: Model[] }) {
 function GroupSection({
   result: { group, suggestions, shown },
   more,
+  none,
   shared,
 }: {
   result: GroupResult<Car>;
   more: Model[];
+  /** Nothing in the group is at the chosen prices. */
+  none: boolean;
   shared: boolean;
 }) {
   return (
@@ -149,6 +154,7 @@ function GroupSection({
         {group.kind === 'body' && <Silhouette body={group.value} className="mb-1.5 w-14" />}
         {groupLabel(group)}
       </h2>
+      {none && <p className="mt-3">No other {groupPlural(group)} start at that price.</p>}
       {suggestions.length > 0 && (
         <>
           <h3 className="mt-3 font-semibold">
@@ -220,9 +226,33 @@ export function ResultsView({
   children?: ReactNode;
 }) {
   const who = shared ? 'They' : 'You';
-  const groups = results(cars, answers);
-  const guessed = groups.length ? [] : guesses(cars, answers);
+  // Someone else's results start unfiltered, and filtering them is not a choice to remember.
+  const [chosen, setChosen] = useState<Price[]>(() => (shared ? [] : readPrices()));
+  // When the taste itself is a price, another price would only contradict it.
+  const byPrice = results(cars, answers)[0]?.group.kind === 'price';
+  const prices = byPrice ? [] : chosen;
+  // Only what is suggested changes: the taste comes from the swipes.
+  const priced = atPrices(cars, prices);
+  const groups = results(priced, answers);
+  /** Whether a guess is possible at any price. */
+  const canGuess = !groups.length && guesses(cars, answers).length > 0;
+  const guessed = canGuess ? guesses(priced, answers) : [];
   const models = useModels();
+  const everyModel = atPrices([...cars, ...models], prices);
+  const sections = groups.map((result, index) => ({
+    result,
+    more: models.length
+      ? moreThatFit(
+          everyModel,
+          answers,
+          result,
+          groups.slice(0, index).map(({ group }) => group)
+        )
+      : [],
+  }));
+  const showing =
+    guessed.length +
+    sections.reduce((sum, { result, more }) => sum + result.suggestions.length + more.length, 0);
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   return (
     <>
@@ -264,30 +294,38 @@ export function ResultsView({
         } ${groups.length ? '[--road-rise:3rem]' : liked.length ? 'mt-8' : ''}`}
       >
         <div className="mb-10 grid gap-3 empty:hidden lg:max-w-[26rem]">{next}</div>
-        {groups.map((result, index) => (
+        {!byPrice && (groups.length > 0 || canGuess) && (
+          <PriceFilter
+            prices={prices}
+            onChange={next => {
+              setChosen(next);
+              if (!shared) savePrices(next);
+            }}
+          />
+        )}
+        <p aria-live="polite" className="sr-only">
+          {prices.length > 0 && `${showing} ${showing === 1 ? 'car fits' : 'cars fit'}`}
+        </p>
+        {sections.map(({ result, more }) => (
           <GroupSection
             key={groupKey(result.group)}
             result={result}
-            shared={shared}
-            more={
-              models.length
-                ? moreThatFit(
-                    [...cars, ...models],
-                    answers,
-                    result,
-                    groups.slice(0, index).map(({ group }) => group)
-                  )
-                : []
+            more={more}
+            // Not before the models have loaded, because one of them may be at that price.
+            none={
+              prices.length > 0 && models.length > 0 && !more.length && !result.suggestions.length
             }
+            shared={shared}
           />
         ))}
-        {guessed.length > 0 && (
+        {canGuess && (
           <section className="mb-10">
             <h2 className="text-xl font-extrabold">Our best guess so far</h2>
             <p className="mt-1">
               The closest to what {shared ? 'they' : 'you'} liked, but only a guess.
             </p>
-            <ul className={grid}>
+            {!guessed.length && <p className="mt-3">Nothing to guess at that price.</p>}
+            <ul className={`${grid} empty:hidden`}>
               {guessed.map(({ car, traits, like }) => (
                 <ResultCar key={car.id} level="h3" car={car} reason={reasonLabel(traits, like)} />
               ))}
