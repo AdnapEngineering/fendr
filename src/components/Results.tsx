@@ -1,14 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
-import {
-  groupLabel,
-  groupPlural,
-  listed,
-  priceLabel,
-  reasonLabel,
-  startLabel,
-} from '../lib/labels';
+import { groupLabel, groupPlural, listed, reasonLabel, startLabel } from '../lib/labels';
 import { atPrices, readPrices, savePrices, type Price } from '../lib/prices';
 import {
   guesses,
@@ -102,8 +95,8 @@ const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-6';
 /** Rows to show before "Show all". */
 const FEW = 8;
 
-/** Models without photos, closest match first. Those outside the deck have only a price range. */
-function MoreModels({ group, models }: { group: Group; models: (Car | Model)[] }) {
+/** Models without photos, closest match first. */
+function MoreModels({ group, models }: { group: Group; models: Model[] }) {
   const [all, setAll] = useState(false);
   return (
     <>
@@ -119,7 +112,7 @@ function MoreModels({ group, models }: { group: Group; models: (Car | Model)[] }
               {car.make} {car.model}
             </span>
             <span className="shrink-0 text-right text-sm">
-              {'startsAt' in car ? startLabel(car) : priceLabel(car.price)}
+              {startLabel(car)}
               {car.lastYear !== null && (
                 <span className="block text-gravel">sold until {car.lastYear}</span>
               )}
@@ -148,7 +141,7 @@ function GroupSection({
   shared,
 }: {
   result: GroupResult<Car>;
-  more: (Car | Model)[];
+  more: Model[];
   /** Nothing in the group is at the chosen prices. */
   none: boolean;
   shared: boolean;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { priceBand } from './price-band.ts';
 
 /** Fendr only covers cars sold new in the US for at least one model year from this one on. */
 export const MIN_MODEL_YEAR = 2016;
@@ -35,10 +36,6 @@ export type Size = (typeof SIZES)[number];
 export type Fuel = (typeof FUELS)[number];
 
 const unique = (values: readonly unknown[]) => new Set(values).size === values.length;
-
-/** The price range a starting price falls in: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 $70k and up. */
-export const priceBand = (dollars: number): 1 | 2 | 3 | 4 =>
-  dollars < 30_000 ? 1 : dollars < 45_000 ? 2 : dollars < 70_000 ? 3 : 4;
 
 /** One car as written by hand in data/cars.ts. */
 export const carSchema = z
@@ -101,6 +98,7 @@ export const modelSchema = z.strictObject({
   body: carSchema.shape.body,
   size: carSchema.shape.size,
   fuels: carSchema.shape.fuels,
+  startsAt: carSchema.shape.startsAt,
   price: carSchema.shape.price,
   traits: z.array(z.enum(TRAITS)).min(1).max(4).refine(unique, 'Traits repeat'),
 });
