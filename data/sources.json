@@ -1681,5 +1681,228 @@
     ],
     "unverified": [],
     "note": "Over the deck's $65k limit, asked for on 2026-12-18."
+  },
+  "mazda-cx-5": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mazda/cx-5",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mazda_CX-5",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The photo is of a European one. A hybrid is announced for 2027 but not on sale yet."
+  },
+  "honda-hr-v": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/honda/hr-v",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Honda_HR-V",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Refreshed for 2026. The photo is of one from before that."
+  },
+  "toyota-corolla-cross": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/corolla-cross",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Corolla_Cross",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Refreshed for 2026. The photo is of one from before that."
+  },
+  "volkswagen-tiguan": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/tiguan",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_Tiguan",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "buick-envista": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/buick/envista",
+        "fields": ["lastYear", "body", "seats", "fuels"]
+      },
+      {
+        "url": "https://www.iseecars.com/car/2026-buick-envista-price",
+        "fields": ["price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Buick_Envista",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Car and Driver only estimates the 2027 price, so the price is the 2026 one."
+  },
+  "ford-mustang-mach-e": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/mustang-mach-e",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_Mustang_Mach-E",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The photo is of a European one."
+  },
+  "chevrolet-equinox-ev": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/equinox-ev",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Equinox_EV",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "bmw-x3": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/bmw/x3",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/BMW_X3_(G45)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Gas only in the US. The plug-in hybrid of this generation is not sold here, and the 48-volt system does not count as a hybrid."
+  },
+  "mercedes-benz-glc": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mercedes-benz/glc-class",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_GLC",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "audi-q5": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/audi/q5",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Audi_Q5",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Gas only in the US. The plug-in hybrid ended with the 2025 model year. The photo is of a European one."
+  },
+  "lexus-nx": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/lexus/nx",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Lexus_NX",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "acura-mdx": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/acura/mdx",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Acura_MDX",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Car and Driver says it has no hybrid version. The last one was in the generation before."
+  },
+  "volkswagen-atlas": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/atlas",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_Atlas",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Redesigned for 2027, and the price is for that one."
+  },
+  "dodge-durango": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/dodge/durango",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Dodge_Durango",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The cheapest version has two rows. A third is optional."
+  },
+  "volkswagen-jetta": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/jetta",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A7)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "chevrolet-bolt-ev": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/bolt-2027",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Bolt",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Back for 2027 after ending in 2023. Car and Driver calls it a hatchback."
   }
 }
