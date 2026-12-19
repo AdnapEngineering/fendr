@@ -43,13 +43,13 @@ export function groupLabel(group: Group): string {
 }
 
 const PRICED_CARS = {
-  1: 'cars under $30k',
-  2: 'cars from $30k to $45k',
-  3: 'cars from $45k to $70k',
-  4: 'cars over $70k',
+  1: 'cars that start under $30k',
+  2: 'cars that start at $30k to $45k',
+  3: 'cars that start at $45k to $70k',
+  4: 'cars that start over $70k',
 } as const;
 
-/** A group in the middle of a sentence: "off-road SUVs", "sporty cars", "cars under $30k". */
+/** A group in the middle of a sentence: "off-road SUVs", "sporty cars", "cars that start under $30k". */
 export function groupPlural(group: Group): string {
   if (group.kind === 'body') return bodyPlural(group.value);
   if (group.kind === 'trait') return `${group.value} cars`;
@@ -68,7 +68,14 @@ const PRICES = { 1: 'Under $30k', 2: '$30k to $45k', 3: '$45k to $70k', 4: 'Over
 export const priceTerm = ({ lastYear }: Pick<Car, 'lastYear'>): string =>
   lastYear === null ? 'Starts around' : 'Price when new';
 
-/** Rough starting price. */
+/**
+ * A starting price to the hundred: "$41,600". Rounded down, so that one just under $30,000 never
+ * looks as if it were in the next range.
+ */
+export const startLabel = ({ startsAt }: Pick<Car, 'startsAt'>): string =>
+  `$${(Math.floor(startsAt / 100) * 100).toLocaleString('en-US')}`;
+
+/** The range a starting price falls in. */
 export const priceLabel = (price: Car['price']): string => PRICES[price];
 
 /** "Gas", "Gas or hybrid", "Gas, hybrid or plug-in": short enough for one line on a small phone. */

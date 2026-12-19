@@ -9,8 +9,8 @@ it('covers every body style', () => {
   expect(BODY_STYLES.filter(body => !catalog.some(car => car.body === body))).toEqual([]);
 });
 
-/** Over $70k, but among the ten best sellers of their body style in 2025. See PLAN.md. */
-const DEAR_BEST_SELLERS = [
+/** Over $70k, but best sellers of their body style in 2025, or asked for. See PLAN.md. */
+const DEAR = [
   'rivian-r1s',
   'tesla-model-s',
   'chevrolet-corvette',
@@ -21,11 +21,14 @@ const DEAR_BEST_SELLERS = [
   'porsche-911-cabriolet',
   'porsche-718-boxster',
   'bmw-8-series-convertible',
+  'mercedes-benz-cle-cabriolet',
+  'cadillac-escalade',
+  'rivian-r1t',
 ];
 
-it('leaves out cars that start over $70k, which few people here would buy, except best sellers', () => {
+it('leaves out cars that start over $70k, which few people here would buy, except the ones chosen', () => {
   const dear = catalog.filter(car => car.price === 4).map(car => car.id);
-  expect(dear.sort()).toEqual([...DEAR_BEST_SELLERS].sort());
+  expect(dear.sort()).toEqual([...DEAR].sort());
 });
 
 it('gives every car a versioned photo address and a credit', () => {

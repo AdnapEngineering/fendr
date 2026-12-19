@@ -4,7 +4,7 @@ import { cars } from '../data/cars';
 import photos from '../data/photos.json';
 import sources from '../data/sources.json';
 import { BODY_STYLES, buildCatalog, type CatalogCar } from '../src/lib/catalog';
-import { BODY_LABELS, fuelLabel, priceLabel, priceTerm, yearsLabel } from '../src/lib/labels';
+import { BODY_LABELS, fuelLabel, priceTerm, startLabel, yearsLabel } from '../src/lib/labels';
 
 // Writes every car to one page that opens straight from disk, for spotting bad photos or tags.
 const OUTPUT = 'review-sheet.html';
@@ -55,7 +55,7 @@ function card(car: CatalogCar): string {
     ['Size', car.size],
     ['Seats, at most', String(car.seats)],
     ['Fuels', fuelLabel(car.fuels)],
-    [priceTerm(car), priceLabel(car.price)],
+    [priceTerm(car), startLabel(car)],
     ['Traits', car.traits.join(', ')],
     ['Alt text', car.photoAlt],
   ];

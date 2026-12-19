@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Car } from '../lib/catalog';
-import { BODY_LABELS, fuelLabel, priceLabel, priceTerm, yearsLabel } from '../lib/labels';
+import { BODY_LABELS, fuelLabel, priceTerm, startLabel, yearsLabel } from '../lib/labels';
 import { button } from './buttons';
 import { CarPhoto } from './CarPhoto';
 
@@ -17,7 +17,7 @@ export function CarDetails({ car, onClose }: { car: Car; onClose: () => void }) 
   const facts = [
     ['Body style', BODY_LABELS[car.body]],
     ['Sold new', yearsLabel(car)],
-    [priceTerm(car), priceLabel(car.price)],
+    [priceTerm(car), startLabel(car)],
     ['Runs on', fuelLabel(car.fuels)],
     ['Seats, at most', String(car.seats)],
   ];

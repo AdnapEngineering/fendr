@@ -6,6 +6,7 @@ import {
   nameLines,
   priceLabel,
   priceTerm,
+  startLabel,
   yearsLabel,
 } from './labels';
 
@@ -15,6 +16,14 @@ it.each([
   [2019, 2019, '2019'],
 ])('labels %s-%s as %s', (firstYear, lastYear, label) => {
   expect(yearsLabel({ firstYear, lastYear })).toBe(label);
+});
+
+it.each([
+  [41_630, '$41,600'],
+  [29_990, '$29,900'],
+  [106_895, '$106,800'],
+])('shows a start of %s as %s', (startsAt, label) => {
+  expect(startLabel({ startsAt })).toBe(label);
 });
 
 it('labels a price band', () => {
@@ -51,5 +60,5 @@ it('names a body style, a trait and a price, on a sign and in a sentence', () =>
   expect(groupLabel({ kind: 'trait', value: 'sporty' })).toBe('Sporty');
   expect(groupPlural({ kind: 'trait', value: 'sporty' })).toBe('sporty cars');
   expect(groupLabel({ kind: 'price', value: 1 })).toBe('Under $30k');
-  expect(groupPlural({ kind: 'price', value: 2 })).toBe('cars from $30k to $45k');
+  expect(groupPlural({ kind: 'price', value: 2 })).toBe('cars that start at $30k to $45k');
 });

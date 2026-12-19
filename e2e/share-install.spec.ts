@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { carNumbers } from '../data/car-numbers';
 import { cars } from '../data/cars';
+import { models } from '../data/models';
 import { encodeSwipes } from '../src/lib/share';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -68,8 +69,9 @@ test('results can be shared, and the link lists the cars that fit', async ({ pag
   await page.goto(url);
   await expect(heading(page, 'Their kind of car')).toBeVisible();
   await expect(heading(page, 'More that fit, closest first')).toBeVisible();
-  await page.getByRole('button', { name: /^Show all \d+ trucks$/ }).click();
   await expect(page.getByText('GMC Sierra 1500')).toBeVisible();
+  // One from outside the deck.
+  await expect(page.getByText('GMC Canyon')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await expect(page).toHaveTitle('Shared results | Fendr');
   await page.getByRole('link', { name: 'Find my kind of car' }).click();
@@ -342,7 +344,14 @@ test.describe('the price filter', () => {
     await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'false');
     const shown = (await names(page)).filter(text => !liked.some(name => text.startsWith(name)));
     expect(shown.length).toBeGreaterThan(0);
-    for (const text of shown) expect(text).toMatch(/\$45k to \$70k|Over \$70k/);
+    // By each car's own price, since what is shown may be a price or a range.
+    const dear = [...cars, ...models].filter(car => car.price >= 3);
+    for (const text of shown) {
+      expect(
+        dear.some(car => text.startsWith(`${car.make} ${car.model}`)),
+        text
+      ).toBe(true);
+    }
     await expect(line).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -384,7 +393,8 @@ test.describe('the price filter', () => {
   test('still says so when the other models can’t load', async ({ page }) => {
     await page.route(/\/models-[^/]*\.js$/, route => route.abort());
     await save(page);
-    await button(page, 'Over $70k').click();
+    // The only truck under $30k is already liked.
+    await button(page, 'Under $30k').click();
     await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
   });
 

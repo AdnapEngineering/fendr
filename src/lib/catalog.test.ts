@@ -11,6 +11,7 @@ const car: CarInput = {
   size: 'midsize',
   seats: 5,
   fuels: ['gas'],
+  startsAt: 35_000,
   price: 2,
   traits: ['boxy', 'rugged'],
   photoYear: 2023,
