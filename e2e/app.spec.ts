@@ -368,24 +368,24 @@ test.describe('results', () => {
   });
 
   test('come within 20 swipes and suggest unseen cars in the style they like', async ({ page }) => {
-    const swipes = await swipeAs(page, ['off-road-suv']);
+    const swipes = await swipeAs(page, ['sedan']);
     expect(swipes).toBeGreaterThanOrEqual(12);
     expect(swipes).toBeLessThanOrEqual(20);
     await expect(result(page)).toBeVisible();
     const section = page.locator('section', { has: page.getByRole('heading', { level: 2 }) });
-    await expect(section.getByRole('heading', { level: 2 })).toHaveText(['Off-road SUV']);
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText(['Sedan']);
     await expect(section.getByRole('list')).toHaveCount(3);
     const [suggested, more, liked] = await section.getByRole('list').all();
     // Models outside the deck, a few at first and then all.
     await expect(more!.getByRole('listitem')).toHaveCount(8);
-    await section.getByRole('button', { name: /^Show all \d+ off-road SUVs$/ }).click();
-    await expect(more!).toContainText('Lexus GX');
+    await section.getByRole('button', { name: /^Show all \d+ sedans$/ }).click();
+    await expect(more!).toContainText('Volkswagen Jetta');
     await section.getByRole('button', { name: 'Show fewer' }).click();
     await expect(more!.getByRole('listitem')).toHaveCount(8);
     expect(await suggested!.getByRole('listitem').count()).toBeGreaterThanOrEqual(2);
     expect(await liked!.getByRole('listitem').count()).toBeGreaterThanOrEqual(3);
     for (const name of await section.getByRole('listitem').getByRole('heading').allTextContents()) {
-      expect(bodies.get(name), name).toBe('off-road-suv');
+      expect(bodies.get(name), name).toBe('sedan');
     }
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 

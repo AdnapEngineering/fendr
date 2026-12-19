@@ -5,7 +5,7 @@ import { simulate } from './simulate';
 import { favorites, guesses, results } from './taste';
 
 const trucks = simulate(cars, 3, 20, car => (car.body === 'truck' ? 1 : 0));
-const mixed = simulate(cars, 5, 20, () => 0.5);
+const mixed = simulate(cars, 6, 20, () => 0.5);
 
 describe('testRound', () => {
   it('mixes the suggestions with ten random cars, all unseen and each once', () => {

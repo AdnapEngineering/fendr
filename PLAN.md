@@ -71,6 +71,7 @@
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
 - [ ] M5 Full deck: about 150 cars, 10-12 per body style where the US market allows, with every major brand represented
       Done when: every photo and tag has been reviewed on one page, and a test fails if a major brand sells a main body style (compact SUV, large SUV, truck, sedan) and has no car of it in the deck. It works from the full model list, and any exception is written down with a reason.
+      State (2026-12-18): 112 cars. Added the best sellers of each body style that were missing, and ten for variety: Cadillac Lyriq, Fiat 124 Spider, Fiat 500, Ford Flex, Genesis G70, Hyundai Ioniq 6, Hyundai Santa Cruz, Jeep Gladiator, Volkswagen Golf Alltrack and Volvo V90 Cross Country. Every price and body style in the deck was checked again, mostly against Car and Driver. The brand test is not written yet.
 - [ ] M6 Filters and garage. Done early: car details, share links, link previews, the install offer, and carrying swipes to the installed iPhone app by pasting a link
       Done when: swipes survive installing on a real iPhone, airplane mode works on a real phone, and axe finds no violations
 
@@ -79,7 +80,8 @@
 - Vite + React over Astro, because the screens share saved state; trade-off: no separate HTML per page
 - Catalog in the repo, because it is hand-reviewed and an outage can't block a build; trade-off: a change needs a deploy
 - The best 2-3 cars per leading style are held back from the deck, because otherwise swiping uses up the good suggestions; trade-off: fewer likes while swiping
-- The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them
+- The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them. Exceptions, asked for on 2026-12-18: cars among the ten best sellers of their body style, such as the Chevrolet Corvette and Porsche 911, because few coupes and convertibles are sold; and the Volvo V90 Cross Country, because few wagons are
+- The deck has the ten best sellers of each body style in 2025, where ten are sold and counted, by GoodCarBadCar's full-year figures sorted into Fendr's body styles. Three gaps in the data: wagons have almost no published figures, so theirs were picked for variety; only seven minivans had sales that year; and sales of a coupe and its convertible are counted together, so the convertible ranking is partly a guess
 - A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: no way to take one back. Each car is a permanent number in `data/car-numbers.ts`, two letters in the link, so 20 swipes make a link of about 85 characters
 - Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
 - Cards show three facts: years, price and what it runs on. Seats are in the details, because more on the card slows the swiping; no transmission, because nearly every car would say automatic

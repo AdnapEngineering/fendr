@@ -9,7 +9,8 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { name, 
 const card = (page: Page) => heading(page, 'Keep Fendr on your phone');
 
 const trucks = cars.filter(car => car.body === 'truck').slice(0, 4);
-const others = cars.filter(car => car.body !== 'truck').slice(0, 10);
+const notTrucks = cars.filter(car => car.body !== 'truck');
+const others = notTrucks.slice(0, 10);
 /** Someone who likes trucks. */
 const swipes = [
   ...others.map(({ id }) => ({ car: id, liked: false })),
@@ -240,6 +241,11 @@ test('testers rate a mixed round before their results, apart from their own swip
       value: { writeText: async (text: string) => void (document.title = text) },
     });
   });
+  // One pass in every other body style, so that the trucks to come stand out.
+  const oneOfEach = [...new Map(notTrucks.map(car => [car.body, car])).values()].map(({ id }) => ({
+    car: id,
+    liked: false,
+  }));
   await save(page);
   await page.evaluate(
     list =>
@@ -247,7 +253,7 @@ test('testers rate a mixed round before their results, apart from their own swip
         'fendr:test-swipes',
         JSON.stringify({ version: 1, seed: 1, swipes: list.map(swipe => ({ ...swipe, at: 1 })) })
       ),
-    swipes.slice(0, 10)
+    oneOfEach
   );
   await page.goto('/test');
   // The last few swipes are made here, and no result shows before the second round.

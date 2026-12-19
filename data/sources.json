@@ -498,19 +498,15 @@
     "sources": [
       {
         "url": "https://www.caranddriver.com/mini/cooper",
-        "fields": ["lastYear", "body", "seats", "fuels"]
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
       },
       {
         "url": "https://en.wikipedia.org/wiki/Mini_Hatch",
         "fields": ["firstYear"]
-      },
-      {
-        "url": "https://www.cars.com/articles/mini-releases-pricing-for-full-2026-lineup-510840",
-        "fields": ["price"]
       }
     ],
     "unverified": [],
-    "note": "The two-door in the photo seats four. A four-door Cooper seats five. Starts at $30,675 with delivery, just over the $30k line."
+    "note": "The two-door in the photo seats four. A four-door Cooper seats five. Starts at $26,850 for the Oxford Edition; the next version up is $30,850."
   },
   "mazda-3": {
     "sources": [
@@ -581,16 +577,16 @@
         "fields": ["lastYear", "body", "seats"]
       },
       {
-        "url": "https://www.bmwusa.com/vehicles/2-series/coupe/overview.html",
-        "fields": ["price"]
-      },
-      {
         "url": "https://www.fueleconomy.gov/feg/download.shtml",
         "fields": ["fuels"]
+      },
+      {
+        "url": "https://www.caranddriver.com/bmw/2-series",
+        "fields": ["price"]
       }
     ],
     "unverified": ["firstYear"],
-    "note": "The photo shows the faster M240i."
+    "note": "The photo shows the faster M240i, the only coupe Car and Driver lists for 2027, from $54,950. The 2026 230i started at $43,550."
   },
   "toyota-gr86": {
     "sources": [
@@ -718,10 +714,22 @@
       {
         "url": "https://www.fueleconomy.gov/feg/download.shtml",
         "fields": ["fuels"]
+      },
+      {
+        "url": "https://www.cars.com/research/mini-convertible-2024/specs/439066",
+        "fields": ["price"]
+      },
+      {
+        "url": "https://autofinder.com/cars/mini/convertible/2024",
+        "fields": ["body", "seats"]
+      },
+      {
+        "url": "https://edmunds.com/mini/convertible/2024/",
+        "fields": ["firstYear"]
       }
     ],
-    "unverified": ["firstYear", "lastYear", "body", "seats", "price"],
-    "note": "A new generation arrived for 2025, starting at $35,775 with delivery for 2026."
+    "unverified": ["lastYear"],
+    "note": "Started at $35,700 in its last year. A new generation arrived for 2025, starting at $35,775 with delivery for 2026."
   },
   "bmw-4-series-convertible": {
     "sources": [
@@ -776,19 +784,15 @@
     "sources": [
       {
         "url": "https://www.caranddriver.com/buick/regal-tourx",
-        "fields": ["lastYear", "body", "seats", "fuels"]
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
       },
       {
         "url": "https://en.wikipedia.org/wiki/Buick_Regal",
         "fields": ["firstYear", "lastYear"]
-      },
-      {
-        "url": "https://www.motorauthority.com/image/100598349_2018-buick-regal-tourx",
-        "fields": ["price"]
       }
     ],
     "unverified": [],
-    "note": "Started at $29,995 with delivery, just under the $30k line."
+    "note": "Started at $30,295 in its last year, just over the $30k line, and at $29,995 before that."
   },
   "mini-clubman": {
     "sources": [
@@ -927,5 +931,698 @@
     ],
     "unverified": [],
     "note": "Discontinued: price band uses its price when new, not the used price."
+  },
+  "chevrolet-equinox": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/equinox",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Equinox",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The electric Equinox EV is a separate model. Starts at $31,695 with delivery."
+  },
+  "hyundai-tucson": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/tucson",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Tucson",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "A new generation arrives for 2027; this card shows the outgoing one."
+  },
+  "chevrolet-trax": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/trax",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Trax",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "kia-sportage": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/sportage",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_Sportage",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $30,485, just over the $30k line."
+  },
+  "subaru-forester": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/subaru/forester",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Subaru_Forester",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "chevrolet-traverse": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/traverse",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Traverse",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "hyundai-santa-fe": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/santa-fe",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Santa_Fe",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "toyota-grand-highlander": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/grand-highlander",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Grand_Highlander",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $44,155, just under the $45k line."
+  },
+  "honda-pilot": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/honda/pilot",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Honda_Pilot",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $44,190, just under the $45k line."
+  },
+  "hyundai-palisade": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/palisade",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Palisade",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "kia-sorento": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/sorento",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_Sorento",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "honda-passport": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/honda/passport",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Honda_Passport",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Calling it an off-road SUV is our judgement. Starts at $46,790."
+  },
+  "toyota-land-cruiser": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/land-cruiser",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Land_Cruiser_Prado",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Sold only as a hybrid since it came back for 2024."
+  },
+  "lexus-gx": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/lexus/gx",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Lexus_GX",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $69,085, just under the $70k line."
+  },
+  "rivian-r1s": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/rivian/r1s",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Rivian_R1S",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Calling it an off-road SUV is our judgement."
+  },
+  "gmc-sierra-1500": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/gmc/sierra-1500",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Silverado",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "A new generation arrives for 2027; this card shows the outgoing one. Six seats only with the front bench."
+  },
+  "toyota-tundra": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/toyota/tundra",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Toyota_Tundra",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $45,085, just over the $45k line."
+  },
+  "chevrolet-colorado": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/colorado",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Colorado",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The diesel was dropped with the 2023 redesign."
+  },
+  "ford-ranger": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/ranger",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_Ranger_(Americas)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "nissan-sentra": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/nissan/sentra",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Nissan_Sentra",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "hyundai-elantra": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/elantra",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Elantra",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "A new generation arrives for 2027; this card shows the outgoing one."
+  },
+  "kia-k4": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/k4",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_K4",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Also sold as a hatchback; the card is for the sedan."
+  },
+  "nissan-altima": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/nissan/altima",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Nissan_Altima",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $29,065, just under the $30k line."
+  },
+  "kia-k5": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/kia/k5",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Kia_K5",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The photo is from before the 2025 front-end change. Starts at $28,935, just under the $30k line."
+  },
+  "subaru-impreza": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/subaru/impreza",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Subaru_Impreza",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "audi-a5": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/audi/a5",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Audi_A5",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Car and Driver calls it a hatchback: the rear window lifts with the trunk."
+  },
+  "mitsubishi-mirage": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mitsubishi/mirage",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mitsubishi_Mirage",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new. The photo shows a Japanese car with the look sold in the US from 2017 to 2020."
+  },
+  "tesla-model-s": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/tesla/model-s",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Tesla_Model_S",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Production ended in May 2026. Wikipedia and NHTSA list it through 2026."
+  },
+  "bmw-4-series": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/bmw/4-series",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["firstYear"]
+  },
+  "chevrolet-corvette": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/corvette",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C8)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling coupes. The photo does not say its model year; 2021 is an estimate."
+  },
+  "mercedes-benz-cle-coupe": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mercedes-benz/cle-class",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_CLE",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "porsche-911": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/911",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["firstYear"],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling coupes. The photo was taken in December 2021; the model year is an estimate."
+  },
+  "porsche-718-cayman": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/718-cayman",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Porsche_Boxster_and_Cayman",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling coupes. Discontinued: price band uses its price when new. The photo was taken in March 2019; the model year is an estimate."
+  },
+  "bmw-8-series": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/bmw/8-series",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/BMW_8_Series_(G15)",
+        "fields": ["lastYear"]
+      }
+    ],
+    "unverified": ["firstYear"],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling coupes. Production ended in 2026."
+  },
+  "chevrolet-corvette-convertible": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chevrolet/corvette",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C8)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling convertibles. Car and Driver's $74,595 is for the coupe; the convertible costs more."
+  },
+  "mercedes-benz-cle-cabriolet": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mercedes-benz/cle-class",
+        "fields": ["lastYear", "body", "fuels"]
+      },
+      {
+        "url": "https://kbb.com/mercedes-benz/cle/",
+        "fields": ["seats"]
+      },
+      {
+        "url": "https://www.iseecars.com/car/mercedes-benz-cle-price",
+        "fields": ["price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_CLE",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "The 2026 lists at $68,050, or $69,400 with delivery, just under the $70k line. Over the deck's $65k limit, but one of the ten best-selling convertibles."
+  },
+  "porsche-911-cabriolet": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/911",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["firstYear"],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling convertibles. Car and Driver's price is for the coupe; the convertible costs more. The photo shows the faster Turbo, and its model year is an estimate."
+  },
+  "porsche-718-boxster": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/porsche/718-boxster",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Porsche_Boxster_and_Cayman",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling convertibles. Discontinued: price band uses its price when new."
+  },
+  "bmw-8-series-convertible": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/bmw/8-series",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/BMW_8_Series_(G15)",
+        "fields": ["lastYear"]
+      }
+    ],
+    "unverified": ["firstYear"],
+    "note": "Over the deck's $65k limit, but one of the ten best-selling convertibles. Production ended in 2026."
+  },
+  "chrysler-voyager": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/chrysler/voyager",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Chrysler_Voyager",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Sold only to fleets from 2022 to 2024. Production ended in 2026."
+  },
+  "mercedes-benz-metris": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/mercedes-benz/metris",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_Vito",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new."
+  },
+  "hyundai-ioniq-6": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/ioniq-6",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Ioniq_6",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Wikipedia has the regular version sold in the US through 2025. The faster Ioniq 6 N is still sold."
+  },
+  "fiat-500": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/fiat/500",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Fiat_500_(2007)",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new. The electric 500e is a separate model."
+  },
+  "fiat-124-spider": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/fiat/124-spider",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Fiat_124_Spider_(2016)",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Discontinued: price band uses its price when new."
+  },
+  "jeep-gladiator": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/jeep/gladiator",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Jeep_Gladiator_(JT)",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $44,095, just under the $45k line. The diesel has been dropped."
+  },
+  "hyundai-santa-cruz": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/hyundai/santa-cruz",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Hyundai_Santa_Cruz",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
+  },
+  "ford-flex": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/ford/flex",
+        "fields": ["body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Ford_Flex",
+        "fields": ["firstYear", "lastYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Car and Driver likens it to an old-school station wagon. Discontinued: price band uses its price when new, $31,670 before delivery."
+  },
+  "volkswagen-golf-alltrack": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volkswagen/golf-alltrack",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      }
+    ],
+    "unverified": ["firstYear"],
+    "note": "NHTSA lists it through 2020, but 2019 is the last one Car and Driver covers. Discontinued: price band uses its price when new."
+  },
+  "volvo-v90-cross-country": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/volvo/v90-cross-country",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Volvo_V90",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Over the deck's $65k limit at $68,195, but picked because few wagons are sold."
+  },
+  "genesis-g70": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/genesis/g70",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Genesis_G70",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": [],
+    "note": "Starts at $45,245, just over the $45k line."
+  },
+  "cadillac-lyriq": {
+    "sources": [
+      {
+        "url": "https://www.caranddriver.com/cadillac/lyriq",
+        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Cadillac_Lyriq",
+        "fields": ["firstYear"]
+      }
+    ],
+    "unverified": []
   }
 }
