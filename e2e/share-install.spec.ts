@@ -403,7 +403,8 @@ test.describe('the price filter', () => {
   test('works on a guess too, and never hides itself', async ({ page }) => {
     const styles = new Set<string>();
     const mixed = cars.filter(car => !styles.has(car.body) && styles.add(car.body));
-    const rest = cars.filter(car => !mixed.includes(car)).slice(0, 10);
+    // Every car over $70k is swiped on already, so there is none left to guess.
+    const rest = cars.filter(car => !mixed.includes(car) && car.price === 4);
     await save(
       page,
       [...mixed, ...rest].map(({ id }, i) => ({ car: id, liked: i % 2 === 0 }))
