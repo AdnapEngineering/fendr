@@ -212,6 +212,7 @@ export function ResultsView({
   answers,
   shared = false,
   canContinue = false,
+  canReload = true,
   next,
   children,
 }: {
@@ -221,6 +222,8 @@ export function ResultsView({
   shared?: boolean;
   /** Whether there are cars left to swipe. */
   canContinue?: boolean;
+  /** Whether these would still be here after a reload. */
+  canReload?: boolean;
   /** What to do next, right under the sign, so that nobody has to scroll past the cars for it. */
   next: ReactNode;
   /** Anything for the very end. */
@@ -323,17 +326,23 @@ export function ResultsView({
           />
         ))}
         {/* A guess only ever names cars in the deck. */}
-        {status === 'failed' && groups.length > 0 && (
-          <div role="status" className="mb-10 lg:max-w-[26rem]">
-            <p>The list of other models that fit didn’t load. Your swipes are safe.</p>
-            <button
-              type="button"
-              // Not another import: a browser can keep giving the same failed answer.
-              onClick={() => window.location.reload()}
-              className={`${button} mt-3 w-full`}
-            >
-              Reload
-            </button>
+        {groups.length > 0 && (
+          <div className={status === 'failed' ? 'mb-10 lg:max-w-[26rem]' : undefined}>
+            {/* Always here, because screen readers may miss one that arrives with its words. */}
+            <p role="status">
+              {status === 'failed' &&
+                `The list of other models that fit didn’t load.${canReload && !shared ? ' Your swipes are safe.' : ''}`}
+            </p>
+            {status === 'failed' && canReload && (
+              <button
+                type="button"
+                // Not another import: a browser can keep giving the same failed answer.
+                onClick={() => window.location.reload()}
+                className={`${button} mt-3 w-full`}
+              >
+                Reload
+              </button>
+            )}
           </div>
         )}
         {canGuess && (
@@ -376,12 +385,14 @@ export function Results({
   cars,
   answers,
   canContinue,
+  canReload,
   onContinue,
   onStartOver,
 }: {
   cars: Car[];
   answers: Answer<Car>[];
   canContinue: boolean;
+  canReload: boolean;
   onContinue: () => void;
   onStartOver: () => void;
 }) {
@@ -391,6 +402,7 @@ export function Results({
       cars={cars}
       answers={answers}
       canContinue={canContinue}
+      canReload={canReload}
       next={
         (canContinue || canShare) && (
           <div className="flex flex-wrap gap-3">

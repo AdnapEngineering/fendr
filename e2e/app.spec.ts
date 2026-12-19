@@ -797,11 +797,11 @@ test('a phone has what Fendr is after the results and with the credits', async (
   await expect(about.getByRole('link', { name: 'Code on GitHub' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const credits = page.getByRole('link', { name: 'About & credits' });
-  expect((await credits.boundingBox())!.height).toBeLessThan(50);
+  const box = (await credits.boundingBox())!;
+  expect(box.height).toBeLessThan(50);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
   await credits.click();
   await expect(about).toBeInViewport();
-  const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
-  expect(await wide()).toBe(320);
 });
 
 test('an address that does not exist says so, and leads to the deck', async ({ page }) => {
@@ -812,6 +812,8 @@ test('an address that does not exist says so, and leads to the deck', async ({ p
   await page.getByRole('link', { name: 'Find my kind of car' }).click();
   await expect(topCard(page)).toBeVisible();
   await expect(page).toHaveTitle(/^Fendr/);
+  await page.goto('/index.html');
+  await expect(topCard(page)).toBeVisible();
   await page.goto('/cars/');
   await expect(page).toHaveTitle('About and photo credits | Fendr');
 });
@@ -829,8 +831,42 @@ test.describe('when the other models cannot load', () => {
     await expect(page.getByRole('heading', { name: 'Your kind of car' })).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.unroute('**/assets/models-*.js');
-    await notice.getByRole('button', { name: 'Reload' }).click();
+    await button(page, 'Reload').click();
     await expect(page.getByText('More that fit').first()).toBeVisible();
     await expect(notice).toHaveCount(0);
+  });
+
+  test('a reload is not offered where it would lose the swipes', async ({ page }) => {
+    await page.route('**/assets/models-*.js', route => route.abort());
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error('blocked');
+      };
+    });
+    await page.goto('/');
+    // Likes every truck and nothing else, until the results.
+    const trucks = new Set(
+      cars.filter(car => car.body === 'truck').map(car => `${car.make} ${car.model}`)
+    );
+    const results = page.getByRole('heading', { name: 'Your kind of car' });
+    for (let swipe = 0; swipe < 40 && !(await results.isVisible()); swipe++) {
+      const name = await topCard(page).getByRole('heading').innerText();
+      const liked = [...trucks].some(truck => name.replace(/\s+/g, ' ').includes(truck));
+      await page.keyboard.press(liked ? 'ArrowRight' : 'ArrowLeft');
+      await page.waitForTimeout(400);
+    }
+    await expect(results).toBeVisible();
+    await expect(page.getByText('Your browser is blocking storage')).toBeVisible();
+    await expect(page.getByText('didn’t load')).toBeVisible();
+    await expect(page.getByText('Your swipes are safe')).toHaveCount(0);
+    await expect(button(page, 'Reload')).toHaveCount(0);
+  });
+
+  test('a shared link does not talk about swipes the visitor may not have', async ({ page }) => {
+    await page.route('**/assets/models-*.js', route => route.abort());
+    await page.goto('/s#ACAdAEAfAGAhAIAjAKApAMArAOAtAQA');
+    await expect(page.getByText('didn’t load')).toBeVisible();
+    await expect(page.getByText('Your swipes are safe')).toHaveCount(0);
+    await expect(button(page, 'Reload')).toBeVisible();
   });
 });

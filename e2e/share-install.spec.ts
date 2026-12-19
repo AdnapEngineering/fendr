@@ -390,13 +390,17 @@ test.describe('the price filter', () => {
     await expect(heading(page, 'Already liked')).toBeVisible();
   });
 
-  test('still says so when the other models can’t load', async ({ page }) => {
-    await page.route(/\/models-[^/]*\.js$/, route => route.abort());
-    await save(page);
-    // The only truck under $30k is already liked.
-    await button(page, 'Under $30k').click();
-    await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
-    await expect(page.getByText('The list of other models that fit didn’t load.')).toBeVisible();
+  test.describe('without the other models', () => {
+    // The service worker could have them saved.
+    test.use({ serviceWorkers: 'block' });
+    test('still says so when the other models can’t load', async ({ page }) => {
+      await page.route(/\/models-[^/]*\.js$/, route => route.abort());
+      await save(page);
+      // The only truck under $30k is already liked.
+      await button(page, 'Under $30k').click();
+      await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
+      await expect(page.getByText('The list of other models that fit didn’t load.')).toBeVisible();
+    });
   });
 
   test('is not mentioned where there is nothing to filter', async ({ page }) => {

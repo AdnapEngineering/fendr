@@ -1,6 +1,6 @@
 import cars from 'virtual:catalog';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, Route, Switch, useLocation, useRoute } from 'wouter';
+import { Link, Redirect, Route, Switch, useLocation, useRoute } from 'wouter';
 import { CarList } from './components/CarList';
 import { INSTALL_CARD } from './components/InstallCard';
 import { Logo } from './components/Logo';
@@ -126,6 +126,10 @@ export function App() {
         </Route>
         <Route path="/">
           <SwipeScreen cars={cars} state={state} store={store} onResults={setAtResults} />
+        </Route>
+        {/* The saved app answers this one itself, where the server would send it to "/". */}
+        <Route path="/index.html">
+          <Redirect to="/" replace />
         </Route>
         <Route>
           <NotFound />
