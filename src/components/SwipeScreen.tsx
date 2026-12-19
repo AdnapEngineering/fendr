@@ -100,6 +100,7 @@ export function SwipeScreen({
             cars={cars}
             answers={answers}
             canContinue={cards.length > 0}
+            canReload={!state.problem}
             onContinue={() => store.keepSwiping(answers.length)}
             onStartOver={() => {
               setUndone(undefined);

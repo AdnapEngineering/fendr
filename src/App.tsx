@@ -1,9 +1,10 @@
 import cars from 'virtual:catalog';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, Route, Switch, useLocation, useRoute } from 'wouter';
+import { Link, Redirect, Route, Switch, useLocation, useRoute } from 'wouter';
 import { CarList } from './components/CarList';
 import { INSTALL_CARD } from './components/InstallCard';
 import { Logo } from './components/Logo';
+import { NotFound } from './components/NotFound';
 import { RestoreScreen, SharedScreen } from './components/SharedScreen';
 import { SwipeScreen } from './components/SwipeScreen';
 import { TestScreen } from './components/TestScreen';
@@ -37,7 +38,8 @@ function InstallLink() {
 
 const home = document.title;
 const TITLES: Record<string, string> = {
-  '/cars': 'Photo credits | Fendr',
+  '/': home,
+  '/cars': 'About and photo credits | Fendr',
   '/s': 'Shared results | Fendr',
   '/restore': 'Bring your likes | Fendr',
   '/test': 'Help test Fendr | Fendr',
@@ -48,7 +50,9 @@ function usePageChange() {
   const [path] = useLocation();
   const last = useRef(path);
   useEffect(() => {
-    document.title = TITLES[path] ?? home;
+    // The routes allow either case and a slash at the end.
+    const page = path.toLowerCase().replace(/(.)\/$/, '$1');
+    document.title = TITLES[page] ?? 'Page not found | Fendr';
     // Not on arrival, which should not move focus.
     if (path === last.current) return;
     last.current = path;
@@ -103,7 +107,7 @@ export function App() {
             onClick={() => !onCars && setDeck(onTest ? '/test' : '/')}
             className={headerLink}
           >
-            {onCars ? 'Back to swiping' : canRestore ? 'Credits' : 'Photo credits'}
+            {onCars ? 'Back to swiping' : canRestore ? 'Credits' : 'About & credits'}
           </Link>
         </nav>
       </header>
@@ -120,8 +124,15 @@ export function App() {
         <Route path="/test">
           <TestScreen cars={cars} />
         </Route>
-        <Route>
+        <Route path="/">
           <SwipeScreen cars={cars} state={state} store={store} onResults={setAtResults} />
+        </Route>
+        {/* The saved app answers this one itself, where the server would send it to "/". */}
+        <Route path="/index.html">
+          <Redirect to="/" replace />
+        </Route>
+        <Route>
+          <NotFound />
         </Route>
       </Switch>
     </div>

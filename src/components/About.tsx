@@ -19,7 +19,8 @@ export function AboutSign({ className = '' }: { className?: string }) {
         about finding a car that fits what she likes.
       </p>
       <p className="mt-2">
-        Swipe 12 to 20 cars, and Fendr works out the body styles you like and which models fit.
+        Swipe 12 to 20 cars, and Fendr works out the body styles, looks or prices you like and which
+        models fit.
       </p>
       <h3 className="mt-4 font-bold">How it’s built</h3>
       <ul className="mt-1 list-disc space-y-1.5 pl-4 marker:text-reflector">

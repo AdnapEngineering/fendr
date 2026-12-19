@@ -184,16 +184,16 @@ function GroupSection({
  * The models outside the deck. They load with the first results and not with the page, so they
  * never slow the first card. Until then, or if they can't load, the results do without them.
  */
-function useModels(): { models: Model[]; settled: boolean } {
-  const [state, setState] = useState<{ models: Model[]; settled: boolean }>({
+function useModels(): { models: Model[]; status: 'loading' | 'loaded' | 'failed' } {
+  const [state, setState] = useState<ReturnType<typeof useModels>>({
     models: [],
-    settled: false,
+    status: 'loading',
   });
   useEffect(() => {
     let wanted = true;
     import('../../data/models').then(
-      loaded => wanted && setState({ models: loaded.models, settled: true }),
-      () => wanted && setState({ models: [], settled: true })
+      loaded => wanted && setState({ models: loaded.models, status: 'loaded' }),
+      () => wanted && setState({ models: [], status: 'failed' })
     );
     return () => {
       wanted = false;
@@ -212,6 +212,7 @@ export function ResultsView({
   answers,
   shared = false,
   canContinue = false,
+  canReload = true,
   next,
   children,
 }: {
@@ -221,6 +222,8 @@ export function ResultsView({
   shared?: boolean;
   /** Whether there are cars left to swipe. */
   canContinue?: boolean;
+  /** Whether these would still be here after a reload. */
+  canReload?: boolean;
   /** What to do next, right under the sign, so that nobody has to scroll past the cars for it. */
   next: ReactNode;
   /** Anything for the very end. */
@@ -239,7 +242,8 @@ export function ResultsView({
   const canGuess = !groups.length && guesses(cars, answers).length > 0;
   const canFilter = !byPrice && (groups.length > 0 || canGuess);
   const guessed = canGuess ? guesses(priced, answers) : [];
-  const { models, settled } = useModels();
+  const { models, status } = useModels();
+  const settled = status !== 'loading';
   const everyModel = atPrices([...cars, ...models], prices);
   const sections = groups.map((result, index) => ({
     result,
@@ -321,6 +325,26 @@ export function ResultsView({
             shared={shared}
           />
         ))}
+        {/* A guess only ever names cars in the deck. */}
+        {groups.length > 0 && (
+          <div className={status === 'failed' ? 'mb-10 lg:max-w-[26rem]' : undefined}>
+            {/* Always here, because screen readers may miss one that arrives with its words. */}
+            <p role="status">
+              {status === 'failed' &&
+                `The list of other models that fit didn’t load.${canReload && !shared ? ' Your swipes are safe.' : ''}`}
+            </p>
+            {status === 'failed' && canReload && (
+              <button
+                type="button"
+                // Not another import: a browser can keep giving the same failed answer.
+                onClick={() => window.location.reload()}
+                className={`${button} mt-3 w-full`}
+              >
+                Reload
+              </button>
+            )}
+          </div>
+        )}
         {canGuess && (
           <section className="mb-10">
             <h2 className="text-xl font-extrabold">Our best guess so far</h2>
@@ -348,8 +372,8 @@ export function ResultsView({
           </section>
         )}
         {!shared && liked.length > 0 && <InstallCard />}
-        {/* Beside the deck it had room; here it waits at the end. */}
-        {liked.length > 0 && <AboutSign className="mb-10 hidden lg:block lg:max-w-[26rem]" />}
+        {/* On a computer it is beside the deck; here, and on a phone, it waits at the end. */}
+        {liked.length > 0 && <AboutSign className="mb-10 lg:max-w-[26rem]" />}
         {children}
       </div>
     </>
@@ -361,12 +385,14 @@ export function Results({
   cars,
   answers,
   canContinue,
+  canReload,
   onContinue,
   onStartOver,
 }: {
   cars: Car[];
   answers: Answer<Car>[];
   canContinue: boolean;
+  canReload: boolean;
   onContinue: () => void;
   onStartOver: () => void;
 }) {
@@ -376,6 +402,7 @@ export function Results({
       cars={cars}
       answers={answers}
       canContinue={canContinue}
+      canReload={canReload}
       next={
         (canContinue || canShare) && (
           <div className="flex flex-wrap gap-3">
