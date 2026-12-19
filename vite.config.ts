@@ -51,8 +51,10 @@ export default defineConfig({
       workbox: {
         // Without this a new version waits, and normal reloads keep showing the old one.
         skipWaiting: true,
+        // Chrome can miss that, so the page can ask again; see src/lib/update.ts.
+        importScripts: ['/skip-waiting.js'],
         // Copies of index.html, which it falls back to for every page.
-        globIgnores: PAGES.map(page => `${page}.html`),
+        globIgnores: [...PAGES.map(page => `${page}.html`), 'skip-waiting.js'],
         globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*', 'qr.svg'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
