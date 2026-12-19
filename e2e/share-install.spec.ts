@@ -271,7 +271,7 @@ test('testers rate a mixed round before their results, apart from their own swip
   await button(page, 'Show me the cars').click();
   await expect(page.locator('main')).toBeFocused();
   // Looking at the credits leads back here, not to their own deck.
-  await page.getByRole('link', { name: 'Photo credits' }).click();
+  await page.getByRole('link', { name: 'About & credits' }).click();
   await page.getByRole('link', { name: 'Back to swiping' }).click();
   await expect(page).toHaveURL(/\/test$/);
   await button(page, 'Show me the cars').click();
@@ -396,6 +396,7 @@ test.describe('the price filter', () => {
     // The only truck under $30k is already liked.
     await button(page, 'Under $30k').click();
     await expect(page.getByText('Nothing more here at that price.')).toBeVisible();
+    await expect(page.getByText('The list of other models that fit didn’t load.')).toBeVisible();
   });
 
   test('is not mentioned where there is nothing to filter', async ({ page }) => {

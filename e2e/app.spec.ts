@@ -593,8 +593,8 @@ test('large text keeps the buttons on the sign and the heading clear of it', asy
 
 test('lists every car with a working photo and its credit', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Photo credits' }).click();
-  const items = page.getByRole('listitem');
+  await page.getByRole('link', { name: 'About & credits' }).click();
+  const items = page.getByRole('listitem').filter({ has: page.getByRole('heading') });
   await expect(items).toHaveCount(cars.length);
   for (const item of await items.all()) {
     await item.scrollIntoViewIfNeeded();
@@ -696,10 +696,11 @@ test('can be installed', async ({ page, request }) => {
   }
 });
 
-for (const path of ['/', '/cars']) {
+for (const path of ['/', '/cars', '/nope']) {
   test(`has no accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.getByRole('img').first()).toBeVisible();
+    if (path !== '/nope') await expect(page.getByRole('img').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
@@ -769,9 +770,67 @@ test.describe('on a computer', () => {
   });
 });
 
+/** Results with a clear answer, trucks, as on the computer above. */
+async function likeTrucks(page: Page) {
+  const some = (truck: boolean, count: number) =>
+    cars.filter(car => (car.body === 'truck') === truck).slice(0, count);
+  await withSwipes(page, [
+    ...some(false, 10).map(({ id }) => ({ car: id, liked: false })),
+    ...some(true, 4).map(({ id }) => ({ car: id, liked: true })),
+  ]);
+}
+
 test('a phone keeps the deck to itself', async ({ page }) => {
   await page.goto('/');
   await expect(topCard(page)).toBeVisible();
   await expect(page.getByRole('complementary')).toHaveCount(0);
   await expect(page.locator('kbd').first()).toBeHidden();
+});
+
+test('a phone has what Fendr is after the results and with the credits', async ({ page }) => {
+  // The narrowest phone, where the header has the least room.
+  await page.setViewportSize({ width: 320, height: 568 });
+  const about = page.getByRole('complementary', { name: 'About Fendr' });
+  await page.goto('/');
+  await likeTrucks(page);
+  await about.scrollIntoViewIfNeeded();
+  await expect(about.getByRole('link', { name: 'Code on GitHub' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const credits = page.getByRole('link', { name: 'About & credits' });
+  expect((await credits.boundingBox())!.height).toBeLessThan(50);
+  await credits.click();
+  await expect(about).toBeInViewport();
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
+  expect(await wide()).toBe(320);
+});
+
+test('an address that does not exist says so, and leads to the deck', async ({ page }) => {
+  await page.goto('/nope');
+  await expect(page.getByRole('heading', { name: 'There’s no page here' })).toBeVisible();
+  await expect(page).toHaveTitle('Page not found | Fendr');
+  await expect(topCard(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Find my kind of car' }).click();
+  await expect(topCard(page)).toBeVisible();
+  await expect(page).toHaveTitle(/^Fendr/);
+  await page.goto('/cars/');
+  await expect(page).toHaveTitle('About and photo credits | Fendr');
+});
+
+test.describe('when the other models cannot load', () => {
+  // The service worker would have them saved.
+  test.use({ serviceWorkers: 'block' });
+
+  test('the results say so, and a reload brings them', async ({ page }) => {
+    await page.route('**/assets/models-*.js', route => route.abort());
+    await page.goto('/');
+    await likeTrucks(page);
+    const notice = page.getByRole('status').filter({ hasText: 'didn’t load' });
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your kind of car' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.unroute('**/assets/models-*.js');
+    await notice.getByRole('button', { name: 'Reload' }).click();
+    await expect(page.getByText('More that fit').first()).toBeVisible();
+    await expect(notice).toHaveCount(0);
+  });
 });

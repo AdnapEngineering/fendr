@@ -1,5 +1,6 @@
 import type { BodyStyle, Car } from '../lib/catalog';
 import { BODY_LABELS, yearsLabel } from '../lib/labels';
+import { AboutSign } from './About';
 import { Silhouette } from './Silhouette';
 
 const creditLink = 'inline-flex min-h-11 items-center underline';
@@ -18,6 +19,7 @@ export function CarList({ cars }: { cars: Car[] }) {
         All {cars.length} cars in Fendr, sold new in the US since 2016. The photos come from
         Wikimedia Commons and have been resized. Each keeps its own license.
       </p>
+      <AboutSign className="mb-8 max-w-[26rem]" />
       <div className="road flex-1 pt-12 pb-[max(2rem,env(safe-area-inset-bottom))]">
         {styles.map(style => (
           <section key={style.body} className="mb-10">

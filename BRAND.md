@@ -59,13 +59,13 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 - **Price:** under the "What next" buttons, "Starting price", then "Any price" and the four price ranges as outlined buttons, white when chosen. Any number can be chosen. Not shown when the result is itself a price.
 - **Details:** tapping a car opens a guide green window from the bottom of the screen: photo, name, every fact we have, photo credit, Close. A tap outside it closes it too.
 - **In a shared link:** the same screen, but it says "their" and "they", since it may be a friend's.
-- **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "Photo credits".
+- **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "About & credits".
 - **What next:** "Keep swiping" and "Share results" side by side at the start of the road, right under the sign, so nobody scrolls past the cars to find them. "Start over" is alone at the very end, because it erases everything. No undo: the deck has one.
 - **No pattern yet:** no sign. Say so plainly ("…but no body style, look or price stands out") and offer "Keep swiping". On the road, "Our best guess so far" shows the four closest cars before the ones already liked, and says it is only a guess.
 
 ## On a computer
 
-- **Beside the deck**, from 1024px wide: "About Fendr" on the left and "Made for your phone", with a QR code, on the right. Both are guide signs, so they read the same on the sky and the road. Never on a phone, where the card needs the room.
-- **Results** spread out to four cars a row, with the "More that fit" list in two columns. The sign, the buttons, the install offer and "Start over" stay the width of the deck. "About Fendr" waits after the last section.
+- **Beside the deck**, from 1024px wide: "About Fendr" on the left and "Made for your phone", with a QR code, on the right. Both are guide signs, so they read the same on the sky and the road. Never beside or under the deck on a phone, where the card needs the room: there, "About Fendr" is at the end of the results and on `/cars`.
+- **Results** spread out to four cars a row, with the "More that fit" list in two columns. The sign, the buttons, the install offer and "Start over" stay the width of the deck. "About Fendr" waits after the last section, as it does on a phone.
 - **With a mouse**, Pass and Like show the arrow key that does the same.
 - The QR code is `public/qr.svg`. Run `npm run qr` if the address changes.

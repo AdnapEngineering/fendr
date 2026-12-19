@@ -55,4 +55,4 @@ The results can name models that are not in the deck. Add them to `data/models.t
 
 ## Photos
 
-Photos come from Wikimedia Commons and are resized. Each keeps its own license, recorded with its author and source in `data/photos.json` and shown on the app's Photo credits page. The screenshots above include photos by Elise240SX and Alexander Migl, both CC BY-SA 4.0.
+Photos come from Wikimedia Commons and are resized. Each keeps its own license, recorded with its author and source in `data/photos.json` and shown on the app's About & credits page. The screenshots above include photos by Elise240SX and Alexander Migl, both CC BY-SA 4.0.
