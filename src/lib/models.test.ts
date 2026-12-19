@@ -72,7 +72,7 @@ describe('moreThatFit', () => {
         .map(car => car.id)
         .sort()
     );
-    expect(more.map(name)).toContain('GMC Sierra 1500');
+    expect(more.map(name)).toContain('GMC Canyon');
   });
 
   it('puts models like the ones they liked first', () => {

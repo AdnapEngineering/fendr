@@ -112,7 +112,7 @@ describe('a person whose taste crosses body styles', () => {
 
   const traitOf = (deck: number): Trait => TRAITS[deck % TRAITS.length]!;
   const otherTraitOf = (deck: number): Trait => TRAITS[(deck * 5 + 2) % TRAITS.length]!;
-  // Price 4 is left out: no car in the deck has it yet.
+  // Price 4 is left out: only a few best sellers in the deck have it.
   const priceOf = (deck: number) => (1 + (deck % 3)) as 1 | 2 | 3;
 
   const traitFans = play(deck => car => has(car, traitOf(deck)));
@@ -261,10 +261,13 @@ describe('results', () => {
       liked: trucks.map(t => t.car),
       shown: trucks.map(t => t.car),
     });
-    expect(style!.suggestions.map(s => s.car.id).sort()).toEqual([
-      'chevrolet-silverado-1500',
-      'nissan-frontier',
-    ]);
+    const swiped = trucks.map(({ car }) => car.id);
+    expect(style!.suggestions.map(s => s.car.id).sort()).toEqual(
+      cars
+        .filter(({ body, id }) => body === 'truck' && !swiped.includes(id))
+        .map(({ id }) => id)
+        .sort()
+    );
     for (const { traits, like } of style!.suggestions) {
       for (const trait of traits) expect(like!.traits).toContain(trait);
     }

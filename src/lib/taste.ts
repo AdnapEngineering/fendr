@@ -15,6 +15,8 @@ const MOST_STYLES = 3;
 /** Swipes between one look at the results and the next. */
 const MORE_SWIPES = 10;
 const MOST_SUGGESTIONS = 10;
+/** Suggestions each group gets if it has them. The deck holds this many back from a leading style. */
+const LEAST_SUGGESTIONS = 2;
 /** Fewer when no pattern shows, since they are only a guess: one row on a computer, two on a phone. */
 const MOST_GUESSES = 4;
 /** Puts a model still on sale ahead of a discontinued one that fits about as well. */
@@ -235,16 +237,23 @@ export function results<T extends TasteCar>(cars: T[], answers: Answer<T>[]): Gr
   const score = scorer(answers);
   /** The first favorite group a car is in, so each car shows once. */
   const home = (car: T) => groups.find(group => inGroup(car, group));
-  const best = cars
+  const fits = cars
     .filter(car => home(car) && !seen.has(car.id))
-    .sort((a, b) => score(b) - score(a))
-    .slice(0, MOST_SUGGESTIONS);
+    .sort((a, b) => score(b) - score(a));
+  // Each group keeps its own best few, so a style with many cars can't crowd out one with few.
+  const kept = groups.flatMap(group =>
+    fits.filter(car => home(car) === group).slice(0, LEAST_SUGGESTIONS)
+  );
+  const rest = fits.filter(car => !kept.includes(car));
+  const best = new Set([...kept, ...rest].slice(0, MOST_SUGGESTIONS));
   return groups.map(group => {
     const here = (car: T) => home(car) === group;
     return {
       group,
       seen: answers.filter(({ car }) => inGroup(car, group)).length,
-      suggestions: best.filter(here).map(car => ({ car, ...reason(car, liked) })),
+      suggestions: fits
+        .filter(car => best.has(car) && here(car))
+        .map(car => ({ car, ...reason(car, liked) })),
       liked: liked.filter(car => inGroup(car, group)),
       shown: liked.filter(here),
     };
