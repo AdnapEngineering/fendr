@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { watchInstall } from './lib/install';
+import { finishUpdates } from './lib/update';
 import './styles.css';
 
 watchInstall();
@@ -25,4 +26,7 @@ if (navigator.serviceWorker?.controller) {
   navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
 }
 // Starts once the page has loaded, so saving the app for offline does not slow the first photo.
-registerSW({ onNeedReload: reloadOnce });
+registerSW({
+  onNeedReload: reloadOnce,
+  onRegisteredSW: (_url, registration) => registration && finishUpdates(registration),
+});

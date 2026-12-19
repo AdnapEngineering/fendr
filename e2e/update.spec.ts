@@ -85,3 +85,28 @@ for (const [speed, delay] of [
     await expect(progress).toBeVisible();
   });
 }
+
+test('a new version takes over even if photos are asked for just as it does', async ({
+  page,
+  site,
+}) => {
+  await page.goto(site.url);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  site.deploy(60);
+  await page.goto(site.url, { waitUntil: 'commit' });
+  // Chrome stops the old version once it is idle. A request in the few milliseconds that takes starts
+  // it again, and Chrome then forgets to switch. Short random gaps hit that moment nearly every time.
+  await page
+    .evaluate(async () => {
+      const end = performance.now() + 4000;
+      for (let n = 0; performance.now() < end; n++) {
+        await fetch(`/photos/honda-civic.avif?n=${n}`).then(response => response.blob());
+        await new Promise(resolve => setTimeout(resolve, Math.random() * 14));
+      }
+    })
+    // The new version reloads the page, which ends this early.
+    .catch(() => {});
+  await expect(page).toHaveTitle('New version', { timeout: 15_000 });
+});

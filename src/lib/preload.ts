@@ -13,6 +13,9 @@ async function fetchPhoto(url: string) {
   await image.decode().catch(() => done.delete(url));
 }
 
+/** Whether any of these photos is on its way. */
+export const isPreloading = () => active > 0;
+
 /**
  * Fetches photos that will be needed soon, nearest first. Each call replaces the photos still
  * waiting but leaves running downloads alone, so fast swiping never piles up more than the limit.
