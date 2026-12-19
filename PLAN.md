@@ -67,6 +67,7 @@
   3. [x] Never end on an empty screen: with no pattern, still show the cars they liked and the scorer's best few suggestions, labeled as a guess
   4. [ ] Record each tester's result kind and how many reached "No clear pattern yet" by 20 swipes. `/test` and `npm run testers` collect it; it needs 3-5 people. Suggested target: at most 1 in 3 with no clear pattern
   5. [x] Deal the deck by liked traits too. Measured 2026-12-18 on 1000 simulated fans of one trait: their trait is on 47% of cards in swipes 11-20, up from 40%, and 61% get results by 20 swipes, up from 58%. Random swipers are no more often fooled. Trade-off: about 1.5 points fewer suggestions with their trait, because swiping uses up some of the best ones
+  6. [x] Clearer traits, and suggestions by actual price. Measured 2026-12-18 on 1000 simulated people each: of those who like either of two traits, 60% get results by 20 swipes, up from 48%; of those who like cars near one price, 67% of what they are shown is near it, up from 59%. Body-style fans and random swipers are unchanged. These people like the traits as written, so only real testers can show whether the traits are right
 
 - [ ] M4 Like totals: "72% liked this", through a small API and Turso
       Done when: totals count each device once per car, undo corrects them, requests are rate limited, and swiping works the same with the API down
@@ -97,6 +98,9 @@
 - The first photo loads alone, then three at a time, because loading seven together made the first a second slower on slow 4G
 - A trait or a price can be the result, not only a body style, because testers' tastes crossed body styles; trade-off: more patterns for chance to fit, so they need a higher bar, and trait fans still sometimes get a body style that goes with their trait
 - Photos are AVIF, because they are about half the size of WebP here; trade-off: iPhones need iOS 16.4 or later, which Tailwind already requires
+- A trait is only a car's main appeal. "Practical" was on 62 of the 114 deck cars and said little about taste; it is now for cars chosen for room and usefulness. Near-twins share their traits, and a test checks them
+- Suggestions are ranked by the price itself, not its range, because $44,000 is closer to $46,000 than to $31,000. The filter and the results still use ranges
+- A car that few people would thank us for is marked `suggestLast`, so it comes after others that fit about as well, but is never hidden, because someone may want just that. So far: Mitsubishi Mirage and Dodge Grand Caravan. The choice is ours: no rating is copied from a magazine
 
 ## Risks
 
