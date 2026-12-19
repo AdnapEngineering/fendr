@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
@@ -5,7 +6,18 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { catalogPlugin } from './build/catalog-plugin.ts';
 import { PAGES, pagesPlugin } from './build/pages-plugin.ts';
 
+/** The headers Cloudflare sends with every page, so that the browser tests run with them too. */
+const headers = Object.fromEntries(
+  readFileSync('public/_headers', 'utf8')
+    .split(/^\/\*$/m)[1]!
+    .split(/^\//m)[0]!
+    .split('\n')
+    .filter(line => line.startsWith('  '))
+    .map(line => line.trim().split(/: (.*)/, 2) as [string, string])
+);
+
 export default defineConfig({
+  preview: { headers },
   plugins: [
     catalogPlugin(),
     pagesPlugin(),

@@ -57,6 +57,8 @@ export function SharedScreen({
   return (
     <main className={`${page} ${answers.some(({ liked }) => liked) ? 'lg:max-w-5xl' : ''}`}>
       <ResultsView
+        // A price chosen for one link is not a choice for the next.
+        key={hash}
         cars={cars}
         answers={answers}
         shared
