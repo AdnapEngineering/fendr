@@ -337,7 +337,7 @@
     "sources": [
       {
         "url": "https://en.wikipedia.org/wiki/Chevrolet_Silverado",
-        "fields": ["firstYear", "lastYear", "body"]
+        "fields": ["firstYear", "body"]
       },
       {
         "url": "https://www.fueleconomy.gov/feg/download.shtml",
@@ -348,12 +348,12 @@
         "fields": ["seats"]
       },
       {
-        "url": "https://www.kbb.com/chevrolet/silverado-1500-regular-cab/",
-        "fields": ["price"]
+        "url": "https://www.caranddriver.com/chevrolet/silverado-1500",
+        "fields": ["lastYear", "price"]
       }
     ],
     "unverified": [],
-    "note": "Price for the 2026 Work Truck."
+    "note": "A redesign arrives for 2027; this card shows the outgoing one."
   },
   "toyota-tacoma": {
     "sources": [
@@ -455,7 +455,7 @@
       }
     ],
     "unverified": [],
-    "note": "A new generation arrives in early 2027 as a 2027 model; this card shows the outgoing one."
+    "note": "A new generation arrives in early 2027; this card shows the outgoing one."
   },
   "honda-civic": {
     "sources": [
@@ -813,11 +813,15 @@
     "sources": [
       {
         "url": "https://www.caranddriver.com/volvo/v60",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "fields": ["body", "seats", "fuels", "price"]
       },
       {
         "url": "https://blog.consumerguide.com/test-drive-2020-volvo-v60-cross-country/",
         "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.motor1.com/news/782597/volvo-last-wagon-america-retiring/",
+        "fields": ["lastYear"]
       }
     ],
     "unverified": []

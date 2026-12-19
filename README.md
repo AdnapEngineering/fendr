@@ -12,7 +12,7 @@ Or skip the swiping and [see a finished result](https://fendr.adnapengineering.w
 
 - **The deck adapts.** You see one typical car of each body style, then more of what you like. Cars with a look you like, such as sporty, come up more too. Other styles still appear, so one pass never rules a style out.
 - **Results come when they are clear:** after 12 to 20 swipes. If nothing stands out, Fendr says so, and labels the few cars it shows as a guess.
-- **You get a list to shop from:** up to 10 suggestions with a reason for each, then every other model that fits, out of 457.
+- **You get a list to shop from:** up to 10 suggestions with a reason for each, then every other model that fits, out of 444.
 - **Your swipes stay on your phone.** There are no accounts. Swipes are saved in the browser, and a results link carries them in the part that browsers never send to a server.
 - **It installs and works offline**, as a progressive web app.
 
@@ -51,7 +51,7 @@ Send someone [/test](https://fendr.adnapengineering.workers.dev/test). They swip
 
 ## Adding a model to the results
 
-The results can name models that are not in the deck. Add them to `data/models.ts`. No photo is needed. `data/nhtsa.json` holds every model NHTSA lists since 2016, and a test checks that each one is either in Fendr or left out with a reason.
+The results can name models that are not in the deck. Add them to `data/models.ts`, and where the starting price comes from to `data/model-prices.json`. No photo is needed. `data/nhtsa.json` holds every model NHTSA lists since 2016, and a test checks that each one is either in Fendr or left out with a reason.
 
 ## Photos
 

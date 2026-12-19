@@ -344,7 +344,7 @@ test.describe('the price filter', () => {
     await expect(button(page, 'Any price')).toHaveAttribute('aria-pressed', 'false');
     const shown = (await names(page)).filter(text => !liked.some(name => text.startsWith(name)));
     expect(shown.length).toBeGreaterThan(0);
-    // By each car's own price, since what is shown may be a price or a range.
+    // By each car's own price, since what is shown is not the range.
     const dear = [...cars, ...models].filter(car => car.price >= 3);
     for (const text of shown) {
       expect(
@@ -374,7 +374,7 @@ test.describe('the price filter', () => {
     await expect(button(page, 'Over $70k')).toHaveAttribute('aria-pressed', 'true');
     await expect(button(page, 'Under $30k')).toHaveAttribute('aria-pressed', 'false');
     await button(page, 'Any price').click();
-    await expect.poll(async () => (await names(page)).join()).toContain('$30k to $45k');
+    await expect.poll(async () => (await names(page)).join()).toContain('GMC Canyon');
   });
 
   test('says so when nothing is at that price', async ({ page }) => {

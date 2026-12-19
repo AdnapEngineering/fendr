@@ -10,6 +10,7 @@
 
 - Cars sold new in the US for at least one model year from 2016 on
 - Public, no accounts; swipes are saved on the device
+- Left out: models few people could buy even new, such as the Hyundai Nexo and VinFast VF 9, and ones hardly on sale yet. `data/nhtsa.json` has the reasons
 
 ## Cut list
 
@@ -83,7 +84,7 @@
 - The deck has no car that starts over $65k with delivery, because most people here would not buy one; trade-off: fewer luxury and electric cars. The full model list still has them. Exceptions, asked for on 2026-12-18: cars among the ten best sellers of their body style, such as the Chevrolet Corvette and Porsche 911, because few coupes and convertibles are sold; the Cadillac Escalade and Rivian R1T, so that the deck has an expensive large SUV and truck; and the Volvo V90 Cross Country, because few wagons are
 - The deck has the ten best sellers of each body style in 2025, where ten are sold and counted, by GoodCarBadCar's full-year figures sorted into Fendr's body styles. Three gaps in the data: wagons have almost no published figures, so theirs were picked for variety; only seven minivans had sales that year; and sales of a coupe and its convertible are counted together, so the convertible ranking is partly a guess
 - A results link carries the swipes after the "#", because browsers never send that part to a server; trade-off: no way to take one back. Each car is a permanent number in `data/car-numbers.ts`, two letters in the link, so 20 swipes make a link of about 85 characters
-- A deck car shows where it starts, to the hundred and with delivery, such as "$41,600", because a range hid that a car was near the top of it. Its range always follows from that price. Models outside the deck still have only a range; trade-off: 114 prices to keep up to date
+- A deck car shows where it starts, to the hundred and with delivery, such as "$41,600", because a range hid that a car was near the top of it. Its range always follows from that price. So do the models outside the deck; trade-off: 444 prices to keep up to date
 - Price is filtered in the results, never in the deck, because only 22 of the 114 deck cars start under $30k, too few to learn a taste from; trade-off: people still swipe on cars they would not pay for. It changes what is suggested, not the taste, and `/test` scores unfiltered suggestions
 - Installing is offered only with the results, because before that there is nothing to keep; trade-off: people who never finish never see it
 - Cards show three facts: years, price and what it runs on. Seats are in the details, because more on the card slows the swiping; no transmission, because nearly every car would say automatic
@@ -108,4 +109,4 @@
 ## Open questions
 
 - Which brands count as major? Suggested: the 20 that sell the most in the US
-- Deck cars are checked against the sources in `data/sources.json`, but for the models outside the deck only names and years are checked, against NHTSA's list. Their prices, fuels, body styles and traits come from general knowledge. EPA data could check the fuels; fueleconomy.gov was down on 2026-12-16, and web.archive.org has a copy
+- Deck cars are checked against the sources in `data/sources.json`, and the models outside the deck have a source for each starting price in `data/model-prices.json`. Their names are checked against NHTSA's list, which says when a model was certified and not when it was last sold, so end years were checked by search on 2026-12-18. Their fuels, body styles and traits come from general knowledge. EPA data could check the fuels; fueleconomy.gov was down on 2026-12-16, and web.archive.org has a copy

@@ -1,4 +1,5 @@
-import { priceBand, type CarInput } from '../src/lib/catalog';
+import type { CarInput } from '../src/lib/catalog';
+import { priceBand } from '../src/lib/price-band.ts';
 
 // Written by hand. `startsAt` is the cheapest version with delivery: today's, or in its last year for a
 // car no longer sold. After changing a photoFile, run `npm run photos` to download it and record its
@@ -599,12 +600,12 @@ const written: Omit<CarInput, 'price'>[] = [
     make: 'Chevrolet',
     model: 'Silverado 1500',
     firstYear: 2019,
-    lastYear: 2026,
+    lastYear: null,
     body: 'truck',
     size: 'large',
     seats: 6,
     fuels: ['gas', 'diesel'],
-    startsAt: 39695,
+    startsAt: 40045,
     traits: ['rugged', 'practical', 'boxy'],
     photoYear: 2022,
     photoFile: '2022 Chevrolet Silverado 1500 LT in Summit White, Front Left, 06-26-2022.jpg',
@@ -812,7 +813,7 @@ const written: Omit<CarInput, 'price'>[] = [
     make: 'BMW',
     model: '3 Series',
     firstYear: 2019,
-    lastYear: 2026,
+    lastYear: null,
     body: 'sedan',
     size: 'midsize',
     seats: 5,
@@ -1580,7 +1581,7 @@ const written: Omit<CarInput, 'price'>[] = [
     make: 'Volvo',
     model: 'V60 Cross Country',
     firstYear: 2020,
-    lastYear: null,
+    lastYear: 2026,
     body: 'wagon',
     size: 'midsize',
     seats: 5,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
+import modelPrices from '../../data/model-prices.json';
 import { models } from '../../data/models';
 import nhtsa from '../../data/nhtsa.json';
 import { BODY_STYLES, modelSchema } from './catalog';
@@ -12,9 +13,17 @@ const entries = Object.entries(nhtsa as Record<string, Record<string, Entry>>).f
 const name = (car: { make: string; model: string }) => `${car.make} ${car.model}`;
 const all = [...cars, ...models];
 
+/** Sold for a model year that NHTSA's list lacks. Car and Driver and Kelley Blue Book both have it. */
+const MISSING_YEAR: Record<string, number> = { 'Audi Q8 e-tron': 2024 };
+
 describe('the full model list', () => {
   it('describes every model fully', () => {
     for (const model of models) expect(() => modelSchema.parse(model), model.id).not.toThrow();
+  });
+
+  it('says where each starting price comes from', () => {
+    expect(Object.keys(modelPrices).sort()).toEqual(models.map(({ id }) => id).sort());
+    for (const url of Object.values(modelPrices)) expect(url).toMatch(/^https:\/\//);
   });
 
   it('has each model once, counting the deck', () => {
@@ -38,7 +47,7 @@ describe('the full model list', () => {
         entry => entry.make === model.make && entry.models?.includes(model.model)
       );
       expect(sources.length, name(model)).toBeGreaterThan(0);
-      const last = Math.max(...sources.map(source => source.to));
+      const last = Math.max(...sources.map(source => source.to), MISSING_YEAR[name(model)] ?? 0);
       expect(model.lastYear ?? 2026, name(model)).toBeLessThanOrEqual(last);
     }
   });
