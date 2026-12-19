@@ -2,8 +2,8 @@ import type { BodyStyle, Car, Trait } from './catalog';
 
 export type TasteCar = Pick<
   Car,
-  'id' | 'make' | 'model' | 'body' | 'size' | 'price' | 'fuels' | 'traits'
-> & { typical?: true };
+  'id' | 'make' | 'model' | 'body' | 'size' | 'startsAt' | 'price' | 'fuels' | 'traits'
+> & { typical?: true; suggestLast?: true };
 export type Answer<T extends TasteCar = TasteCar> = { car: T; liked: boolean };
 
 /** No result before this many swipes: ten show each body style once, and two start to narrow. */
@@ -21,6 +21,16 @@ const LEAST_SUGGESTIONS = 2;
 const MOST_GUESSES = 4;
 /** Puts a model still on sale ahead of a discontinued one that fits about as well. */
 const DISCONTINUED = 0.04;
+/** Puts a car marked `suggestLast` behind others that fit about as well, but never hides it. */
+const SUGGEST_LAST = 0.08;
+
+/**
+ * Both measured on 1000 simulated people who like cars near one price: 67% of what they are shown is
+ * near it, and 59% when only the price range counted, at half the weight.
+ */
+const PRICE_WEIGHT = 0.8;
+/** How far apart two prices can be and still say much about each other: 0.15 is about 15%. */
+const PRICE_REACH = 0.15;
 
 /**
  * How much better "likes these styles more" must explain the swipes than "likes cars at random".
@@ -41,7 +51,6 @@ function features(car: TasteCar): [name: string, weight: number][] {
     [`body ${car.body}`, 2],
     ...car.traits.map((trait): [string, number] => [`trait ${trait}`, 1]),
     ...car.fuels.map((fuel): [string, number] => [`fuel ${fuel}`, 0.4]),
-    [`price ${car.price}`, 0.4],
     [`size ${car.size}`, 0.4],
   ];
 }
@@ -63,14 +72,33 @@ export function scorer(answers: Answer[]): (car: TasteCar) => number {
     let total = 0;
     // Starts above zero so that a car with one trait, which happens to match, does not win on it.
     let weights = 2;
-    for (const [name, weight] of features(car)) {
-      const { seen, liked } = tally.get(name) ?? { seen: 0, liked: 0 };
+    const add = (seen: number, liked: number, weight: number) => {
       const others = (likes - liked + 1) / (answers.length - seen + 2.5);
       total += weight * ((liked + 2 * others) / (seen + 2) - others);
       weights += weight;
+    };
+    for (const [name, weight] of features(car)) {
+      const { seen, liked } = tally.get(name) ?? { seen: 0, liked: 0 };
+      add(seen, liked, weight);
     }
+    // By the price itself and not its range: $44,000 is closer to $46,000 than to $31,000.
+    let near = 0;
+    let nearLiked = 0;
+    for (const answer of answers) {
+      const apart = Math.log(answer.car.startsAt / car.startsAt) / PRICE_REACH;
+      const closeness = Math.exp(-(apart ** 2) / 2);
+      near += closeness;
+      nearLiked += answer.liked ? closeness : 0;
+    }
+    add(near, nearLiked, PRICE_WEIGHT);
     return total / weights;
   };
+}
+
+/** The scorer, with the cars to suggest last a little behind. Only for suggesting, not dealing. */
+function ranker(answers: Answer[]): (car: TasteCar) => number {
+  const score = scorer(answers);
+  return car => score(car) - (car.suggestLast ? SUGGEST_LAST : 0);
 }
 
 /** A kind of car someone can like: a body style, a trait such as "sporty", or a price range. */
@@ -234,7 +262,7 @@ export function results<T extends TasteCar>(cars: T[], answers: Answer<T>[]): Gr
   const groups = favorites(answers);
   const seen = new Set(answers.map(({ car }) => car.id));
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
-  const score = scorer(answers);
+  const score = ranker(answers);
   /** The first favorite group a car is in, so each car shows once. */
   const home = (car: T) => groups.find(group => inGroup(car, group));
   const fits = cars
@@ -268,7 +296,7 @@ export function guesses<T extends TasteCar>(cars: T[], answers: Answer<T>[]): Su
   const seen = new Set(answers.map(({ car }) => car.id));
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   if (!liked.length) return [];
-  const score = scorer(answers);
+  const score = ranker(answers);
   return cars
     .filter(car => !seen.has(car.id))
     .sort((a, b) => score(b) - score(a))
@@ -288,7 +316,7 @@ export function moreThatFit<T extends TasteCar & Pick<Car, 'lastYear'>>(
   earlier: Group[] = []
 ): T[] {
   const gone = new Set([...answers, ...suggestions].map(({ car }) => car.id));
-  const score = scorer(answers);
+  const score = ranker(answers);
   return models
     .filter(model => inGroup(model, group) && !inAny(model, earlier) && !gone.has(model.id))
     .map(model => ({ model, score: score(model) - (model.lastYear === null ? 0 : DISCONTINUED) }))

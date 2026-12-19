@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
 import { BODY_STYLES, FUELS, SIZES, TRAITS, type BodyStyle, type Trait } from './catalog';
+import { priceBand } from './price-band.ts';
 import { randomFrom } from './random';
 import { simulate } from './simulate';
 import {
@@ -12,6 +13,7 @@ import {
   leadingStyles,
   results,
   resultsDue,
+  scorer,
   type Answer,
   type TasteCar,
 } from './taste';
@@ -194,13 +196,14 @@ describe('a person whose taste crosses body styles', () => {
 describe('a catalog of 150 cars', () => {
   const random = randomFrom(42);
   const one = <T>(from: readonly T[]) => from[Math.floor(random() * from.length)]!;
+  const priced = (startsAt: number) => ({ startsAt, price: priceBand(startsAt) });
   const many: TasteCar[] = Array.from({ length: 150 }, (_, i) => ({
     id: `car-${i}`,
     make: `Make ${i % 25}`,
     model: `Model ${i}`,
     body: BODY_STYLES[i % BODY_STYLES.length]!,
     size: one(SIZES),
-    price: one([1, 2, 3, 4] as const),
+    ...priced(one([24_000, 37_000, 55_000, 90_000])),
     fuels: [one(FUELS)],
     traits: [...new Set([one(TRAITS), one(TRAITS), one(TRAITS)])],
   }));
@@ -295,6 +298,39 @@ describe('results', () => {
     expect(favorites(answer(true, ...others.slice(0, 20)))).toEqual([]);
     expect(favorites(answer(false, ...others.slice(0, 20)))).toEqual([]);
     expect(leadingStyles([])).toEqual({ styles: [], evidence: 0 });
+  });
+
+  it('suggests by the price itself, not only its range', () => {
+    const at = (id: string, startsAt: number, body: BodyStyle = 'sedan'): TasteCar => ({
+      id,
+      make: id,
+      model: id,
+      body,
+      size: 'midsize',
+      startsAt,
+      price: priceBand(startsAt),
+      fuels: ['gas'],
+      traits: ['sleek'],
+    });
+    const swiped = [44_000, 43_500, 44_500].map((price, i) => ({
+      car: at(`liked-${i}`, price),
+      liked: true,
+    }));
+    const passed = [31_000, 32_000, 33_000].map((price, i) => ({
+      car: at(`passed-${i}`, price),
+      liked: false,
+    }));
+    const score = scorer([...swiped, ...passed]);
+    // Just over the line into the next range, but far closer than the bottom of the same one.
+    expect(score(at('near', 45_500))).toBeGreaterThan(score(at('far', 31_500)));
+  });
+
+  it('suggests a car marked for it after others that fit as well, but still suggests it', () => {
+    const twin = { ...car('subaru-impreza'), id: 'twin' };
+    const last = { ...twin, id: 'a-last', suggestLast: true as const };
+    const liked = answer(true, 'toyota-corolla');
+    const found = guesses([last, twin], liked).map(({ car }) => car.id);
+    expect(found).toEqual(['twin', 'a-last']);
   });
 
   it('can guess without a pattern, but not from passes alone or once every car is seen', () => {

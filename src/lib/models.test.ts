@@ -3,7 +3,7 @@ import { cars } from '../../data/cars';
 import modelPrices from '../../data/model-prices.json';
 import { models } from '../../data/models';
 import nhtsa from '../../data/nhtsa.json';
-import { BODY_STYLES, modelSchema } from './catalog';
+import { BODY_STYLES, modelSchema, TRAITS } from './catalog';
 import { moreThatFit, results, type Answer } from './taste';
 
 type Entry = { from: number; to: number; models?: string[]; leftOut?: string };
@@ -56,6 +56,44 @@ describe('the full model list', () => {
     for (const body of BODY_STYLES) {
       const makes = new Set(all.filter(car => car.body === body).map(car => car.make));
       expect(makes.size, body).toBeGreaterThanOrEqual(7);
+    }
+  });
+});
+
+/** One car sold in two shapes. People who like one for its looks should be shown the other. */
+const TWINS = [
+  ['porsche-911', 'porsche-911-cabriolet'],
+  ['porsche-718-cayman', 'porsche-718-boxster'],
+  ['chevrolet-corvette', 'chevrolet-corvette-convertible'],
+  ['chevrolet-camaro', 'chevrolet-camaro-convertible'],
+  ['ford-mustang', 'ford-mustang-convertible'],
+  ['bmw-4-series', 'bmw-4-series-convertible'],
+  ['bmw-8-series', 'bmw-8-series-convertible'],
+  ['bmw-2-series', 'bmw-2-series-convertible'],
+  ['mercedes-benz-cle-coupe', 'mercedes-benz-cle-cabriolet'],
+  ['mercedes-benz-c-class-coupe', 'mercedes-benz-c-class-cabriolet'],
+  ['audi-a5-coupe', 'audi-a5-cabriolet'],
+  ['audi-tt', 'audi-tt-roadster'],
+  ['audi-r8', 'audi-r8-spyder'],
+  ['jaguar-f-type', 'jaguar-f-type-convertible'],
+  ['lexus-lc', 'lexus-lc-convertible'],
+  ['nissan-370z', 'nissan-370z-roadster'],
+  ['toyota-gr86', 'subaru-brz'],
+  ['chevrolet-tahoe', 'gmc-yukon'],
+  ['chevrolet-colorado', 'gmc-canyon'],
+  ['volkswagen-golf-gti', 'volkswagen-golf-r'],
+];
+
+describe('traits', () => {
+  it.each(TWINS)('are the same for %s and %s', (a, b) => {
+    const traits = (id: string) => [...all.find(car => car.id === id)!.traits].sort();
+    expect(traits(a)).toEqual(traits(b));
+  });
+
+  it('each say something: none is on more than 40% of the deck', () => {
+    for (const trait of TRAITS) {
+      const share = cars.filter(car => car.traits.includes(trait)).length / cars.length;
+      expect(share, trait).toBeLessThanOrEqual(0.4);
     }
   });
 });

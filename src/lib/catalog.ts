@@ -16,6 +16,13 @@ export const BODY_STYLES = [
   'wagon',
   'minivan',
 ] as const;
+/**
+ * What a car is known for, in the words of someone looking at it. Only its main appeal counts: a
+ * trait that fits nearly every car says nothing about taste, and two that always go together can't
+ * be told apart. Versions of one car, such as a coupe and its convertible, share their traits.
+ * "practical" is for cars chosen for room and usefulness above all, such as minivans and family
+ * SUVs, and not for one that is merely sensible or cheap. "understated" is for plain looks.
+ */
 export const TRAITS = [
   'sporty',
   'rugged',
@@ -58,7 +65,7 @@ export const carSchema = z
     startsAt: z.int().min(10_000).max(400_000),
     /** The range that falls in; see priceBand. */
     price: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-    traits: z.array(z.enum(TRAITS)).min(2).max(4).refine(unique, 'Traits repeat'),
+    traits: z.array(z.enum(TRAITS)).min(1).max(4).refine(unique, 'Traits repeat'),
     /** US model year the photo shows. Looks can change partway through a generation. */
     photoYear: z.int(),
     /** File name on Wikimedia Commons, without the "File:" prefix. */
@@ -67,6 +74,8 @@ export const carSchema = z
     photoAlt: z.string().min(10),
     /** What most people picture when they think of its body style. The first card of a style is one. */
     typical: z.literal(true).optional(),
+    /** Few people would thank us for it, so it is suggested after others that fit about as well. */
+    suggestLast: z.literal(true).optional(),
   })
   .refine(car => car.price === priceBand(car.startsAt), {
     message: 'Is not the range its starting price falls in',
