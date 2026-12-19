@@ -4,8 +4,8 @@ import {
   BODY_LABELS,
   fuelLabel,
   nameLines,
-  priceLabel,
   priceTerm,
+  startLabel,
   yearsLabel,
 } from '../lib/labels';
 import { CarPhoto } from './CarPhoto';
@@ -88,7 +88,7 @@ export const CarCard = memo(function CarCard({
           </p>
           <dl className="mt-auto pt-2 text-[1.0625rem] leading-snug tall:grid tall:gap-1.5 tall:text-lg short:text-base phone:gap-0 phone:pt-1 phone:text-sm phone-roomy:grid phone-roomy:gap-1 phone-roomy:text-base phone-roomy:leading-snug">
             <Fact label="Sold new" value={yearsLabel(car)} />
-            <Fact label={priceTerm(car)} value={priceLabel(car.price)} />
+            <Fact label={priceTerm(car)} value={startLabel(car)} />
             <Fact label="Runs on" value={fuelLabel(car.fuels)} />
           </dl>
           <Answer side={1} className="answer-like bg-go text-white">

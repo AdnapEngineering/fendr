@@ -36,6 +36,10 @@ export type Fuel = (typeof FUELS)[number];
 
 const unique = (values: readonly unknown[]) => new Set(values).size === values.length;
 
+/** The price range a starting price falls in: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 $70k and up. */
+export const priceBand = (dollars: number): 1 | 2 | 3 | 4 =>
+  dollars < 30_000 ? 1 : dollars < 45_000 ? 2 : dollars < 70_000 ? 3 : 4;
+
 /** One car as written by hand in data/cars.ts. */
 export const carSchema = z
   .strictObject({
@@ -53,7 +57,9 @@ export const carSchema = z
     seats: z.int().min(2).max(9),
     /** What it can be bought new with today, or for a discontinued car, what it was sold with. */
     fuels: z.array(z.enum(FUELS)).min(1).refine(unique, 'Fuels repeat'),
-    /** Rough starting price, today's if still sold, otherwise when new: 1 under $30k, 2 $30-45k, 3 $45-70k, 4 over $70k. */
+    /** Dollars for the cheapest version with delivery: today's, or in its last year if no longer sold. */
+    startsAt: z.int().min(10_000).max(400_000),
+    /** The range that falls in; see priceBand. */
     price: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     traits: z.array(z.enum(TRAITS)).min(2).max(4).refine(unique, 'Traits repeat'),
     /** US model year the photo shows. Looks can change partway through a generation. */
@@ -64,6 +70,10 @@ export const carSchema = z
     photoAlt: z.string().min(10),
     /** What most people picture when they think of its body style. The first card of a style is one. */
     typical: z.literal(true).optional(),
+  })
+  .refine(car => car.price === priceBand(car.startsAt), {
+    message: 'Is not the range its starting price falls in',
+    path: ['price'],
   })
   .refine(car => car.lastYear === null || car.lastYear >= MIN_MODEL_YEAR, {
     message: `Not sold new in the US since ${MIN_MODEL_YEAR}`,

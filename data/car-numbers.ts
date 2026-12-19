@@ -114,4 +114,6 @@ export const carNumbers: Record<string, number> = {
   'volvo-v90-cross-country': 110,
   'genesis-g70': 111,
   'cadillac-lyriq': 112,
+  'cadillac-escalade': 113,
+  'rivian-r1t': 114,
 };

@@ -1,7 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
-import { groupLabel, groupPlural, listed, priceLabel, reasonLabel } from '../lib/labels';
+import {
+  groupLabel,
+  groupPlural,
+  listed,
+  priceLabel,
+  reasonLabel,
+  startLabel,
+} from '../lib/labels';
 import { atPrices, readPrices, savePrices, type Price } from '../lib/prices';
 import {
   guesses,
@@ -82,10 +89,7 @@ function ResultCar({
           {car.make} {car.model}
         </button>
       </Name>
-      <p>
-        {priceLabel(car.price)}
-        {car.lastYear !== null && ' when new'}
-      </p>
+      <p>{car.lastYear === null ? `From ${startLabel(car)}` : `${startLabel(car)} when new`}</p>
       {reason && <p className="text-gravel">{reason}</p>}
       {open && <CarDetails car={car} onClose={() => setOpen(false)} />}
     </li>
@@ -98,25 +102,26 @@ const grid = 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-6';
 /** Rows to show before "Show all". */
 const FEW = 8;
 
-/** Models without photos, closest match first. */
-function MoreModels({ group, models }: { group: Group; models: Model[] }) {
+/** Models without photos, closest match first. Those outside the deck have only a price range. */
+function MoreModels({ group, models }: { group: Group; models: (Car | Model)[] }) {
   const [all, setAll] = useState(false);
   return (
     <>
       <h3 className="mt-6 font-semibold">More that fit, closest first</h3>
+      <p className="text-sm text-gravel">Starting prices when new.</p>
       <ul className="mt-2 divide-y divide-white/20 lg:columns-2 lg:gap-x-10 lg:divide-y-0">
-        {models.slice(0, all ? undefined : FEW).map(({ id, make, model, price, lastYear }) => (
+        {models.slice(0, all ? undefined : FEW).map(car => (
           <li
-            key={id}
+            key={car.id}
             className="flex break-inside-avoid items-baseline justify-between gap-3 py-2 leading-tight lg:border-b lg:border-white/20"
           >
             <span className="font-bold">
-              {make} {model}
+              {car.make} {car.model}
             </span>
             <span className="shrink-0 text-right text-sm">
-              {priceLabel(price)}
-              {lastYear !== null && (
-                <span className="block text-gravel">sold until {lastYear}</span>
+              {'startsAt' in car ? startLabel(car) : priceLabel(car.price)}
+              {car.lastYear !== null && (
+                <span className="block text-gravel">sold until {car.lastYear}</span>
               )}
             </span>
           </li>
@@ -143,7 +148,7 @@ function GroupSection({
   shared,
 }: {
   result: GroupResult<Car>;
-  more: Model[];
+  more: (Car | Model)[];
   /** Nothing in the group is at the chosen prices. */
   none: boolean;
   shared: boolean;
