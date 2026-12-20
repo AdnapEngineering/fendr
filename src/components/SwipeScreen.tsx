@@ -113,7 +113,7 @@ export function SwipeScreen({
         // Beside the card on a screen wide enough to have room, and after the deck when read aloud.
         <>
           <div className="absolute top-0 right-full mr-8 hidden w-60 lg:block xl:mr-12 xl:w-88">
-            <AboutSign />
+            <AboutSign besideDeck />
           </div>
           <div className="absolute top-0 left-full ml-8 hidden w-60 lg:block xl:ml-12">
             <PhoneSign />
