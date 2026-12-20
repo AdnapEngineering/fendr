@@ -1,50 +1,46 @@
 # Fendr brand
 
-**The idea:** Fendr is the road signs on the way to your kind of car. Every body style is an exit, and the deck slowly narrows to the two or three you would take.
+**The idea:** Fendr is the road signs on the way to your kind of car. Every body style is an exit, and the deck narrows to the few you would take.
 
-**One rule for every screen:** signs stand against the sky, cars and controls are on the road. The page is flat sky above and flat asphalt below, with a painted white line at the edge of the road (`.road`).
+**One rule for every screen:** signs stand against the sky, and cars and controls are on the road. The page is flat sky above and flat asphalt below, with a white line painted along the edge of the road.
 
 ## Logo
 
-- The symbol is an F whose top bar is a right-turn arrow. Right means yes in Fendr.
-- The letters were drawn for Fendr, in the style of US highway signs, and are shapes, not a font. Never retype the name in Overpass to stand in for it.
-- The wordmark starts with the symbol, so never put the two side by side. Use `Logo.tsx` in the app and `public/icons/icon.svg` for icons.
-- On sky, the F is guide green and the rest is asphalt. On green or asphalt, all of it is white. Keep it at least 20px tall, with half its height clear on all sides.
+- The symbol is an F whose top bar is a right-turn arrow, because right means yes in Fendr.
+- The letters are drawn in the style of US highway signs. They are shapes, not a font, so never type the name in Overpass as a stand-in.
+- The wordmark already starts with the symbol, so never put the two side by side.
+- On sky, the F is guide green and the rest is asphalt. On green or asphalt, all of it is white.
+- Keep it at least 20px tall, with half its height clear on every side.
+- Use `Logo.tsx` in the app and `public/icons/icon.svg` for icons.
 
 ## Color
 
-| Name      | Hex       | Role                                                                  |
-| --------- | --------- | --------------------------------------------------------------------- |
-| Sky       | `#cde0eb` | Top of every page, the phone's status bar                             |
-| Asphalt   | `#2b3136` | Road; text on sky and yellow                                          |
-| Guide     | `#00634a` | Signs about cars, the Like button                                     |
-| Go        | `#00805f` | Only the Like answer that rises over a sign                           |
-| Caution   | `#ffcc00` | Only Pass, and passed cars in the lane line                           |
-| White     | `#ffffff` | Lettering on green and asphalt, sign borders, other buttons           |
-| Reflector | `#5fd3a8` | Liked cars in the lane line                                           |
-| Others    |           | Gravel `#c5d0d7`: quiet text on the road. Slate `#4a555d`: sign posts |
+| Name      | Hex       | Use                                                              |
+| --------- | --------- | ---------------------------------------------------------------- |
+| Sky       | `#cde0eb` | The top of every page, and the phone's status bar                |
+| Asphalt   | `#2b3136` | The road, and text on sky, white and yellow                      |
+| Guide     | `#00634a` | Signs                                                            |
+| Go        | `#00805f` | Only the Like answer that rises over a sign                      |
+| Caution   | `#ffcc00` | Only Pass, and passed cars in the progress line                  |
+| White     | `#ffffff` | Text on green and asphalt, sign borders, and buttons on the road |
+| Reflector | `#5fd3a8` | Liked cars in the progress line, and bullets on a sign           |
+| Gravel    | `#c5d0d7` | Quiet text on the road and on signs                              |
+| Slate     | `#4a555d` | Sign posts, and the space behind a photo that is still loading   |
 
-Like is always round and green, Pass is always a yellow diamond. Nothing covers or tints a car photo, and no crop may cut off the car's nose or tail.
+Like is always a circle with a heart, and Pass is always a diamond with a cross. Color is never the only difference between them.
 
 ## Type
 
-Overpass, drawn from US highway lettering, is the only typeface. Model names are extra bold and the same size on every car: the biggest at which the longest name fits (`.model-name`). Headings are extra bold, 36px, tight. Facts are regular with a bold value. Sentence case everywhere.
+Overpass is the only typeface. It is based on US highway lettering.
 
-## The car card
-
-The photo space (12:7, so 200px high on a 375px phone) and the sign are the same height on every card, so nothing jumps from car to car. Photos taller than the space lose sky and road. When choosing one, check that the roof and wheels survive. Wider photos are shown whole, and a blurred copy of the same photo fills the strips above and below. Until a photo loads, or if it can't, the silhouette of its body style takes its place, in white at 40%.
-
-Top to bottom: body style on the tab, photo, make, model name, then three facts as label and value rows: years, price and what it runs on. More than that slows the swiping, so the rest is in the details that open from the results. Photo credits are there and on `/cars`, which the header always links to. A short line about the photo, such as "2022 model shown", goes right under the photo: 12px, right-aligned on the same line as the make (`absolute top-5 right-6 text-xs short:top-4`). It is about the picture, so it never joins the facts, and there it takes no height from the photo on a small phone.
-
-On a phone (under 640px wide) the photo and the sign take most of the screen, but never so much that the progress below them is out of view. On a short screen the text and buttons get smaller, then the photo gives up height. Pass, Undo and Like lie along the foot of the sign as see-through buttons: a white outline, with the diamond and the circle drawn as outlines too. They cover none of the text, and fade while a card is dragged so the answer can fill the sign.
-
-## Motion
-
-It answers the person: the answer rises as they drag and fills the sign when letting go will count, and the small car moves one dash per swipe. The one exception is the first card, which leans each way once. Nothing loops.
+- Page headings are 36px, extra bold and tight.
+- Model names are extra bold and the same size on every card: the largest at which the longest name still fits.
+- Facts are regular, with the value in bold.
+- Use sentence case everywhere.
 
 ## Voice
 
-Short, plain, warm, a little dry. Jokes never go in buttons or errors.
+Short, plain, warm and a little dry. Jokes never go in buttons or errors.
 
 | Do                                    | Don't                                |
 | ------------------------------------- | ------------------------------------ |
@@ -52,20 +48,49 @@ Short, plain, warm, a little dry. Jokes never go in buttons or errors.
 | Erase my swipes and start over        | Hit the brakes                       |
 | Seats, at most: 5                     | 5-passenger capacity, trim dependent |
 
-## The results screen
+## Motion
 
-- **Sky:** "Your kind of car", one line saying why ("You liked 5 of 6 off-road SUVs", or "7 of 9 sporty cars", or "6 of 8 cars that start under $30k"), then one distance sign: a `Silhouette`, the body style, and how many they liked on the right. A trait or a price has no silhouette, since silhouettes are body shapes: its name ("Sporty", "Under $30k") stands alone.
-- **Road:** one section per body style, trait or price, best first, headed by its silhouette (body styles only) and name as on `/cars`. Suggestions first, each with a reason ("Boxy and rugged, like the Jeep Wrangler"), then a plain list of other models that fit, then the cars already liked. Two to a row, in a 25:12 photo space, which is a little wider than on the cards.
-- **Price:** under the "What next" buttons, "Starting price", then "Any price" and the four price ranges as outlined buttons, white when chosen. Any number can be chosen. Not shown when the result is itself a price.
-- **Details:** tapping a car opens a guide green window from the bottom of the screen: photo, name, every fact we have, photo credit, Close. A tap outside it closes it too.
-- **In a shared link:** the same screen, but it says "their" and "they", since it may be a friend's.
-- **Install offer:** an outlined box after the last section, never on the deck. "Not now" hides it for good, and "Install" stays beside "About & credits".
-- **What next:** "Keep swiping" and "Share results" side by side at the start of the road, right under the sign, so nobody scrolls past the cars to find them. "Start over" is alone at the very end, because it erases everything. No undo: the deck has one.
-- **No pattern yet:** no sign. Say so plainly ("…but no body style, look or price stands out") and offer "Keep swiping". On the road, "Our best guess so far" shows the four closest cars before the ones already liked, and says it is only a guess.
+Motion answers the person. The answer rises as they drag and fills the sign when letting go will count, and the small car moves one dash with each swipe.
+
+Two things move by themselves, once each: the first card leans both ways to show how to swipe, and the body styles drive onto the results sign. Nothing loops, and both stay still for anyone who has asked their device for less motion.
+
+## The car card
+
+From top to bottom: the body style on a tab, the photo, the make, the model, then three facts (years, price and what it runs on). Everything else waits in the details, because more on the card slows the swiping.
+
+- **Nothing jumps.** On any one screen, the photo and the sign are the same height on every card.
+- **Nothing covers or tints the photo,** and no crop may cut off the nose or tail.
+- **Tall photos** lose some sky and road. When choosing one, check that the roof and wheels survive.
+- **Wide photos** are shown whole, with a blurred copy filling the strips above and below.
+- **Until a photo loads,** or if it can't, the silhouette of its body style takes its place.
+- **The note about the photo,** such as "2022 model shown", sits beside the make and apart from the facts, because it is about the picture.
+- **On a phone,** Pass, Undo and Like lie along the foot of the sign as outlined, see-through buttons. They cover no text, and they fade during a drag. When the screen is short, the photo gives up height first.
+
+## The results
+
+On the sky:
+
+- "Your kind of car", then one line saying why, such as "You liked 5 of 6 off-road SUVs".
+- A distance sign with each body style, look or price, and how many they liked. Only body styles get a silhouette, because silhouettes are body shapes.
+
+On the road, in this order:
+
+1. **What next:** "Keep swiping" and "Share results" side by side, so nobody has to scroll past the cars to find them.
+2. **Starting price:** a filter with "Any price" and four price ranges. It is left out when the result is itself a price.
+3. **A section for each result:** suggestions with a reason ("Boxy and rugged, like the Jeep Wrangler"), then other models that fit, then cars already liked.
+4. **The install offer,** which never appears on the deck. "Not now" hides it, and "Install" stays at the top of the page.
+5. **"About Fendr".**
+6. **"Start over",** alone at the very end, because it erases everything.
+
+Other cases:
+
+- **No pattern:** there is no sign. Say so plainly, then show "Our best guess so far", and say that it is only a guess.
+- **A shared link** shows the same results with "they" and "their", since they may be a friend's.
+- **Details:** tapping a car opens a green window with the photo, the facts, the photo credit and Close. It comes from the bottom on a phone and is centered on a wider screen. Tapping outside closes it too.
 
 ## On a computer
 
-- **Beside the deck**, from 1024px wide: "About Fendr" on the left and "Made for your phone", with a QR code, on the right. Both are guide signs, so they read the same on the sky and the road. Never beside or under the deck on a phone, where the card needs the room: there, "About Fendr" is at the end of the results and on `/cars`.
-- **Results** spread out to four cars a row, with the "More that fit" list in two columns. The sign, the buttons, the install offer and "Start over" stay the width of the deck. "About Fendr" waits after the last section, as it does on a phone.
-- **With a mouse**, Pass and Like show the arrow key that does the same.
+- "About Fendr" sits to the left of the deck and "Made for your phone", with a QR code, to the right. Both need a window at least 1024px wide.
+- Results spread out to four cars a row. The sign, the buttons and the install offer stay as wide as the deck.
+- With a mouse, Pass and Like show the arrow key that does the same.
 - The QR code is `public/qr.svg`. Run `npm run qr` if the address changes.
