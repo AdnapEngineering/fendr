@@ -1334,7 +1334,7 @@
       }
     ],
     "unverified": [],
-    "note": "Car and Driver calls it a hatchback: the rear window lifts with the trunk."
+    "note": "Car and Driver calls it a hatchback, because the rear window lifts with the trunk. US shoppers think of it as a sedan, so it is one here."
   },
   "mitsubishi-mirage": {
     "sources": [
@@ -1362,7 +1362,7 @@
       }
     ],
     "unverified": [],
-    "note": "Production ended in May 2026. Wikipedia and NHTSA list it through 2026."
+    "note": "Production ended in May 2026. Wikipedia and NHTSA list it through 2026. Car and Driver calls it a hatchback, but US shoppers think of it as a sedan, so it is one here."
   },
   "bmw-4-series": {
     "sources": [
@@ -1524,33 +1524,6 @@
     "unverified": ["firstYear"],
     "note": "Over the deck's $65k limit, but one of the ten best-selling convertibles. Production ended in 2026. Lists at $104,500, plus the $1,375 delivery the coupe has."
   },
-  "chrysler-voyager": {
-    "sources": [
-      {
-        "url": "https://www.caranddriver.com/chrysler/voyager",
-        "fields": ["body", "seats", "fuels", "price"]
-      },
-      {
-        "url": "https://en.wikipedia.org/wiki/Chrysler_Voyager",
-        "fields": ["firstYear", "lastYear"]
-      }
-    ],
-    "unverified": [],
-    "note": "Sold only to fleets from 2022 to 2024. Production ended in 2026."
-  },
-  "mercedes-benz-metris": {
-    "sources": [
-      {
-        "url": "https://www.caranddriver.com/mercedes-benz/metris",
-        "fields": ["body", "seats", "fuels", "price"]
-      },
-      {
-        "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_Vito",
-        "fields": ["firstYear", "lastYear"]
-      }
-    ],
-    "unverified": []
-  },
   "hyundai-ioniq-6": {
     "sources": [
       {
@@ -1640,16 +1613,6 @@
     ],
     "unverified": [],
     "note": "Car and Driver likens it to an old-school station wagon. Listed at $30,575 plus $1,095 delivery."
-  },
-  "volkswagen-golf-alltrack": {
-    "sources": [
-      {
-        "url": "https://www.caranddriver.com/volkswagen/golf-alltrack",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
-      }
-    ],
-    "unverified": ["firstYear"],
-    "note": "NHTSA lists it through 2020, but 2019 is the last one Car and Driver covers."
   },
   "volvo-v90-cross-country": {
     "sources": [

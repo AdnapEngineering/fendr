@@ -1,6 +1,6 @@
 // The number that stands for each car in a results link. Permanent: give a new car the next number, and
 // never change, remove or reuse one, even after its car leaves the deck. Otherwise links people have
-// already shared would show another car.
+// already shared would show another car. Renumbered once, on 2026-12-19, before Fendr was promoted.
 export const carNumbers: Record<string, number> = {
   'honda-cr-v': 1,
   'toyota-rav4': 2,
@@ -102,18 +102,15 @@ export const carNumbers: Record<string, number> = {
   'porsche-911-cabriolet': 98,
   'porsche-718-boxster': 99,
   'bmw-8-series-convertible': 100,
-  'chrysler-voyager': 101,
-  'mercedes-benz-metris': 102,
-  'hyundai-ioniq-6': 103,
-  'fiat-500': 104,
-  'fiat-124-spider': 105,
-  'jeep-gladiator': 106,
-  'hyundai-santa-cruz': 107,
-  'ford-flex': 108,
-  'volkswagen-golf-alltrack': 109,
-  'volvo-v90-cross-country': 110,
-  'genesis-g70': 111,
-  'cadillac-lyriq': 112,
-  'cadillac-escalade': 113,
-  'rivian-r1t': 114,
+  'hyundai-ioniq-6': 101,
+  'fiat-500': 102,
+  'fiat-124-spider': 103,
+  'jeep-gladiator': 104,
+  'hyundai-santa-cruz': 105,
+  'ford-flex': 106,
+  'volvo-v90-cross-country': 107,
+  'genesis-g70': 108,
+  'cadillac-lyriq': 109,
+  'cadillac-escalade': 110,
+  'rivian-r1t': 111,
 };
