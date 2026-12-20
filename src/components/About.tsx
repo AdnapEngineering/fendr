@@ -15,24 +15,29 @@ export function AboutSign({ className = '' }: { className?: string }) {
         About Fendr
       </h2>
       <p className="mt-2">
-        I’m Justin Karcher. Fendr is a side project that started on a drive, talking with my wife
-        about finding a car that fits what she likes.
+        I’m Justin Karcher. I started Fendr as a side project after a drive with my wife, when we
+        talked about finding a car that fits what she likes.
       </p>
       <p className="mt-2">
-        Swipe 12 to 20 cars, and Fendr works out the body styles, looks or prices you like and which
-        models fit.
+        Swipe on 12 to 20 cars, and Fendr works out which body styles, looks or prices you like.
+        Then it shows you the models that fit.
       </p>
       <h3 className="mt-4 font-bold">How it’s built</h3>
       <ul className="mt-1 list-disc space-y-1.5 pl-4 marker:text-reflector">
         <li>
-          Plain scoring code, no AI. Tests swipe as simulated people and fail if the top style is
-          right less than 95% of the time.
+          The scoring is plain code, not AI. Automated tests swipe as simulated people, and they
+          fail if Fendr gets their top body style right less than 95% of the time.
         </li>
-        <li>Dragging is hand-written: an animation library was 39% of the JavaScript.</li>
-        <li>It installs and works offline. No accounts: swipes stay in the browser.</li>
+        <li>
+          I wrote the dragging by hand, because an animation library made up 39% of the JavaScript.
+        </li>
+        <li>
+          Fendr installs like an app and works offline. There are no accounts, and your swipes stay
+          in your browser.
+        </li>
       </ul>
       <p className="mt-4 text-gravel">
-        React 19, TypeScript, Vite, Tailwind, Playwright, Cloudflare
+        Built with React 19, TypeScript, Vite, Tailwind, Playwright and Cloudflare.
       </p>
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
         <a href={REPO} className={link}>

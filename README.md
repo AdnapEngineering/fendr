@@ -16,11 +16,11 @@ Or skip the swiping and [see a finished result](https://fendr.adnapengineering.w
 - **Your swipes stay on your phone.** There are no accounts. Swipes are saved in the browser, and a results link carries them in the part that browsers never send to a server.
 - **It installs and works offline**, as a progressive web app.
 
-The scoring is plain code with no AI, in `src/lib/taste.ts` and `src/lib/deck.ts`. Tests run it on simulated people and fail if it gets worse: the top style has to be right for 95% of those who like body styles, most people who like a trait or a price range have to get a result that names it, and at most 10% of those who swipe at random may get a result.
+The scoring is plain code with no AI, in `src/lib/taste.ts` and `src/lib/deck.ts`. Tests run it on simulated people and fail if it gets worse: the top style has to be right for 95% of those who like body styles, most people who like a look or a price range have to get a result by 30 swipes, and at least 85% of those results have to name it, and at most 10% of those who swipe at random may get a result.
 
 **Built with** React 19, TypeScript, Vite, Tailwind, Vitest and Playwright, on Cloudflare. Browser tests run in Chromium and WebKit with accessibility checks, and every merge to `main` deploys.
 
-**Status:** tried on a few people. They often got "No clear pattern yet" because their taste crossed body styles, so results can now name a trait or a price range as well. The plan, what testing found and what's next are in [PLAN.md](PLAN.md), and the design rules in [BRAND.md](BRAND.md).
+**Status:** live, and being tested with people. Early testers often got "No clear pattern yet" because their taste crossed body styles, so results can now name a look or a price range as well. [PLAN.md](PLAN.md) covers what testing found, what's next and why Fendr works the way it does. [BRAND.md](BRAND.md) has the design rules.
 
 ## Run it
 
