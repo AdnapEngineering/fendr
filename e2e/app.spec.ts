@@ -103,20 +103,21 @@ const seen = (page: Page, count: number, liked: number) =>
 async function withSwipes(
   page: Page,
   swipes: { car: string; liked: boolean }[],
-  resumedAt: number | null = null
+  resumedAt: number | null = null,
+  seed = 1
 ) {
   await page.evaluate(
-    ([swipes, resumedAt]) =>
+    ([swipes, resumedAt, seed]) =>
       localStorage.setItem(
         'fendr:swipes',
         JSON.stringify({
           version: 1,
-          seed: 1,
+          seed,
           swipes: swipes.map(swipe => ({ ...swipe, at: 1 })),
           resumedAt,
         })
       ),
-    [swipes, resumedAt] as const
+    [swipes, resumedAt, seed] as const
   );
   await page.reload();
 }
@@ -414,12 +415,15 @@ test.describe('results', () => {
   });
 
   test('let someone keep swiping and come back', async ({ page }) => {
+    // A deck that takes all 20 swipes to show a pattern. The About sign says "20 swipes" too.
+    await withSwipes(page, [], null, 640);
     const swipes = await swipeAs(page, ['off-road-suv']);
+    expect(swipes).toBe(20);
     await button(page, 'Keep swiping').click();
-    await expect(page.getByText(`${swipes} swipes, `)).toBeVisible();
+    await expect(page.getByText(new RegExp(`${swipes} swipes, \\d`))).toBeVisible();
     await button(page, 'Pass').click();
     await page.reload();
-    await expect(page.getByText(`${swipes + 1} swipes, `)).toBeVisible();
+    await expect(page.getByText(new RegExp(`${swipes + 1} swipes, \\d`))).toBeVisible();
     await button(page, 'See results').click();
     await expect(result(page)).toBeVisible();
 
@@ -482,7 +486,7 @@ for (const [width, height] of [
     await page.goto('/');
     // As if they had just chosen to keep swiping, over and over, so no results come between cars.
     await withSwipes(page, [], 1000);
-    const progress = page.getByText(/Swipe right|swipes, /).filter({ visible: true });
+    const progress = page.getByText(/Swipe right|swipes, \d/).filter({ visible: true });
     let usual: number | undefined;
     let nameSize: string | undefined;
     for (let i = 0; i < cars.length; i++) {
