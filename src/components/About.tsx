@@ -3,9 +3,16 @@ const link = 'rounded font-semibold underline';
 
 /**
  * What Fendr is and how it is built, for someone who arrives on a computer.
- * A guide sign, so it reads the same on the sky and on the road.
+ * A guide sign, so it reads the same on the sky and on the road. Beside the deck, how it is built
+ * waits for a screen wide enough to fit it without scrolling.
  */
-export function AboutSign({ className = '' }: { className?: string }) {
+export function AboutSign({
+  className = '',
+  besideDeck = false,
+}: {
+  className?: string;
+  besideDeck?: boolean;
+}) {
   return (
     <aside
       aria-labelledby="about"
@@ -19,28 +26,30 @@ export function AboutSign({ className = '' }: { className?: string }) {
         swipes, it identifies the body styles, looks or price range they prefer and suggests models
         that fit.
       </p>
-      <h3 className="mt-4 font-bold">How it’s built</h3>
-      <ul className="mt-1 list-disc space-y-1.5 pl-4 marker:text-reflector">
-        <li>
-          <strong>Adaptive recommendations:</strong> A rule-based scoring engine, written in
-          TypeScript, adjusts the deck after each swipe.
-        </li>
-        <li>
-          <strong>Tested on simulated users:</strong> Automated tests swipe as people with known
-          tastes. When a body style stands out, it must be one they like at least 95% of the time.
-        </li>
-        <li>
-          <strong>Custom swipe gestures:</strong> Card dragging is built from scratch instead of
-          with an animation library, which keeps the app small and fast to load.
-        </li>
-        <li>
-          <strong>Private and offline-ready:</strong> Fendr installs as a progressive web app and
-          works offline. There are no accounts, and swipes are saved in the browser.
-        </li>
-      </ul>
-      <p className="mt-4 text-gravel">
-        React 19 · TypeScript · Vite · Tailwind · Vitest · Playwright · Cloudflare
-      </p>
+      <div className={besideDeck ? 'hidden xl:block' : ''}>
+        <h3 className="mt-4 font-bold">How it’s built</h3>
+        <ul className="mt-1 list-disc space-y-1.5 pl-4 marker:text-reflector">
+          <li>
+            <strong>Adaptive recommendations:</strong> A rule-based scoring engine, written in
+            TypeScript, adjusts the deck after each swipe.
+          </li>
+          <li>
+            <strong>Tested on simulated users:</strong> Automated tests swipe as people with known
+            tastes. When a body style stands out, it must be one they like at least 95% of the time.
+          </li>
+          <li>
+            <strong>Custom swipe gestures:</strong> Card dragging is built from scratch instead of
+            with an animation library, which keeps the app small and fast to load.
+          </li>
+          <li>
+            <strong>Private and offline-ready:</strong> Fendr installs as a progressive web app and
+            works offline. There are no accounts, and swipes are saved in the browser.
+          </li>
+        </ul>
+        <p className="mt-4 text-gravel">
+          React 19, TypeScript, Vite, Tailwind, Vitest, Playwright, Cloudflare
+        </p>
+      </div>
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
         <a href={REPO} className={link}>
           Code on GitHub

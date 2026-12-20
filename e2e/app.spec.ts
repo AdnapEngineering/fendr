@@ -712,6 +712,16 @@ test.describe('on a computer', () => {
   const about = (page: Page) => page.getByRole('complementary', { name: 'About Fendr' });
   const phone = (page: Page) => page.getByRole('complementary', { name: 'Made for your phone' });
 
+  test('a small computer or a tablet has a shorter sign that fits', async ({ page }) => {
+    const built = about(page).getByRole('heading', { name: 'How it’s built' });
+    await page.goto('/');
+    await expect(built).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 657 });
+    await expect(built).toBeHidden();
+    await expect(about(page)).toBeInViewport({ ratio: 1 });
+    await expect(about(page).getByRole('link', { name: 'Code on GitHub' })).toBeVisible();
+  });
+
   test('the deck has what Fendr is and a way onto a phone beside it', async ({ page }) => {
     await page.goto('/');
     const pile = (await page.locator('.pile').boundingBox())!;
