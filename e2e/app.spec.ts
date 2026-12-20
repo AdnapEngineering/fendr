@@ -379,7 +379,7 @@ test.describe('results', () => {
     // Models outside the deck, a few at first and then all.
     await expect(more!.getByRole('listitem')).toHaveCount(8);
     await section.getByRole('button', { name: /^Show all \d+ sedans$/ }).click();
-    await expect(more!).toContainText('Volkswagen Jetta');
+    await expect(more!).toContainText('Hyundai Sonata');
     await section.getByRole('button', { name: 'Show fewer' }).click();
     await expect(more!.getByRole('listitem')).toHaveCount(8);
     expect(await suggested!.getByRole('listitem').count()).toBeGreaterThanOrEqual(2);
