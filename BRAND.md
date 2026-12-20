@@ -15,17 +15,17 @@
 
 ## Color
 
-| Name      | Hex       | Use                                                              |
-| --------- | --------- | ---------------------------------------------------------------- |
-| Sky       | `#cde0eb` | The top of every page, and the phone's status bar                |
-| Asphalt   | `#2b3136` | The road, and text on sky, white and yellow                      |
-| Guide     | `#00634a` | Signs                                                            |
-| Go        | `#00805f` | Only the Like answer that rises over a sign                      |
-| Caution   | `#ffcc00` | Only Pass, and passed cars in the progress line                  |
-| White     | `#ffffff` | Text on green and asphalt, sign borders, and buttons on the road |
-| Reflector | `#5fd3a8` | Liked cars in the progress line, and bullets on a sign           |
-| Gravel    | `#c5d0d7` | Quiet text on the road and on signs                              |
-| Slate     | `#4a555d` | Sign posts, and the space behind a photo that is still loading   |
+| Name      | Hex       | Use                                                                        |
+| --------- | --------- | -------------------------------------------------------------------------- |
+| Sky       | `#cde0eb` | The top of every page, and the phone's status bar                          |
+| Asphalt   | `#2b3136` | The road, and text on sky, white and yellow                                |
+| Guide     | `#00634a` | Signs                                                                      |
+| Go        | `#00805f` | Only the Like answer that rises over a sign                                |
+| Caution   | `#ffcc00` | Only Pass, and passed cars in the progress line                            |
+| White     | `#ffffff` | Text on green and asphalt, sign borders, and buttons on the road           |
+| Reflector | `#5fd3a8` | Liked cars in the progress line, bullets on a sign, and the bars for looks |
+| Gravel    | `#c5d0d7` | Quiet text on the road and on signs                                        |
+| Slate     | `#4a555d` | Sign posts, and the space behind a photo that is still loading             |
 
 Like is always a circle with a heart, and Pass is always a diamond with a cross. Color is never the only difference between them.
 
@@ -76,11 +76,12 @@ On the sky:
 On the road, in this order:
 
 1. **What next:** "Keep swiping" and "Share results" side by side, so nobody has to scroll past the cars to find them.
-2. **Starting price:** a filter with "Any price" and four price ranges. It is left out when the result is itself a price.
-3. **A section for each result:** suggestions with a reason ("Boxy and rugged, like the Jeep Wrangler"), then other models that fit, then cars already liked.
-4. **The install offer,** which never appears on the deck. "Not now" hides it, and "Install" stays at the top of the page.
-5. **"About Fendr".**
-6. **"Start over",** alone at the very end, because it erases everything.
+2. **"Your car personality":** a name and one line for the look they liked most, such as "The Driver", with counts for each look they liked more than cars in general. The name is for fun, and the counts are the facts. Left out when no look stands out.
+3. **Filters:** a dropdown each for price, seats, what it runs on, size and whether it is still sold new. One in use turns white. Price is left out when the result is itself a price.
+4. **A section for each result:** suggestions with a reason ("Boxy and rugged, like the Jeep Wrangler"), then other models that fit, then cars already liked.
+5. **The install offer,** which never appears on the deck. "Not now" hides it, and "Install" stays at the top of the page.
+6. **"About Fendr".**
+7. **"Start over",** alone at the very end, because it erases everything.
 
 Other cases:
 

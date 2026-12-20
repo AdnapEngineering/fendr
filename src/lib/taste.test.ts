@@ -11,6 +11,7 @@ import {
   type Group,
   LAST_RESULT,
   leadingStyles,
+  looks,
   results,
   resultsDue,
   scorer,
@@ -309,6 +310,27 @@ describe('results', () => {
     expect(favorites(answer(true, ...others.slice(0, 20)))).toEqual([]);
     expect(favorites(answer(false, ...others.slice(0, 20)))).toEqual([]);
     expect(leadingStyles([])).toEqual({ styles: [], evidence: 0 });
+  });
+
+  it('finds the look they liked most, and counts the others', () => {
+    const swiped = cars.slice(0, 7).map((car, i) => ({
+      car: { ...car, traits: [i < 3 ? ('practical' as const) : ('understated' as const)] },
+      liked: i < 3,
+    }));
+    expect(looks(swiped)).toEqual({
+      top: 'practical',
+      seen: [
+        { trait: 'practical', liked: 3, seen: 3 },
+        { trait: 'understated', liked: 0, seen: 4 },
+      ],
+    });
+    // Two cars are too few to say anything.
+    expect(looks(swiped.slice(1)).top).toBeUndefined();
+    // Nor does liking everything, or nothing, say which look.
+    for (const liked of [true, false]) {
+      expect(looks(cars.slice(0, 20).map(car => ({ car, liked }))).top).toBeUndefined();
+    }
+    expect(looks([])).toEqual({ top: undefined, seen: [] });
   });
 
   describe('what stood out, when no pattern is clear', () => {

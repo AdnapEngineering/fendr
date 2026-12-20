@@ -6,14 +6,14 @@ Fendr helps you find your kind of car by swiping on real ones. This page covers 
 
 _Updated 2026-12-19._
 
-| Milestone                      | Status                                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| M1 Live, installable app       | Live. Still to check on a real phone                                          |
-| M2 Swipe deck                  | Done                                                                          |
-| M3 Results people agree with   | Built. Now being tested with people                                           |
-| M4 Like totals                 | Not started                                                                   |
-| M5 Full deck of about 150 cars | 127 cars so far                                                               |
-| M6 Filters and saved cars      | Partly done early: price filter, car details, share links and install support |
+| Milestone                      | Status                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| M1 Live, installable app       | Live. Still to check on a real phone                                     |
+| M2 Swipe deck                  | Done                                                                     |
+| M3 Results people agree with   | Built. Now being tested with people                                      |
+| M4 Like totals                 | Not started                                                              |
+| M5 Full deck of about 150 cars | 127 cars so far                                                          |
+| M6 Filters and saved cars      | Partly done early: filters, car details, share links and install support |
 
 **Next:** finish testing with 3 to 5 people, then build M4.
 
@@ -47,7 +47,8 @@ Three things must never get worse: swiping feels instant, the app works offline,
 2. **It narrows.** As likes add up, most cards come from the two or three body styles the person likes best. Cars with a look they like, such as sporty, also come up more often. A few cards from other styles stay in, so one pass never rules a style out.
 3. **It stops when a pattern is clear,** after 12 swipes at the earliest and 20 at the latest. A pattern is one to three body styles, one or two looks, or one or two neighboring price ranges.
 4. **It shows matches.** Cars are ranked by body style, look, price, size and fuel. A few of the best matches are held back from the deck, so there is something new to suggest.
-5. **If nothing is clear, it says so,** along with anything that stood out, and shows the four closest cars, labeled as a guess.
+5. **It describes their taste.** A "car personality", such as "The Driver", sums up the look they liked most, with the counts behind it. Filters for price, seats, fuel, size and what is still on sale narrow the list without changing the taste.
+6. **If nothing is clear, it says so,** along with anything that stood out, and shows the four closest cars, labeled as a guess.
 
 A look or a price range needs stronger evidence than a body style. There are more of them, so one is more likely to fit by chance.
 
@@ -169,13 +170,15 @@ Each one has a cost, which is listed with it.
 
 ### The results
 
-| Decision                                            | Why                                                                             | Cost                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| A look or a price can be the result                 | Testers' tastes crossed body styles                                             | More ways to be wrong by chance, so the bar is higher |
-| The best matches are held back from the deck        | Otherwise swiping would use up the good suggestions                             | Slightly fewer likes while swiping                    |
-| Price is a filter on the results, not the deck      | Only 26 of the 127 deck cars start under $30,000, too few to learn a taste from | People swipe on cars they wouldn't pay for            |
-| Suggestions compare actual prices, not price ranges | $44,000 is closer to $46,000 than to $31,000                                    | None so far                                           |
-| Like totals will need a minimum number of votes     | "100% liked this" from one person is misleading                                 | New cars show no total at first                       |
+| Decision                                            | Why                                                                                       | Cost                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| A look or a price can be the result                 | Testers' tastes crossed body styles                                                       | More ways to be wrong by chance, so the bar is higher |
+| The best matches are held back from the deck        | Otherwise swiping would use up the good suggestions                                       | Slightly fewer likes while swiping                    |
+| Filters change the results, not the deck            | Only 26 of the 127 deck cars start under $30,000, too few to learn a taste from           | People swipe on cars they wouldn't pay for            |
+| Suggestions compare actual prices, not price ranges | $44,000 is closer to $46,000 than to $31,000                                              | None so far                                           |
+| The seat filter offers only 4, 5 or 7 or more       | Seats outside the deck are from general knowledge, and those lines are the surest         | No way to ask for exactly 6 or 8                      |
+| A "car personality" goes with the results           | It makes the looks someone liked easy to read and fun to share, with the counts beside it | Not tested, and it can rest on as few as three likes  |
+| Like totals will need a minimum number of votes     | "100% liked this" from one person is misleading                                           | New cars show no total at first                       |
 
 A few cars that people are unlikely to thank us for come last among equal matches, but are never hidden. So far these are the Mitsubishi Mirage and Dodge Grand Caravan. That is our own judgment, not a magazine's rating.
 
@@ -190,7 +193,7 @@ A few cars that people are unlikely to thank us for come last among equal matche
 ## Open questions
 
 - **Which brands count as major?** The suggestion is the 20 that sell the most in the US.
-- **How should the models outside the deck be checked?** Their names are checked against federal (NHTSA) records, and each price has a source. Their fuels, body styles and looks come from general knowledge. Federal fuel economy (EPA) data could confirm the fuels.
+- **How should the models outside the deck be checked?** Their names are checked against federal (NHTSA) records, and each price has a source. Their fuels, seats, body styles and looks come from general knowledge. Federal fuel economy (EPA) data could confirm the fuels.
 
 ## For contributors
 

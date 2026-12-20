@@ -106,6 +106,7 @@ export const modelSchema = z.strictObject({
   lastYear: z.int().min(MIN_MODEL_YEAR).nullable(),
   body: carSchema.shape.body,
   size: carSchema.shape.size,
+  seats: carSchema.shape.seats,
   fuels: carSchema.shape.fuels,
   startsAt: carSchema.shape.startsAt,
   price: carSchema.shape.price,
