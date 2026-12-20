@@ -372,7 +372,8 @@ test.describe('results', () => {
     expect(swipes).toBeGreaterThanOrEqual(12);
     expect(swipes).toBeLessThanOrEqual(20);
     await expect(result(page)).toBeVisible();
-    const section = page.locator('section', { has: page.getByRole('heading', { level: 2 }) });
+    // The sections with cars, so not the one about their personality.
+    const section = page.locator('section', { has: page.getByRole('list') });
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(['Sedan']);
     await expect(section.getByRole('list')).toHaveCount(3);
     const [suggested, more, liked] = await section.getByRole('list').all();

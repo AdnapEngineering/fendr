@@ -196,6 +196,28 @@ function leading(answers: Answer[], kind: Kind): { groups: Group[]; evidence: nu
   return best;
 }
 
+export type Look = { trait: Trait; liked: number; seen: number };
+/** Fewer cars than this with a look say too little about it. */
+const ENOUGH_OF_A_LOOK = 3;
+
+/**
+ * How someone answered each look they saw enough of, the most liked first. `top` is the look they
+ * liked most, if they liked at least three such cars, and more often than cars in general. It is for
+ * fun and for insight: unlike a result, it makes no claim that chance couldn't explain it.
+ */
+export function looks(answers: Answer[]): { seen: Look[]; top: Trait | undefined } {
+  const overall = answers.filter(({ liked }) => liked).length / answers.length;
+  const seen = countGroups(answers, 'trait').flatMap(({ group, ...count }) =>
+    group.kind === 'trait' && count.seen >= ENOUGH_OF_A_LOOK
+      ? [{ trait: group.value, ...count }]
+      : []
+  );
+  const top = seen.find(
+    look => look.liked >= ENOUGH_OF_A_LOOK && look.liked / look.seen > overall
+  )?.trait;
+  return { seen, top };
+}
+
 /** Something a person liked more than the rest, without being sure that it is a pattern. */
 export type Standout = {
   /** A group, or every kind of SUV together, which is how many people think of them. */

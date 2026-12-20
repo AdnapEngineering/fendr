@@ -42,6 +42,49 @@ export function groupLabel(group: Group): string {
   return priceLabel(group.value);
 }
 
+/** "Sporty", for a list of looks. */
+export const lookLabel = (trait: Trait): string => sentence(trait);
+
+/** Who someone is at the wheel, by the look they liked most. Written to fit "you" and "they". */
+export const PERSONALITIES: Record<Trait, { name: string; line: string }> = {
+  sporty: {
+    name: 'The Driver',
+    line: 'Fun first, sensible second. The long way home counts as a feature.',
+  },
+  rugged: {
+    name: 'The Explorer',
+    line: 'Ready to leave the pavement, even if it’s mostly for groceries.',
+  },
+  boxy: {
+    name: 'The Straight Shooter',
+    line: 'Right angles, big windows and no apologies.',
+  },
+  sleek: {
+    name: 'The Stylist',
+    line: 'Smooth lines matter. So does one last look back in the parking lot.',
+  },
+  luxurious: {
+    name: 'The Lounger',
+    line: 'Good seats, a quiet cabin and no hurry.',
+  },
+  practical: {
+    name: 'The Planner',
+    line: 'Room for everyone and everything, and a place for every cup.',
+  },
+  retro: {
+    name: 'The Nostalgic',
+    line: 'They don’t make them like that anymore, except when they do.',
+  },
+  futuristic: {
+    name: 'The Early Adopter',
+    line: 'If it looks like it’s from ten years from now, good.',
+  },
+  understated: {
+    name: 'The Quiet Type',
+    line: 'Nothing to prove, and no need to mention it.',
+  },
+};
+
 const PRICED_CARS = {
   1: 'cars that start under $30k',
   2: 'cars that start at $30k to $45k',
