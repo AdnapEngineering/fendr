@@ -2,7 +2,7 @@ const REPO = 'https://github.com/AdnapEngineering/fendr';
 const link = 'rounded font-semibold underline';
 
 /**
- * What Fendr is, where it came from and how it is built, for someone who arrives on a computer.
+ * What Fendr is and how it is built, for someone who arrives on a computer.
  * A guide sign, so it reads the same on the sky and on the road.
  */
 export function AboutSign({ className = '' }: { className?: string }) {
@@ -15,36 +15,38 @@ export function AboutSign({ className = '' }: { className?: string }) {
         About Fendr
       </h2>
       <p className="mt-2">
-        I’m Justin Karcher. I started Fendr as a side project after a drive with my wife, when we
-        talked about finding a car that fits what she likes.
-      </p>
-      <p className="mt-2">
-        Swipe on 12 to 20 cars, and Fendr works out which body styles, looks or prices you like.
-        Then it shows you the models that fit.
+        Fendr is a mobile-first web app that helps people find their kind of car. After 12 to 20
+        swipes, it identifies the body styles, looks or price range they prefer and suggests models
+        that fit.
       </p>
       <h3 className="mt-4 font-bold">How it’s built</h3>
       <ul className="mt-1 list-disc space-y-1.5 pl-4 marker:text-reflector">
         <li>
-          The scoring is plain code, not AI. Automated tests swipe as simulated people, and they
-          fail if Fendr gets their top body style right less than 95% of the time.
+          <strong>Adaptive recommendations:</strong> A rule-based scoring engine, written in
+          TypeScript, adjusts the deck after each swipe.
         </li>
         <li>
-          I wrote the dragging by hand, because an animation library made up 39% of the JavaScript.
+          <strong>Tested on simulated users:</strong> Automated tests swipe as people with known
+          tastes. When a body style stands out, it must be one they like at least 95% of the time.
         </li>
         <li>
-          Fendr installs like an app and works offline. There are no accounts, and your swipes stay
-          in your browser.
+          <strong>Custom swipe gestures:</strong> Card dragging is built from scratch instead of
+          with an animation library, which keeps the app small and fast to load.
+        </li>
+        <li>
+          <strong>Private and offline-ready:</strong> Fendr installs as a progressive web app and
+          works offline. There are no accounts, and swipes are saved in the browser.
         </li>
       </ul>
       <p className="mt-4 text-gravel">
-        Built with React 19, TypeScript, Vite, Tailwind, Playwright and Cloudflare.
+        React 19 · TypeScript · Vite · Tailwind · Vitest · Playwright · Cloudflare
       </p>
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
         <a href={REPO} className={link}>
           Code on GitHub
         </a>
         <a href={`${REPO}/blob/main/PLAN.md`} className={link}>
-          The plan and why
+          Project plan and decisions
         </a>
       </p>
     </aside>
