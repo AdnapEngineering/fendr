@@ -1054,14 +1054,19 @@
     "sources": [
       {
         "url": "https://www.caranddriver.com/chevrolet/traverse",
-        "fields": ["lastYear", "body", "seats", "fuels", "price"]
+        "fields": ["lastYear", "body", "fuels", "price"]
       },
       {
         "url": "https://en.wikipedia.org/wiki/Chevrolet_Traverse",
         "fields": ["firstYear"]
+      },
+      {
+        "url": "https://www.iseecars.com/car/2025-chevrolet-traverse-specs",
+        "fields": ["seats"]
       }
     ],
-    "unverified": []
+    "unverified": [],
+    "note": "Eight seats with the second-row bench, seven with captain's chairs."
   },
   "hyundai-santa-fe": {
     "sources": [

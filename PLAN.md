@@ -170,15 +170,15 @@ Each one has a cost, which is listed with it.
 
 ### The results
 
-| Decision                                            | Why                                                                                       | Cost                                                  |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| A look or a price can be the result                 | Testers' tastes crossed body styles                                                       | More ways to be wrong by chance, so the bar is higher |
-| The best matches are held back from the deck        | Otherwise swiping would use up the good suggestions                                       | Slightly fewer likes while swiping                    |
-| Filters change the results, not the deck            | Only 26 of the 127 deck cars start under $30,000, too few to learn a taste from           | People swipe on cars they wouldn't pay for            |
-| Suggestions compare actual prices, not price ranges | $44,000 is closer to $46,000 than to $31,000                                              | None so far                                           |
-| The seat filter offers only 4, 5 or 7 or more       | Seats outside the deck are from general knowledge, and those lines are the surest         | No way to ask for exactly 6 or 8                      |
-| A "car personality" goes with the results           | It makes the looks someone liked easy to read and fun to share, with the counts beside it | Not tested, and it can rest on as few as three likes  |
-| Like totals will need a minimum number of votes     | "100% liked this" from one person is misleading                                           | New cars show no total at first                       |
+| Decision                                             | Why                                                                                       | Cost                                                  |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| A look or a price can be the result                  | Testers' tastes crossed body styles                                                       | More ways to be wrong by chance, so the bar is higher |
+| The best matches are held back from the deck         | Otherwise swiping would use up the good suggestions                                       | Slightly fewer likes while swiping                    |
+| Filters change the results, not the deck             | Only 26 of the 127 deck cars start under $30,000, too few to learn a taste from           | People swipe on cars they wouldn't pay for            |
+| Suggestions compare actual prices, not price ranges  | $44,000 is closer to $46,000 than to $31,000                                              | None so far                                           |
+| The seat filter counts the most seats on any version | A family that needs eight seats should see every car that offers them                     | The version someone finds for sale may have fewer     |
+| A "car personality" goes with the results            | It makes the looks someone liked easy to read and fun to share, with the counts beside it | Not tested, and it can rest on as few as three likes  |
+| Like totals will need a minimum number of votes      | "100% liked this" from one person is misleading                                           | New cars show no total at first                       |
 
 A few cars that people are unlikely to thank us for come last among equal matches, but are never hidden. So far these are the Mitsubishi Mirage and Dodge Grand Caravan. That is our own judgment, not a magazine's rating.
 

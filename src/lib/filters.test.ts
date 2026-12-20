@@ -25,6 +25,19 @@ describe('filters', () => {
     expect(matching(all, { size: 'small' }).every(car => car.size === 'small')).toBe(true);
   });
 
+  it('ask for two seats exactly, and for any other number at least', () => {
+    const seatsOf = (value: string) =>
+      new Set(matching(all, { seats: value }).map(({ seats }) => seats));
+    expect(seatsOf('2')).toEqual(new Set([2]));
+    for (const least of [4, 5, 6, 7, 8]) {
+      expect(Math.min(...seatsOf(String(least)))).toBe(least);
+    }
+    // A truck with a front bench, which only the older question of five or more could find.
+    const ids = matching(all, { seats: '6' }).map(({ id }) => id);
+    expect(ids).toContain('ford-f-150');
+    expect(ids).not.toContain('ford-maverick');
+  });
+
   it('never have a choice that fits no car, or every car', () => {
     for (const name of FILTER_NAMES) {
       for (const { value } of FILTERS[name].options) {
