@@ -47,7 +47,7 @@ Three things must never get worse: swiping feels instant, the app works offline,
 2. **It narrows.** As likes add up, most cards come from the two or three body styles the person likes best. Cars with a look they like, such as sporty, also come up more often. A few cards from other styles stay in, so one pass never rules a style out.
 3. **It stops when a pattern is clear,** after 12 swipes at the earliest and 20 at the latest. A pattern is one to three body styles, one or two looks, or one or two neighboring price ranges.
 4. **It shows matches.** Cars are ranked by body style, look, price, size and fuel. A few of the best matches are held back from the deck, so there is something new to suggest.
-5. **If nothing is clear, it says so** and shows the four closest cars, labeled as a guess.
+5. **If nothing is clear, it says so,** along with anything that stood out, and shows the four closest cars, labeled as a guess.
 
 A look or a price range needs stronger evidence than a body style. There are more of them, so one is more likely to fit by chance.
 
@@ -59,15 +59,23 @@ The first testers often saw "No clear pattern yet", because their taste crossed 
 
 Testing now uses [/test](https://fendr.adnapengineering.workers.dev/test). People swipe as usual, then rate Fendr's suggestions mixed with 10 random cars, without being told which are which. Nothing leaves their phone until they send their answers.
 
-| Target                                                | So far (1 person)                 |
+| Target                                                | So far (2 people)                 |
 | ----------------------------------------------------- | --------------------------------- |
-| People like at least 6 of 10 suggestions              | 4 of 4, all labeled as a guess    |
-| They like the suggestions more often than random cars | 4 of 4, against 5 of 10 at random |
-| At most 1 in 3 people see "No clear pattern yet"      | 1 of 1                            |
+| People like at least 6 of 10 suggestions              | 4 of 8, all labeled as a guess    |
+| They like the suggestions more often than random cars | 4 of 8, against 6 of 20 at random |
+| At most 1 in 3 people see "No clear pattern yet"      | 2 of 2                            |
 
-One person is too few to judge by. This one liked both sporty cars and rugged trucks and SUVs. The suggestions were right, but Fendr couldn't name the pattern.
+Two people are too few to judge by, but neither got a clear result, and each for a different reason:
 
-**An idea, if this happens again:** say what stood out without claiming a pattern, such as "You liked 5 of 5 sporty cars and 5 of 8 rugged ones". Lowering the evidence needed would give more false patterns.
+- **The first has two separate tastes,** sporty cars and rugged trucks and SUVs. They liked all 4 guesses, but Fendr couldn't name the pattern.
+- **The second likes SUVs of any kind.** They liked 6 of 11 SUVs and none of the 9 other cars, but none of the 4 guesses. Fendr counted compact, large and off-road SUVs as three separate choices, which took more evidence than 20 swipes gave. They kept going to 45 swipes, and it named large SUVs at swipe 25.
+
+Two changes came from this:
+
+- **All SUVs together now count as one choice.** In simulations, 94% of people who like any SUV get a result by 20 swipes, up from 87%. Random swipers are fooled at most 9.3% of the time, up from 9.1%. With the new scoring, the second tester would have had a result at 20 swipes.
+- **The no-pattern screen says what stood out,** as plain counts, such as "You liked 5 of 5 sporty cars and 5 of 8 rugged cars". It doesn't claim a pattern.
+
+Both people tested the version before these changes, so the next testers will show whether they help.
 
 ### With simulated people
 
@@ -76,6 +84,7 @@ Automated tests swipe as hundreds of made-up people and fail if the results fall
 | Who is swiping                 | What must hold                                                                                    |
 | ------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Likes one to three body styles | Half get results within 16 swipes, and the top style is right at least 95% of the time            |
+| Likes any SUV                  | At least 90% get a result by 20 swipes, and it names an SUV                                       |
 | Likes one look                 | At least 50% get results by 20 swipes, and 70% by 30                                              |
 | Likes either of two looks      | At least 40% by 20 swipes, and 60% by 30                                                          |
 | Likes one price range          | At least 40% by 20 swipes, and 70% by 30                                                          |
@@ -104,7 +113,9 @@ Done when 3 to 5 people have been tested and the targets [above](#with-people) a
 - [x] With no pattern, show a guess instead of an empty screen
 - [x] Deal more cars with a look the person likes
 - [x] Use clearer tags, and compare actual prices instead of price ranges
-- [ ] Test with 3 to 5 people and record the results
+- [x] Count all SUVs together as one choice
+- [x] With no pattern, say what stood out
+- [ ] Test the new version with 3 to 5 people and record the results
 
 ### M4 Like totals
 

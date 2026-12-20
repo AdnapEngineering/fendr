@@ -1,12 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
-import { groupLabel, groupPlural, listed, reasonLabel, startLabel } from '../lib/labels';
+import {
+  groupLabel,
+  groupPlural,
+  listed,
+  reasonLabel,
+  standoutsLabel,
+  startLabel,
+} from '../lib/labels';
 import { atPrices, readPrices, savePrices, type Price } from '../lib/prices';
 import {
   guesses,
   moreThatFit,
   results,
+  standouts,
   type Answer,
   type Group,
   type GroupResult,
@@ -260,6 +268,7 @@ export function ResultsView({
     guessed.length +
     sections.reduce((sum, { result, more }) => sum + result.suggestions.length + more.length, 0);
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
+  const stoodOut = groups.length ? [] : standouts(answers);
   return (
     <>
       {groups.length > 0 ? (
@@ -274,8 +283,10 @@ export function ResultsView({
         <>
           <h1 className={heading}>No clear pattern yet</h1>
           <p className="mt-3">
-            {who} liked {liked.length} of {answers.length}, but no body style, look or price stands
-            out.
+            {who} liked{' '}
+            {stoodOut.length
+              ? `${standoutsLabel(stoodOut, { liked: liked.length, seen: answers.length })}. That’s not enough to be sure.`
+              : `${liked.length} of ${answers.length}, but no body style, look or price stands out.`}
             {!shared && canContinue && ' A few more swipes may settle it.'}
           </p>
         </>

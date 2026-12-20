@@ -1,5 +1,5 @@
 import type { BodyStyle, Car, Fuel, Trait } from './catalog';
-import type { Group } from './taste';
+import type { Group, Standout } from './taste';
 
 export const BODY_LABELS: Record<BodyStyle, string> = {
   'compact-suv': 'Compact SUV',
@@ -54,6 +54,23 @@ export function groupPlural(group: Group): string {
   if (group.kind === 'body') return bodyPlural(group.value);
   if (group.kind === 'trait') return `${group.value} cars`;
   return PRICED_CARS[group.value];
+}
+
+/**
+ * What stood out, as plain counts: "5 of 5 sporty cars and 5 of 8 rugged cars", or "6 of 11 SUVs and
+ * none of the 9 other cars" when they liked nothing else.
+ */
+export function standoutsLabel(found: Standout[], all: { liked: number; seen: number }): string {
+  const parts = found.map(
+    ({ group, liked, seen }) =>
+      `${liked} of ${seen} ${group.kind === 'suv' ? 'SUVs' : groupPlural(group)}`
+  );
+  const [only] = found;
+  const others = all.seen - (only?.seen ?? 0);
+  if (found.length === 1 && only!.liked === all.liked && others > 1) {
+    parts.push(`none of the ${others} other cars`);
+  }
+  return listed(parts);
 }
 
 /** The US model years of the generation shown: "2021 to now", "2017 to 2020" or "2019". */
