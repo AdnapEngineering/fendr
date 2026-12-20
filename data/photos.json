@@ -116,6 +116,105 @@
     "width": 960,
     "height": 420
   },
+  "mazda-cx-5": {
+    "file": "Mazda CX-5 (KI) IMG 5264.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mazda_CX-5_(KI)_IMG_5264.jpg",
+    "width": 960,
+    "height": 670
+  },
+  "honda-hr-v": {
+    "file": "2023 Honda HR-V EX-L in Nordic Forest Pearl, Front Right, 10-15-2022.jpg",
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Honda_HR-V_EX-L_in_Nordic_Forest_Pearl,_Front_Right,_10-15-2022.jpg",
+    "width": 960,
+    "height": 496
+  },
+  "toyota-corolla-cross": {
+    "file": "2023 Toyota Corolla Cross XLE 4WD in Wind Chill Pearl, front left.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Toyota_Corolla_Cross_XLE_4WD_in_Wind_Chill_Pearl,_front_left.jpg",
+    "width": 960,
+    "height": 600
+  },
+  "volkswagen-tiguan": {
+    "file": "Volkswagen Tiguan III (North America) DSC 2674.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Volkswagen_Tiguan_III_(North_America)_DSC_2674.jpg",
+    "width": 960,
+    "height": 548
+  },
+  "buick-envista": {
+    "file": "26 Buick Envista Sport Touring.jpg",
+    "author": "HJUdall",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:26_Buick_Envista_Sport_Touring.jpg",
+    "width": 960,
+    "height": 720
+  },
+  "ford-mustang-mach-e": {
+    "file": "Ford Mustang Mach-E Leonberg 2022 1X7A0434.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ford_Mustang_Mach-E_Leonberg_2022_1X7A0434.jpg",
+    "width": 960,
+    "height": 518
+  },
+  "chevrolet-equinox-ev": {
+    "file": "2025 Chevrolet Equinox EV, front right 4.26.25.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Chevrolet_Equinox_EV,_front_right_4.26.25.jpg",
+    "width": 960,
+    "height": 561
+  },
+  "bmw-x3": {
+    "file": "2025 BMW X3 30 xDrive - 01.jpg",
+    "author": "Oleg Yunakov",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_BMW_X3_30_xDrive_-_01.jpg",
+    "width": 960,
+    "height": 720
+  },
+  "mercedes-benz-glc": {
+    "file": "2023 Mercedes-Benz GLC, front 11.11.23.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Mercedes-Benz_GLC,_front_11.11.23.jpg",
+    "width": 960,
+    "height": 543
+  },
+  "audi-q5": {
+    "file": "Audi Q5 GU IMG 3733.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Audi_Q5_GU_IMG_3733.jpg",
+    "width": 960,
+    "height": 639
+  },
+  "lexus-nx": {
+    "file": "2022 Lexus NX 350, front 3.7.22.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Lexus_NX_350,_front_3.7.22.jpg",
+    "width": 960,
+    "height": 605
+  },
   "ford-explorer": {
     "file": "2025 Ford Explorer Active (facelift), front 12.20.24.jpg",
     "author": "Kevauto",
@@ -539,6 +638,33 @@
     "width": 960,
     "height": 530
   },
+  "audi-a5": {
+    "file": "Audi A5 B10 DSC 7314.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Audi_A5_B10_DSC_7314.jpg",
+    "width": 960,
+    "height": 515
+  },
+  "tesla-model-s": {
+    "file": "2021 Tesla Model S P2 Long Range front right view.jpg",
+    "author": "Dllu",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_Tesla_Model_S_P2_Long_Range_front_right_view.jpg",
+    "width": 960,
+    "height": 720
+  },
+  "volkswagen-jetta": {
+    "file": "2025 Volkswagen Jetta in Monterey Blue Pearl, front right, 04-26-2025.jpg",
+    "author": "Cutlass",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Volkswagen_Jetta_in_Monterey_Blue_Pearl,_front_right,_04-26-2025.jpg",
+    "width": 960,
+    "height": 520
+  },
   "volkswagen-golf-gti": {
     "file": "2025 Volkswagen Golf GTI Autobahn in Oryx White Pearl, front right, 2025-05-18.jpg",
     "author": "Elise240SX",
@@ -602,15 +728,6 @@
     "width": 960,
     "height": 538
   },
-  "audi-a5": {
-    "file": "Audi A5 B10 DSC 7314.jpg",
-    "author": "Alexander Migl",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Audi_A5_B10_DSC_7314.jpg",
-    "width": 960,
-    "height": 515
-  },
   "mitsubishi-mirage": {
     "file": "2016-2020 Mitsubishi Mirage M in Cool Silver Metallic, front right.jpg",
     "author": "Mr.choppers",
@@ -620,15 +737,6 @@
     "width": 960,
     "height": 637
   },
-  "tesla-model-s": {
-    "file": "2021 Tesla Model S P2 Long Range front right view.jpg",
-    "author": "Dllu",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_Tesla_Model_S_P2_Long_Range_front_right_view.jpg",
-    "width": 960,
-    "height": 720
-  },
   "fiat-500": {
     "file": "2012 FIAT 500 Sport, front right, 09-09-2023.jpg",
     "author": "MercurySable99",
@@ -637,6 +745,15 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2012_FIAT_500_Sport,_front_right,_09-09-2023.jpg",
     "width": 960,
     "height": 705
+  },
+  "chevrolet-bolt-ev": {
+    "file": "Gray 2027 Bolt, front passenger side.jpg",
+    "author": "DontCallMeLateForDinner",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gray_2027_Bolt,_front_passenger_side.jpg",
+    "width": 960,
+    "height": 720
   },
   "ford-mustang": {
     "file": "2024 Ford Mustang 5.0 GT in Race Red, front left.jpg",
@@ -988,6 +1105,33 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Cadillac_Escalade_ESV,_front_8.21.25.jpg",
     "width": 960,
     "height": 599
+  },
+  "acura-mdx": {
+    "file": "2022 Acura MDX SH-AWD base in Performance Red Pearl, front right.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Acura_MDX_SH-AWD_base_in_Performance_Red_Pearl,_front_right.jpg",
+    "width": 960,
+    "height": 616
+  },
+  "volkswagen-atlas": {
+    "file": "2027 Volkswagen Atlas au grand week-end auto Saint-Hyacinthe 2026 -- avant.jpg",
+    "author": "Bull-Doser",
+    "license": "Public domain",
+    "licenseUrl": null,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2027_Volkswagen_Atlas_au_grand_week-end_auto_Saint-Hyacinthe_2026_--_avant.jpg",
+    "width": 960,
+    "height": 601
+  },
+  "dodge-durango": {
+    "file": "26 Dodge Durango GT Hemi.jpg",
+    "author": "HJUdall",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:26_Dodge_Durango_GT_Hemi.jpg",
+    "width": 960,
+    "height": 720
   },
   "rivian-r1t": {
     "file": "2025 Rivian R1T Adventure in LA Silver with the Road Trip Package, front left.jpg",
