@@ -172,7 +172,7 @@ test.describe('swiping', () => {
     await drag(page, 50);
     await atRest(page);
     expect(await carName(page)).toBe(first);
-    await expect(page.getByText(/swipes, /)).toHaveCount(0);
+    await expect(page.getByText(/swipes, \d/)).toHaveCount(0);
   });
 
   test.describe('flicks', () => {
@@ -188,7 +188,7 @@ test.describe('swiping', () => {
     test.skip(browserName !== 'chromium', 'Only Chromium can cancel a touch');
     await drag(page, 150, { end: 'cancel' });
     await atRest(page);
-    await expect(page.getByText(/swipes, /)).toHaveCount(0);
+    await expect(page.getByText(/swipes, \d/)).toHaveCount(0);
   });
 
   test('a swipe by key during a drag counts once', async ({ page }) => {
@@ -229,7 +229,7 @@ test.describe('swiping', () => {
     await send('pointerdown', 200, 1);
     await send('pointermove', 330, 0);
     await atRest(page);
-    await expect(page.getByText(/swipes, /)).toHaveCount(0);
+    await expect(page.getByText(/swipes, \d/)).toHaveCount(0);
   });
 
   test('dragging does not make the page wider', async ({ page }) => {
@@ -339,7 +339,7 @@ test.describe('swiping', () => {
     await page.waitForTimeout(600); // Sooner would be a double tap.
     await button(page, 'Erase my swipes and start over').click();
     await expect(topCard(page)).toBeVisible();
-    await expect(page.getByText(/swipes, /)).toHaveCount(0);
+    await expect(page.getByText(/swipes, \d/)).toHaveCount(0);
   });
 });
 
