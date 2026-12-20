@@ -336,7 +336,11 @@ describe('results', () => {
   describe('what stood out, when no pattern is clear', () => {
     const named = (answers: Answer[]) =>
       standouts(answers).map(({ group, liked, seen }) => [
-        group.kind === 'suv' ? 'suv' : group.value,
+        group.kind === 'suv'
+          ? 'suv'
+          : group.kind === 'trucks'
+            ? `${group.size} trucks`
+            : group.value,
         liked,
         seen,
       ]);
@@ -378,6 +382,42 @@ describe('results', () => {
         ),
       ];
       expect(named(answers)).toEqual([['suv', 6, 12]]);
+    });
+
+    it('names full-size trucks apart from midsize ones, as a third tester liked them', () => {
+      const byId = (ids: string) => ids.split(' ').map(id => cars.find(car => car.id === id)!);
+      const answers = [
+        ...swipe(
+          true,
+          byId(
+            'ford-f-150 kia-telluride toyota-crown-signia gmc-sierra-1500 chevrolet-silverado-1500 ' +
+              'volvo-xc90 toyota-tundra'
+          )
+        ),
+        ...swipe(
+          false,
+          byId(
+            'honda-cr-v toyota-gr86 tesla-model-3 honda-odyssey ford-mustang-convertible ' +
+              'jeep-wrangler volkswagen-golf-gti toyota-grand-highlander jeep-gladiator ' +
+              'bmw-4-series-convertible volvo-v90-cross-country toyota-tacoma ford-ranger'
+          )
+        ),
+      ];
+      // All trucks together were only 4 of 7, which didn't stand out.
+      expect(named(answers)).toEqual([['large trucks', 4, 4]]);
+    });
+
+    it('says trucks, not a size, for someone who liked trucks of every size', () => {
+      const truck = (size: TasteCar['size']) => (car: TasteCar) =>
+        car.body === 'truck' && car.size === size;
+      const answers = [
+        ...swipe(true, [...pick(3, truck('large')), ...pick(3, truck('midsize'))]),
+        ...swipe(
+          false,
+          pick(14, car => car.body !== 'truck')
+        ),
+      ];
+      expect(named(answers)).toEqual([['truck', 6, 6]]);
     });
 
     it('is nothing for someone who liked everything, nothing, or only two cars', () => {

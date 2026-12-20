@@ -1,4 +1,4 @@
-import type { BodyStyle, Car, Fuel, Trait } from './catalog';
+import type { BodyStyle, Car, Fuel, Size, Trait } from './catalog';
 import type { Group, Standout } from './taste';
 
 export const BODY_LABELS: Record<BodyStyle, string> = {
@@ -99,14 +99,27 @@ export function groupPlural(group: Group): string {
   return PRICED_CARS[group.value];
 }
 
+/** Truck sizes in the words US buyers use. */
+const TRUCK_SIZES: Record<Size, string> = {
+  small: 'compact',
+  midsize: 'midsize',
+  large: 'full-size',
+};
+
+/** A standout in the middle of a sentence: "SUVs", "full-size trucks", "sporty cars". */
+function standoutPlural(group: Standout['group']): string {
+  if (group.kind === 'suv') return 'SUVs';
+  if (group.kind === 'trucks') return `${TRUCK_SIZES[group.size]} trucks`;
+  return groupPlural(group);
+}
+
 /**
  * What stood out, as plain counts: "5 of 5 sporty cars and 5 of 8 rugged cars", or "6 of 11 SUVs and
  * none of the 9 other cars" when they liked nothing else.
  */
 export function standoutsLabel(found: Standout[], all: { liked: number; seen: number }): string {
   const parts = found.map(
-    ({ group, liked, seen }) =>
-      `${liked} of ${seen} ${group.kind === 'suv' ? 'SUVs' : groupPlural(group)}`
+    ({ group, liked, seen }) => `${liked} of ${seen} ${standoutPlural(group)}`
   );
   const [only] = found;
   const others = all.seen - (only?.seen ?? 0);

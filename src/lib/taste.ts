@@ -1,4 +1,4 @@
-import type { BodyStyle, Car, Trait } from './catalog';
+import type { BodyStyle, Car, Size, Trait } from './catalog';
 
 export type TasteCar = Pick<
   Car,
@@ -220,8 +220,11 @@ export function looks(answers: Answer[]): { seen: Look[]; top: Trait | undefined
 
 /** Something a person liked more than the rest, without being sure that it is a pattern. */
 export type Standout = {
-  /** A group, or every kind of SUV together, which is how many people think of them. */
-  group: Group | { kind: 'suv' };
+  /**
+   * A group, or every kind of SUV together, which is how many people think of them, or trucks of one
+   * size. Many truck buyers want one size, such as full-size, and not the others.
+   */
+  group: Group | { kind: 'suv' } | { kind: 'trucks'; size: Size };
   liked: number;
   seen: number;
 };
@@ -237,16 +240,24 @@ const MOST_STANDOUTS = 2;
  * looked for among the cars that are not in the first, so that two separate tastes both show.
  */
 export function standouts(answers: Answer[]): Standout[] {
-  const inside = (car: TasteCar, group: Standout['group']) =>
-    group.kind === 'suv' ? isSuv(car.body) : inGroup(car, group);
+  const inside = (car: TasteCar, group: Standout['group']) => {
+    if (group.kind === 'suv') return isSuv(car.body);
+    if (group.kind === 'trucks') return car.body === 'truck' && car.size === group.size;
+    return inGroup(car, group);
+  };
   const count = (some: Answer[]) => ({
     seen: some.length,
     liked: some.filter(answer => answer.liked).length,
   });
   const share = ({ liked, seen }: { liked: number; seen: number }) => liked / seen;
+  const truckSizes = new Set(
+    answers.flatMap(({ car }) => (car.body === 'truck' ? [car.size] : []))
+  );
+  // Truck sizes last, so that a tie goes to "trucks": when every truck someone saw was full-size.
   const everyGroup: Standout['group'][] = [
     { kind: 'suv' },
     ...KINDS.flatMap(kind => countGroups(answers, kind).map(({ group }) => group)),
+    ...[...truckSizes].map(size => ({ kind: 'trucks', size }) as const),
   ];
   const found: Standout[] = [];
   let left = answers;
