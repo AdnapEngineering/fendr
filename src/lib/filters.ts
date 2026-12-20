@@ -32,7 +32,15 @@ export const FILTERS = {
       prices('from-70', priceLabel(4), 4),
     ],
   },
-  seats: { label: 'Seats', any: 'Any number', options: [seats(4), seats(5), seats(7)] },
+  seats: {
+    label: 'Seats',
+    any: 'Any number',
+    options: [
+      // Exactly two: someone who asks for two seats wants a two-seater, not a minimum.
+      { value: '2', label: '2 seats', fits: car => car.seats === 2 },
+      ...[4, 5, 6, 7, 8].map(seats),
+    ],
+  },
   fuel: {
     label: 'Runs on',
     any: 'Anything',

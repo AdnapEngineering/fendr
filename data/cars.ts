@@ -502,7 +502,7 @@ const written: Omit<CarInput, 'price'>[] = [
     lastYear: null,
     body: 'large-suv',
     size: 'large',
-    seats: 7,
+    seats: 8,
     fuels: ['gas'],
     startsAt: 43695,
     traits: ['practical', 'understated'],

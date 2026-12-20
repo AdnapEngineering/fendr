@@ -5,7 +5,8 @@ import { priceBand } from '../src/lib/price-band.ts';
 // results draw on both. data/nhtsa.json accounts for each model NHTSA lists, and supplies the years.
 // data/model-prices.json says where each starting price comes from.
 // Two-row SUVs longer than about 190 inches count as large. Seats are the most on any version, as in the
-// deck, and come from general knowledge.
+// deck, and come from general knowledge. Trucks and models with six or more were
+// checked against spec pages on 2026-12-19, where those had them.
 // prettier-ignore
 const written: Omit<Model, 'price'>[] = [
   { id: 'acura-adx', make: 'Acura', model: 'ADX', lastYear: null, body: 'compact-suv', size: 'small', seats: 5, fuels: ['gas'], startsAt: 36750, traits: ['sporty','sleek'] },
@@ -60,7 +61,7 @@ const written: Omit<Model, 'price'>[] = [
   { id: 'bmw-x7', make: 'BMW', model: 'X7', lastYear: null, body: 'large-suv', size: 'large', seats: 7, fuels: ['gas'], startsAt: 89050, traits: ['luxurious'] },
   { id: 'bmw-xm', make: 'BMW', model: 'XM', lastYear: null, body: 'large-suv', size: 'large', seats: 5, fuels: ['plug-in hybrid'], startsAt: 161150, traits: ['sporty','luxurious','futuristic'] },
   { id: 'buick-cascada', make: 'Buick', model: 'Cascada', lastYear: 2019, body: 'convertible', size: 'small', seats: 4, fuels: ['gas'], startsAt: 36995, traits: ['understated','sleek'] },
-  { id: 'buick-enclave', make: 'Buick', model: 'Enclave', lastYear: null, body: 'large-suv', size: 'large', seats: 7, fuels: ['gas'], startsAt: 49495, traits: ['luxurious', 'understated'] },
+  { id: 'buick-enclave', make: 'Buick', model: 'Enclave', lastYear: null, body: 'large-suv', size: 'large', seats: 8, fuels: ['gas'], startsAt: 49495, traits: ['luxurious', 'understated'] },
   { id: 'buick-encore', make: 'Buick', model: 'Encore', lastYear: 2022, body: 'compact-suv', size: 'small', seats: 5, fuels: ['gas'], startsAt: 27295, traits: ['understated','practical'] },
   { id: 'buick-encore-gx', make: 'Buick', model: 'Encore GX', lastYear: null, body: 'compact-suv', size: 'small', seats: 5, fuels: ['gas'], startsAt: 28695, traits: ['understated','practical'] },
   { id: 'buick-envision', make: 'Buick', model: 'Envision', lastYear: null, body: 'compact-suv', size: 'midsize', seats: 5, fuels: ['gas'], startsAt: 43495, traits: ['understated','luxurious','sleek'] },
@@ -97,7 +98,7 @@ const written: Omit<Model, 'price'>[] = [
   { id: 'chrysler-200', make: 'Chrysler', model: '200', lastYear: 2017, body: 'sedan', size: 'midsize', seats: 5, fuels: ['gas'], startsAt: 23210, traits: ['sleek','understated'] },
   { id: 'chrysler-300', make: 'Chrysler', model: '300', lastYear: 2023, body: 'sedan', size: 'large', seats: 5, fuels: ['gas'], startsAt: 37740, traits: ['luxurious','boxy','retro'] },
   { id: 'chrysler-town-and-country', make: 'Chrysler', model: 'Town & Country', lastYear: 2016, body: 'minivan', size: 'large', seats: 7, fuels: ['gas'], startsAt: 30990, traits: ['practical'] },
-  { id: 'chrysler-voyager', make: 'Chrysler', model: 'Voyager', lastYear: 2026, body: 'minivan', size: 'large', seats: 7, fuels: ['gas'], startsAt: 43390, traits: ['practical','understated'] },
+  { id: 'chrysler-voyager', make: 'Chrysler', model: 'Voyager', lastYear: 2026, body: 'minivan', size: 'large', seats: 8, fuels: ['gas'], startsAt: 43390, traits: ['practical','understated'] },
   { id: 'dodge-charger', make: 'Dodge', model: 'Charger', lastYear: null, body: 'sedan', size: 'large', seats: 5, fuels: ['gas','electric'], startsAt: 51990, traits: ['sporty','retro'] },
   { id: 'dodge-dart', make: 'Dodge', model: 'Dart', lastYear: 2016, body: 'sedan', size: 'small', seats: 5, fuels: ['gas'], startsAt: 17990, traits: ['sporty'] },
   { id: 'dodge-hornet', make: 'Dodge', model: 'Hornet', lastYear: 2025, body: 'compact-suv', size: 'small', seats: 5, fuels: ['gas','plug-in hybrid'], startsAt: 31990, traits: ['sporty'] },
@@ -122,7 +123,7 @@ const written: Omit<Model, 'price'>[] = [
   { id: 'genesis-gv60', make: 'Genesis', model: 'GV60', lastYear: null, body: 'compact-suv', size: 'small', seats: 5, fuels: ['electric'], startsAt: 47795, traits: ['futuristic','luxurious'] },
   { id: 'genesis-gv70', make: 'Genesis', model: 'GV70', lastYear: null, body: 'compact-suv', size: 'small', seats: 5, fuels: ['gas','electric'], startsAt: 50895, traits: ['luxurious','sleek','sporty'] },
   { id: 'genesis-gv80', make: 'Genesis', model: 'GV80', lastYear: null, body: 'large-suv', size: 'large', seats: 7, fuels: ['gas'], startsAt: 60395, traits: ['luxurious','sleek'] },
-  { id: 'gmc-acadia', make: 'GMC', model: 'Acadia', lastYear: null, body: 'large-suv', size: 'large', seats: 7, fuels: ['gas'], startsAt: 46395, traits: ['practical'] },
+  { id: 'gmc-acadia', make: 'GMC', model: 'Acadia', lastYear: null, body: 'large-suv', size: 'large', seats: 8, fuels: ['gas'], startsAt: 46395, traits: ['practical'] },
   { id: 'gmc-canyon', make: 'GMC', model: 'Canyon', lastYear: null, body: 'truck', size: 'midsize', seats: 5, fuels: ['gas','diesel'], startsAt: 41995, traits: ['rugged'] },
   { id: 'gmc-hummer-ev-pickup', make: 'GMC', model: 'Hummer EV Pickup', lastYear: null, body: 'truck', size: 'large', seats: 5, fuels: ['electric'], startsAt: 100995, traits: ['futuristic','rugged','boxy'] },
   { id: 'gmc-hummer-ev-suv', make: 'GMC', model: 'Hummer EV SUV', lastYear: null, body: 'off-road-suv', size: 'large', seats: 5, fuels: ['electric'], startsAt: 100995, traits: ['futuristic','rugged','boxy'] },
@@ -247,7 +248,7 @@ const written: Omit<Model, 'price'>[] = [
   { id: 'mercedes-benz-glb', make: 'Mercedes-Benz', model: 'GLB', lastYear: null, body: 'compact-suv', size: 'small', seats: 7, fuels: ['gas'], startsAt: 45150, traits: ['boxy', 'luxurious'] },
   { id: 'mercedes-benz-gle', make: 'Mercedes-Benz', model: 'GLE', lastYear: null, body: 'large-suv', size: 'large', seats: 7, fuels: ['gas','hybrid','plug-in hybrid','diesel'], startsAt: 69850, traits: ['luxurious'] },
   { id: 'mercedes-benz-gls', make: 'Mercedes-Benz', model: 'GLS', lastYear: null, body: 'large-suv', size: 'large', seats: 7, fuels: ['gas'], startsAt: 95500, traits: ['luxurious'] },
-  { id: 'mercedes-benz-metris', make: 'Mercedes-Benz', model: 'Metris', lastYear: 2023, body: 'minivan', size: 'large', seats: 7, fuels: ['gas'], startsAt: 41495, traits: ['practical','boxy'] },
+  { id: 'mercedes-benz-metris', make: 'Mercedes-Benz', model: 'Metris', lastYear: 2023, body: 'minivan', size: 'large', seats: 8, fuels: ['gas'], startsAt: 41495, traits: ['practical','boxy'] },
   { id: 'mercedes-benz-s-class', make: 'Mercedes-Benz', model: 'S-Class', lastYear: null, body: 'sedan', size: 'large', seats: 5, fuels: ['gas','plug-in hybrid'], startsAt: 114100, traits: ['luxurious'] },
   { id: 'mercedes-benz-sl', make: 'Mercedes-Benz', model: 'SL', lastYear: null, body: 'convertible', size: 'midsize', seats: 4, fuels: ['gas'], startsAt: 116450, traits: ['luxurious','sporty','sleek','retro'] },
   { id: 'mercedes-benz-slc', make: 'Mercedes-Benz', model: 'SLC', lastYear: 2020, body: 'convertible', size: 'small', seats: 2, fuels: ['gas'], startsAt: 50945, traits: ['sporty','luxurious'] },
