@@ -234,6 +234,29 @@ test('with no clear pattern, a few cars are still suggested, as a guess', async 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test('with no clear pattern, it still says what stood out', async ({ page }) => {
+  // Someone with two separate tastes: all the sporty cars, and most of the rugged ones.
+  const has = (car: (typeof cars)[number], trait: string) =>
+    (car.traits as string[]).includes(trait);
+  const sporty = cars.filter(car => has(car, 'sporty') && !has(car, 'rugged')).slice(0, 5);
+  const rugged = cars.filter(car => has(car, 'rugged') && !has(car, 'sporty')).slice(0, 8);
+  const plain = cars.filter(car => !has(car, 'sporty') && !has(car, 'rugged')).slice(0, 7);
+  const passed = new Set([...rugged.slice(5), ...plain]);
+  // Mixed together, because a run of likes would look like a pattern on the way.
+  const order = [...plain, ...rugged, ...sporty].map((car, i) => ({ car, at: (i * 7) % 20 }));
+  await save(
+    page,
+    order.sort((a, b) => a.at - b.at).map(({ car }) => ({ car: car.id, liked: !passed.has(car) }))
+  );
+  await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+  await expect(
+    page.getByText(
+      'You liked 5 of 5 sporty cars and 5 of 8 rugged cars. That’s not enough to be sure.'
+    )
+  ).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test('testers rate a mixed round before their results, apart from their own swipes', async ({
   page,
 }) => {

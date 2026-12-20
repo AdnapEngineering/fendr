@@ -84,7 +84,7 @@ On the road, in this order:
 
 Other cases:
 
-- **No pattern:** there is no sign. Say so plainly, then show "Our best guess so far", and say that it is only a guess.
+- **No pattern:** there is no sign. Say so plainly, with what stood out as counts ("You liked 5 of 5 sporty cars"), never as their taste. Then show "Our best guess so far", and say that it is only a guess.
 - **A shared link** shows the same results with "they" and "their", since they may be a friend's.
 - **Details:** tapping a car opens a green window with the photo, the facts, the photo credit and Close. It comes from the bottom on a phone and is centered on a wider screen. Tapping outside closes it too.
 

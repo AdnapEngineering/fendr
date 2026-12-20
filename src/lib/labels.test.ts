@@ -6,6 +6,7 @@ import {
   nameLines,
   priceLabel,
   priceTerm,
+  standoutsLabel,
   startLabel,
   yearsLabel,
 } from './labels';
@@ -61,4 +62,17 @@ it('names a body style, a trait and a price, on a sign and in a sentence', () =>
   expect(groupPlural({ kind: 'trait', value: 'sporty' })).toBe('sporty cars');
   expect(groupLabel({ kind: 'price', value: 1 })).toBe('Under $30k');
   expect(groupPlural({ kind: 'price', value: 2 })).toBe('cars that start at $30k to $45k');
+});
+
+it('says what stood out as counts', () => {
+  const sporty = { group: { kind: 'trait', value: 'sporty' }, liked: 5, seen: 5 } as const;
+  const rugged = { group: { kind: 'trait', value: 'rugged' }, liked: 5, seen: 8 } as const;
+  const suvs = { group: { kind: 'suv' }, liked: 6, seen: 11 } as const;
+  expect(standoutsLabel([sporty, rugged], { liked: 11, seen: 20 })).toBe(
+    '5 of 5 sporty cars and 5 of 8 rugged cars'
+  );
+  expect(standoutsLabel([suvs], { liked: 6, seen: 20 })).toBe(
+    '6 of 11 SUVs and none of the 9 other cars'
+  );
+  expect(standoutsLabel([suvs], { liked: 8, seen: 20 })).toBe('6 of 11 SUVs');
 });

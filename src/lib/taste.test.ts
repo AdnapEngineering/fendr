@@ -14,6 +14,7 @@ import {
   results,
   resultsDue,
   scorer,
+  standouts,
   type Answer,
   type TasteCar,
 } from './taste';
@@ -63,6 +64,16 @@ describe('a person with a taste', () => {
       return top?.kind === 'body' && p.loves.includes(top.value);
     });
     expect(right.length / at.length).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('who likes any SUV nearly always gets results, naming an SUV', () => {
+    const suv = (body: BodyStyle) => body.endsWith('-suv');
+    const tops = decks.map(deck => {
+      const chance = (car: TasteCar) => (suv(car.body) ? 0.9 : 0.1);
+      return favorites(simulate(cars, deck * 977 + 3, LAST_RESULT, chance))[0];
+    });
+    const named = tops.filter(top => top?.kind === 'body' && suv(top.value));
+    expect(named.length / DECKS).toBeGreaterThanOrEqual(0.9);
   });
 
   it('never gets results before 12 swipes', () => {
@@ -298,6 +309,64 @@ describe('results', () => {
     expect(favorites(answer(true, ...others.slice(0, 20)))).toEqual([]);
     expect(favorites(answer(false, ...others.slice(0, 20)))).toEqual([]);
     expect(leadingStyles([])).toEqual({ styles: [], evidence: 0 });
+  });
+
+  describe('what stood out, when no pattern is clear', () => {
+    const named = (answers: Answer[]) =>
+      standouts(answers).map(({ group, liked, seen }) => [
+        group.kind === 'suv' ? 'suv' : group.value,
+        liked,
+        seen,
+      ]);
+    const pick = (count: number, fits: (car: TasteCar) => boolean) =>
+      cars.filter(fits).slice(0, count);
+    const swipe = (liked: boolean, list: TasteCar[]) => list.map(car => ({ car, liked }));
+    const has = (trait: Trait) => (car: TasteCar) => car.traits.includes(trait);
+    const suv = (car: TasteCar) => car.body.endsWith('-suv');
+
+    it('names two separate tastes, as one tester had', () => {
+      const sporty = pick(5, car => has('sporty')(car) && !has('rugged')(car));
+      const rugged = pick(8, car => has('rugged')(car) && !has('sporty')(car));
+      const plain = pick(7, car => !has('sporty')(car) && !has('rugged')(car));
+      const answers = [
+        ...swipe(true, [...sporty, ...rugged.slice(0, 5)]),
+        ...swipe(false, [...rugged.slice(5), ...plain]),
+      ];
+      expect(named(answers)).toEqual([
+        ['sporty', 5, 5],
+        ['rugged', 5, 8],
+      ]);
+    });
+
+    it('names SUVs as one thing, as another tester liked them', () => {
+      const suvs = (['large-suv', 'compact-suv', 'off-road-suv'] as const).flatMap(body =>
+        swipe(
+          true,
+          pick(4, car => car.body === body)
+        ).map((answer, i) => ({
+          ...answer,
+          liked: i < 2,
+        }))
+      );
+      const answers = [
+        ...suvs,
+        ...swipe(
+          false,
+          pick(9, car => !suv(car))
+        ),
+      ];
+      expect(named(answers)).toEqual([['suv', 6, 12]]);
+    });
+
+    it('is nothing for someone who liked everything, nothing, or only two cars', () => {
+      const some = pick(20, () => true);
+      expect(standouts([])).toEqual([]);
+      expect(standouts(swipe(true, some))).toEqual([]);
+      expect(standouts(swipe(false, some))).toEqual([]);
+      expect(standouts([...swipe(true, some.slice(0, 2)), ...swipe(false, some.slice(2))])).toEqual(
+        []
+      );
+    });
   });
 
   it('suggests by the price itself, not only its range', () => {
