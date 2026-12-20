@@ -60,23 +60,26 @@ The first testers often saw "No clear pattern yet", because their taste crossed 
 
 Testing now uses [/test](https://fendr.adnapengineering.workers.dev/test). People swipe as usual, then rate Fendr's suggestions mixed with 10 random cars, without being told which are which. Nothing leaves their phone until they send their answers.
 
-| Target                                                | So far (2 people)                 |
-| ----------------------------------------------------- | --------------------------------- |
-| People like at least 6 of 10 suggestions              | 4 of 8, all labeled as a guess    |
-| They like the suggestions more often than random cars | 4 of 8, against 6 of 20 at random |
-| At most 1 in 3 people see "No clear pattern yet"      | 2 of 2                            |
+| Target                                                | So far (3 people)                  |
+| ----------------------------------------------------- | ---------------------------------- |
+| People like at least 6 of 10 suggestions              | 6 of 12, all labeled as a guess    |
+| They like the suggestions more often than random cars | 6 of 12, against 9 of 30 at random |
+| At most 1 in 3 people see "No clear pattern yet"      | 3 of 3                             |
 
-Two people are too few to judge by, but neither got a clear result, and each for a different reason:
+Three people are too few to judge by, but none got a clear result, and each for a different reason:
 
 - **The first has two separate tastes,** sporty cars and rugged trucks and SUVs. They liked all 4 guesses, but Fendr couldn't name the pattern.
 - **The second likes SUVs of any kind.** They liked 6 of 11 SUVs and none of the 9 other cars, but none of the 4 guesses. Fendr counted compact, large and off-road SUVs as three separate choices, which took more evidence than 20 swipes gave. They kept going to 45 swipes, and it named large SUVs at swipe 25.
+- **The third likes full-size trucks.** They liked all 4 full-size trucks and none of the 3 midsize ones, and 3 of the 13 other cars. Fendr names body styles, looks and prices but not sizes, so trucks were only 4 of 7, and nothing stood out. They liked 2 of the 4 guesses.
 
-Two changes came from this:
+Two changes came from the first two:
 
 - **All SUVs together now count as one choice.** In simulations, 94% of people who like any SUV get a result by 20 swipes, up from 87%. Random swipers are fooled at most 9.3% of the time, up from 9.1%. With the new scoring, the second tester would have had a result at 20 swipes.
 - **The no-pattern screen says what stood out,** as plain counts, such as "You liked 5 of 5 sporty cars and 5 of 8 rugged cars". It doesn't claim a pattern.
 
-Both people tested the version before these changes, so the next testers will show whether they help.
+The third tester had both changes, but neither fit their taste. One change came from that:
+
+- **The no-pattern screen counts full-size, midsize and compact trucks apart,** so the third tester would have seen "You liked 4 of 4 full-size trucks". Results still don't name a size of truck. Random swipers already get a result up to 9.3% of the time, against a limit of 10%, and each new group gives chance another try.
 
 ### With simulated people
 
@@ -116,6 +119,7 @@ Done when 3 to 5 people have been tested and the targets [above](#with-people) a
 - [x] Use clearer tags, and compare actual prices instead of price ranges
 - [x] Count all SUVs together as one choice
 - [x] With no pattern, say what stood out
+- [x] Count trucks of each size apart in what stood out
 - [ ] Test the new version with 3 to 5 people and record the results
 
 ### M4 Like totals
