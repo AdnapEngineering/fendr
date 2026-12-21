@@ -1,6 +1,18 @@
 import type { BodyStyle } from './catalog';
 import { randomFrom } from './random';
-import { leadingStyles, scorer, type Answer, type TasteCar } from './taste';
+import {
+  CHECK_CARDS,
+  checking,
+  favorites,
+  inStandout,
+  LAST_RESULT,
+  leadingStyles,
+  scorer,
+  standouts,
+  type Answer,
+  type Standout,
+  type TasteCar,
+} from './taste';
 
 /** Unseen cars of each leading style to keep for the results, so swiping can't use them all up. */
 const HELD_BACK = 2;
@@ -53,6 +65,11 @@ function pick<T extends TasteCar>(
     let at = random() * choices.reduce((total, choice) => total + choice.weight, 0);
     return (choices.find(choice => (at -= choice.weight) < 0) ?? choices.at(-1))?.car;
   };
+  if (gone.length >= LAST_RESULT && gone.length < LAST_RESULT + CHECK_CARDS) {
+    const card = checkCard(left, answers, gone, any);
+    if (card) return card;
+  }
+
   const byStyle = new Map<BodyStyle, T[]>();
   for (const car of left) byStyle.set(car.body, [...(byStyle.get(car.body) ?? []), car]);
 
@@ -77,6 +94,37 @@ function pick<T extends TasteCar>(
     if (!best || chance > best.chance) best = { pile, chance };
   }
   return best && any(best.pile, car => Math.exp(LEAN * score(car)));
+}
+
+/**
+ * One of the cards that check what stood out, after the last result swipe with no clear pattern:
+ * one in it, then one not, until half are each. The first is chosen before the 20th answer is in,
+ * like every card under the top one, so it goes by what stood out in the first 19.
+ */
+function checkCard<T extends TasteCar>(
+  left: T[],
+  answers: Answer[],
+  gone: T[],
+  any: (from: T[]) => T | undefined
+): T | undefined {
+  const group: Standout['group'] | undefined =
+    answers.length >= LAST_RESULT
+      ? checking(answers)
+      : favorites(answers).length
+        ? undefined
+        : standouts(answers)[0]?.group;
+  if (!group) return undefined;
+  const dealt = gone.slice(LAST_RESULT);
+  const within = dealt.filter(car => inStandout(car, group)).length;
+  // The best few in it stay for the results, as for a leading style.
+  const score = scorer(answers);
+  const inside = left
+    .filter(car => inStandout(car, group))
+    .sort((a, b) => score(b) - score(a))
+    .slice(HELD_BACK);
+  const outside = left.filter(car => !inStandout(car, group));
+  const wantInside = within < CHECK_CARDS / 2 && within <= dealt.length - within;
+  return any(wantInside && inside.length ? inside : outside);
 }
 
 /**

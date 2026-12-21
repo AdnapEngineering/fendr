@@ -70,8 +70,11 @@ export function TestScreen({ cars }: { cars: Car[] }) {
   // Kept from when it starts, or a new version midway would deal other cars.
   const [saved, setSaved] = useState(readRound);
   const fresh = useMemo(
-    () => (!saved && resultsDue(answers, null) ? testRound(cars, answers, rated.seed) : undefined),
-    [saved, cars, answers, rated.seed]
+    () =>
+      !saved && resultsDue(answers, state.resumedAt, { alwaysCheck: true })
+        ? testRound(cars, answers, rated.seed)
+        : undefined,
+    [saved, cars, answers, state.resumedAt, rated.seed]
   );
   useEffect(() => {
     if (!fresh) return;
@@ -102,7 +105,9 @@ export function TestScreen({ cars }: { cars: Car[] }) {
   }, [phase]);
 
   if (!round) {
-    return <SwipeScreen cars={cars} state={state} store={swipeStore} onResults={ignore} />;
+    return (
+      <SwipeScreen cars={cars} state={state} store={swipeStore} onResults={ignore} alwaysCheck />
+    );
   }
 
   if (phase === 'intro') {

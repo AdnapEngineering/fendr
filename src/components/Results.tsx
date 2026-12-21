@@ -11,7 +11,11 @@ import {
 } from '../lib/labels';
 import { FILTER_NAMES, matching, readFilters, saveFilters, type Chosen } from '../lib/filters';
 import {
+  canCheck,
+  CHECK_CARDS,
+  checking,
   guesses,
+  LAST_RESULT,
   moreThatFit,
   results,
   standouts,
@@ -274,6 +278,7 @@ export function ResultsView({
     sections.reduce((sum, { result, more }) => sum + result.suggestions.length + more.length, 0);
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
   const stoodOut = groups.length ? [] : standouts(answers);
+  const checkedAlready = answers.length >= LAST_RESULT + CHECK_CARDS && !!checking(answers);
   return (
     <>
       {groups.length > 0 ? (
@@ -292,7 +297,12 @@ export function ResultsView({
             {stoodOut.length
               ? `${standoutsLabel(stoodOut, { liked: liked.length, seen: answers.length })}. That’s not enough to be sure.`
               : `${liked.length} of ${answers.length}, but no body style, look or price stands out.`}
-            {!shared && canContinue && ' A few more swipes may settle it.'}
+            {!shared && checkedAlready && ` The ${CHECK_CARDS} extra cards didn’t settle it.`}
+            {!shared &&
+              canContinue &&
+              (canCheck(answers)
+                ? ` Another ${CHECK_CARDS} cards can check it.`
+                : ' A few more swipes may settle it.')}
           </p>
         </>
       ) : (
@@ -426,7 +436,7 @@ export function Results({
           <div className="flex flex-wrap gap-3">
             {canContinue && (
               <button type="button" onClick={onContinue} className={`${button} flex-1`}>
-                Keep swiping
+                {canCheck(answers) ? `Check with ${CHECK_CARDS} more` : 'Keep swiping'}
               </button>
             )}
             {canShare && <ShareButton answers={answers} />}

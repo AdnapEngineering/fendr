@@ -14,6 +14,11 @@ export const LAST_RESULT = 20;
 const MOST_STYLES = 3;
 /** Swipes between one look at the results and the next. */
 const MORE_SWIPES = 10;
+/**
+ * Cards that check what stood out, for someone with no clear pattern by the last result swipe. Half
+ * are in what stood out and half are not. Six more is a small ask after twenty.
+ */
+export const CHECK_CARDS = 6;
 const MOST_SUGGESTIONS = 10;
 /** Suggestions each group gets if it has them. The deck holds this many back from a leading style. */
 const LEAST_SUGGESTIONS = 2;
@@ -44,6 +49,13 @@ const CLEAR_AT_LAST = 4.6;
  * choose from, which gives chance more tries; taste.test.ts holds random swipers to the same limit.
  */
 const EXTRA: Record<'body' | 'trait' | 'price', number> = { body: 0, trait: 2.5, price: 2.5 };
+/**
+ * How much better what stood out must explain all 26 swipes, once its cards are in. Only one thing
+ * is tested, and nothing else is looked for while its cards are dealt, so that chance gets no more
+ * tries. Measured on 400 simulated random swipers who do the check: at most 9.8% get a result by
+ * 26 swipes. taste.test.ts holds them to the same limit as everyone else.
+ */
+const CHECK_BAR = 5.5;
 
 /** What a car has in common with others, and how much each part says about taste. */
 function features(car: TasteCar): [name: string, weight: number][] {
@@ -101,9 +113,12 @@ function ranker(answers: Answer[]): (car: TasteCar) => number {
   return car => score(car) - (car.suggestLast ? SUGGEST_LAST : 0);
 }
 
-/** A kind of car someone can like: a body style, a trait such as "sporty", or a price range. */
+/**
+ * A kind of car someone can like: a body style, a trait such as "sporty", or a price range. A body
+ * style can have a size, such as full-size trucks, which only a check of what stood out names.
+ */
 export type Group =
-  | { kind: 'body'; value: BodyStyle }
+  | { kind: 'body'; value: BodyStyle; size?: Size }
   | { kind: 'trait'; value: Trait }
   | { kind: 'price'; value: TasteCar['price'] };
 type Kind = Group['kind'];
@@ -123,9 +138,13 @@ function groupsOf(car: TasteCar, kind: Kind): Group[] {
   return [{ kind, value: car.price }];
 }
 
-export const sameGroup = (a: Group, b: Group): boolean => a.kind === b.kind && a.value === b.value;
+const sizeOf = (group: Group) => (group.kind === 'body' ? group.size : undefined);
+export const sameGroup = (a: Group, b: Group): boolean =>
+  a.kind === b.kind && a.value === b.value && sizeOf(a) === sizeOf(b);
 export const inGroup = (car: TasteCar, group: Group): boolean =>
-  groupsOf(car, group.kind).some(own => sameGroup(own, group));
+  group.kind === 'body' && group.size
+    ? car.body === group.value && car.size === group.size
+    : groupsOf(car, group.kind).some(own => sameGroup(own, group));
 const inAny = (car: TasteCar, groups: Group[]) => groups.some(group => inGroup(car, group));
 
 const isSuv = (body: BodyStyle) => body.endsWith('-suv');
@@ -221,10 +240,10 @@ export function looks(answers: Answer[]): { seen: Look[]; top: Trait | undefined
 /** Something a person liked more than the rest, without being sure that it is a pattern. */
 export type Standout = {
   /**
-   * A group, or every kind of SUV together, which is how many people think of them, or trucks of one
-   * size. Many truck buyers want one size, such as full-size, and not the others.
+   * A group, or every kind of SUV together, which is how many people think of them. Trucks of one
+   * size count as a group here, because many truck buyers want one size, such as full-size.
    */
-  group: Group | { kind: 'suv' } | { kind: 'trucks'; size: Size };
+  group: Group | { kind: 'suv' };
   liked: number;
   seen: number;
 };
@@ -240,11 +259,6 @@ const MOST_STANDOUTS = 2;
  * looked for among the cars that are not in the first, so that two separate tastes both show.
  */
 export function standouts(answers: Answer[]): Standout[] {
-  const inside = (car: TasteCar, group: Standout['group']) => {
-    if (group.kind === 'suv') return isSuv(car.body);
-    if (group.kind === 'trucks') return car.body === 'truck' && car.size === group.size;
-    return inGroup(car, group);
-  };
   const count = (some: Answer[]) => ({
     seen: some.length,
     liked: some.filter(answer => answer.liked).length,
@@ -257,7 +271,7 @@ export function standouts(answers: Answer[]): Standout[] {
   const everyGroup: Standout['group'][] = [
     { kind: 'suv' },
     ...KINDS.flatMap(kind => countGroups(answers, kind).map(({ group }) => group)),
-    ...[...truckSizes].map(size => ({ kind: 'trucks', size }) as const),
+    ...[...truckSizes].map(size => ({ kind: 'body', value: 'truck', size }) as const),
   ];
   const found: Standout[] = [];
   let left = answers;
@@ -265,7 +279,7 @@ export function standouts(answers: Answer[]): Standout[] {
     const all = count(left);
     let best: { group: Standout['group']; evidence: number } | undefined;
     for (const group of everyGroup) {
-      const within = count(left.filter(({ car }) => inside(car, group)));
+      const within = count(left.filter(({ car }) => inStandout(car, group)));
       const outside = { seen: all.seen - within.seen, liked: all.liked - within.liked };
       if (within.liked < 3 || !outside.seen || share(within) <= share(outside)) continue;
       const evidence =
@@ -277,10 +291,48 @@ export function standouts(answers: Answer[]): Standout[] {
     if (!best) break;
     const { group } = best;
     // Counted over every swipe, because that is what the sentence says.
-    found.push({ group, ...count(answers.filter(({ car }) => inside(car, group))) });
-    left = left.filter(({ car }) => !inside(car, group));
+    found.push({ group, ...count(answers.filter(({ car }) => inStandout(car, group))) });
+    left = left.filter(({ car }) => !inStandout(car, group));
   }
   return found;
+}
+
+export const inStandout = (car: TasteCar, group: Standout['group']): boolean =>
+  group.kind === 'suv' ? isSuv(car.body) : inGroup(car, group);
+
+/**
+ * What stood out in the first 20 swipes, when no pattern was clear by then, which the next cards
+ * check. Undefined before 20 swipes, after a pattern, or if nothing stood out.
+ */
+export function checking(answers: Answer[]): Standout['group'] | undefined {
+  if (answers.length < LAST_RESULT) return undefined;
+  const first = answers.slice(0, LAST_RESULT);
+  if (favorites(first).length) return undefined;
+  return standouts(first)[0]?.group;
+}
+
+/** Whether there is something to check and its cards are still to come. */
+export const canCheck = (answers: Answer[]): boolean =>
+  answers.length < LAST_RESULT + CHECK_CARDS && checking(answers) !== undefined;
+
+/** What the check found, once its cards are in: the group that stood out, or none. */
+function checked(answers: Answer[], group: Standout['group']): Group[] {
+  const some = answers.slice(0, LAST_RESULT + CHECK_CARDS);
+  const liked = some.filter(answer => answer.liked).length;
+  const within = some.filter(({ car }) => inStandout(car, group));
+  const likedWithin = within.filter(answer => answer.liked).length;
+  const outside = some.length - within.length;
+  if (likedWithin < 3 || !outside) return [];
+  if (likedWithin / within.length <= (liked - likedWithin) / outside) return [];
+  const evidence =
+    likelihood(likedWithin, within.length) +
+    likelihood(liked - likedWithin, outside) -
+    likelihood(liked, some.length);
+  if (evidence < CHECK_BAR) return [];
+  if (group.kind !== 'suv') return [group];
+  return countGroups(some, 'body')
+    .map(count => count.group)
+    .filter(isSuvStyle);
 }
 
 /** The one to three body styles that best explain the answers, best first. The deck uses it. */
@@ -317,27 +369,55 @@ function clearest(answers: Answer[]): Kind | undefined {
 
 /**
  * The groups someone likes, best first and all of one kind, or none if no pattern has shown yet.
- * The kind is the one that was clearest most recently. Once a pattern has shown, more swipes can
- * change it but never take the results away.
+ * The kind is the one that was clearest most recently, or what a check confirmed. Once a pattern
+ * has shown, more swipes can change it but never take the results away.
  */
 export function favorites(answers: Answer[]): Group[] {
+  const check = answers.length > LAST_RESULT ? checking(answers) : undefined;
   for (let n = answers.length; n >= FIRST_RESULT; n--) {
-    const kind = clearest(answers.slice(0, n));
+    // While its cards are dealt, the check is the only test.
+    const quiet = check && n > LAST_RESULT && n <= LAST_RESULT + CHECK_CARDS;
+    const kind = quiet ? undefined : clearest(answers.slice(0, n));
     if (kind) return leading(answers, kind).groups;
+    if (check && n === LAST_RESULT + CHECK_CARDS) {
+      const found = checked(answers, check);
+      if (found.length) return found;
+    }
   }
   return [];
 }
 
 /**
+ * The swipe the results come at, when it is known: 20 at first, and 26 while the six cards check what
+ * stood out. Unknown after someone chose to keep swiping otherwise, since a pattern can end it early.
+ */
+export function resultsAt(
+  answers: Answer[],
+  resumedAt: number | null,
+  { alwaysCheck = false } = {}
+): number | undefined {
+  const resumed = resumedAt ?? (alwaysCheck && checking(answers) ? LAST_RESULT : null);
+  if (resumed === null) return LAST_RESULT;
+  return resumed === LAST_RESULT && checking(answers) ? LAST_RESULT + CHECK_CARDS : undefined;
+}
+
+/**
  * Whether to stop and show the results now. The first time, that is as soon as they are clear, and
  * at 20 swipes at the latest. Someone who chose to keep swiping gets another 10, or fewer if there
- * was no pattern when they chose and one shows up.
+ * was no pattern when they chose and one shows up. At 20 swipes with something to check, they get
+ * the six cards that check it. Someone who can't choose, such as a tester, always gets those.
  */
-export function resultsDue(answers: Answer[], resumedAt: number | null): boolean {
+export function resultsDue(
+  answers: Answer[],
+  resumedAt: number | null,
+  { alwaysCheck = false } = {}
+): boolean {
   const found = favorites(answers).length > 0;
-  if (resumedAt === null) return found || answers.length >= LAST_RESULT;
-  if (answers.length >= resumedAt + MORE_SWIPES) return true;
-  return found && answers.length > resumedAt && !favorites(answers.slice(0, resumedAt)).length;
+  const resumed = resumedAt ?? (alwaysCheck && checking(answers) ? LAST_RESULT : null);
+  if (resumed === null) return found || answers.length >= LAST_RESULT;
+  const more = resumed === LAST_RESULT && checking(answers) ? CHECK_CARDS : MORE_SWIPES;
+  if (answers.length >= resumed + more) return true;
+  return found && answers.length > resumed && !favorites(answers.slice(0, resumed)).length;
 }
 
 export type Suggestion<T extends TasteCar> = {

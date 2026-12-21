@@ -14,6 +14,13 @@ export const BODY_LABELS: Record<BodyStyle, string> = {
   minivan: 'Minivan',
 };
 
+/** Sizes in the words US truck buyers use. Only trucks are named by size. */
+const TRUCK_SIZES: Record<Size, string> = {
+  small: 'compact',
+  midsize: 'midsize',
+  large: 'full-size',
+};
+
 /** A body style in the middle of a sentence: "off-road SUVs". */
 export const bodyPlural = (body: BodyStyle): string => {
   const label = BODY_LABELS[body];
@@ -35,8 +42,11 @@ export function reasonLabel(
   return `${sentence(listed(traits))}, like the ${like.make} ${like.model}`;
 }
 
-/** A group as a sign or heading names it: "Off-road SUV", "Sporty", "Under $30k". */
+/** A group as a sign or heading names it: "Off-road SUV", "Full-size truck", "Sporty", "Under $30k". */
 export function groupLabel(group: Group): string {
+  if (group.kind === 'body' && group.size) {
+    return sentence(`${TRUCK_SIZES[group.size]} ${BODY_LABELS[group.value].toLowerCase()}`);
+  }
   if (group.kind === 'body') return BODY_LABELS[group.value];
   if (group.kind === 'trait') return sentence(group.value);
   return priceLabel(group.value);
@@ -92,26 +102,19 @@ const PRICED_CARS = {
   4: 'cars that start over $70k',
 } as const;
 
-/** A group in the middle of a sentence: "off-road SUVs", "sporty cars", "cars that start under $30k". */
+/** A group in the middle of a sentence: "off-road SUVs", "full-size trucks", "sporty cars". */
 export function groupPlural(group: Group): string {
+  if (group.kind === 'body' && group.size) {
+    return `${TRUCK_SIZES[group.size]} ${bodyPlural(group.value)}`;
+  }
   if (group.kind === 'body') return bodyPlural(group.value);
   if (group.kind === 'trait') return `${group.value} cars`;
   return PRICED_CARS[group.value];
 }
 
-/** Truck sizes in the words US buyers use. */
-const TRUCK_SIZES: Record<Size, string> = {
-  small: 'compact',
-  midsize: 'midsize',
-  large: 'full-size',
-};
-
 /** A standout in the middle of a sentence: "SUVs", "full-size trucks", "sporty cars". */
-function standoutPlural(group: Standout['group']): string {
-  if (group.kind === 'suv') return 'SUVs';
-  if (group.kind === 'trucks') return `${TRUCK_SIZES[group.size]} trucks`;
-  return groupPlural(group);
-}
+export const standoutPlural = (group: Standout['group']): string =>
+  group.kind === 'suv' ? 'SUVs' : groupPlural(group);
 
 /**
  * What stood out, as plain counts: "5 of 5 sporty cars and 5 of 8 rugged cars", or "6 of 11 SUVs and

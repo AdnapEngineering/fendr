@@ -257,6 +257,47 @@ test('with no clear pattern, it still says what stood out', async ({ page }) => 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test.describe('checking what stood out', () => {
+  // The third tester's swipes, in order: all 4 full-size trucks and none of the 3 midsize ones, with
+  // no clear pattern. "+" is a like.
+  const third = (
+    '+ford-f-150 -honda-cr-v -toyota-gr86 -tesla-model-3 +kia-telluride -honda-odyssey ' +
+    '+toyota-crown-signia -ford-mustang-convertible -jeep-wrangler -volkswagen-golf-gti ' +
+    '+gmc-sierra-1500 -toyota-grand-highlander -jeep-gladiator +chevrolet-silverado-1500 ' +
+    '+volvo-xc90 +toyota-tundra -bmw-4-series-convertible -volvo-v90-cross-country ' +
+    '-toyota-tacoma -ford-ranger'
+  )
+    .split(' ')
+    .map(swipe => ({ car: swipe.slice(1), liked: swipe[0] === '+' }));
+
+  test.beforeEach(async ({ page }) => {
+    await save(page, third);
+    await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+    await expect(
+      page.getByText(
+        'You liked 4 of 4 full-size trucks. That’s not enough to be sure. Another 6 cards can check it.'
+      )
+    ).toBeVisible();
+    await button(page, 'Check with 6 more').click();
+    await expect(page.getByText('20 of 26 swipes, 7 liked')).toBeVisible();
+  });
+
+  test('names it when six more cards bear it out', async ({ page }) => {
+    for (let n = 0; n < 6; n++) await page.keyboard.press('ArrowLeft');
+    await expect(heading(page, 'Your kind of car')).toBeVisible();
+    await expect(page.getByText('You liked 4 of 4 full-size trucks.')).toBeVisible();
+    await expect(heading(page, 'Full-size truck')).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test('says so when they do not', async ({ page }) => {
+    for (let n = 0; n < 6; n++) await page.keyboard.press('ArrowRight');
+    await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+    await expect(page.getByText('The 6 extra cards didn’t settle it.')).toBeVisible();
+    await expect(button(page, 'Keep swiping')).toBeVisible();
+  });
+});
+
 test('testers rate a mixed round before their results, apart from their own swipes', async ({
   page,
 }) => {

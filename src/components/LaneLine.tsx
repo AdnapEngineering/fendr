@@ -1,5 +1,5 @@
 import type { BodyStyle } from '../lib/catalog';
-import { LAST_RESULT, type Answer } from '../lib/taste';
+import { CHECK_CARDS, LAST_RESULT, type Answer } from '../lib/taste';
 import { Silhouette } from './Silhouette';
 
 /** One dash for each swipe until the results. More would be too thin to see on a small phone. */
@@ -7,13 +7,14 @@ const DASHES = LAST_RESULT;
 
 /**
  * Progress as a painted lane line, one dash per swipe: liked, passed, or still to come. The car
- * in question drives along it. Swiping on after the results starts a new stretch.
+ * in question drives along it. Swiping on after the results starts a new stretch, of six dashes
+ * for the cards that check what stood out.
  */
 export function LaneLine({
   answers,
   total,
   body,
-  resumed,
+  goal,
   onResults,
 }: {
   answers: Answer[];
@@ -21,15 +22,16 @@ export function LaneLine({
   total: number;
   /** The body style of the car being shown. */
   body: BodyStyle | undefined;
-  /** They have seen the results and chose to keep swiping. */
-  resumed: boolean;
+  /** The swipe the results come at, if it is known. */
+  goal: number | undefined;
   /** Goes back to the results, once there are any. */
   onResults: (() => void) | undefined;
 }) {
   const liked = answers.filter(answer => answer.liked).length;
   const current = Math.max(0, Math.min(answers.length, total - 1));
-  const start = Math.floor(current / DASHES) * DASHES;
-  const dashes = Math.min(DASHES, total - start);
+  const checking = goal === LAST_RESULT + CHECK_CARDS;
+  const start = checking ? LAST_RESULT : Math.floor(current / DASHES) * DASHES;
+  const dashes = Math.min(checking ? CHECK_CARDS : DASHES, total - start);
   return (
     <div>
       <div aria-hidden="true">
@@ -65,7 +67,7 @@ export function LaneLine({
             </span>
           </>
         ) : (
-          `${answers.length}${resumed ? '' : ` of ${LAST_RESULT}`} swipes, ${liked} liked`
+          `${answers.length}${goal ? ` of ${goal}` : ''} swipes, ${liked} liked`
         )}
         {onResults && (
           <button
