@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
 import { cardsAhead, nextCards } from './deck';
 import { simulate } from './simulate';
-import type { Answer } from './taste';
+import { CHECK_CARDS, checking, inStandout, LAST_RESULT, type Answer } from './taste';
 
 const seeds = Array.from({ length: 50 }, (_, i) => i * 7919);
 const styles = new Set(cars.map(car => car.body)).size;
@@ -67,6 +67,23 @@ describe('nextCards', () => {
   it('gives other cards for another seed', () => {
     const firsts = new Set(seeds.map(seed => nextCards(cars, seed, [])[0]!.id));
     expect(firsts.size).toBeGreaterThan(10);
+  });
+
+  it('checks what stood out with half its cards in it and half not', () => {
+    const traits = ['sporty', 'rugged', 'practical', 'luxurious', 'sleek'] as const;
+    const insides = seeds.flatMap((seed, i) => {
+      const trait = traits[i % traits.length]!;
+      const answers = simulate(cars, seed, LAST_RESULT + CHECK_CARDS, car =>
+        car.traits.includes(trait) ? 0.75 : 0.2
+      );
+      const group = checking(answers);
+      if (!group) return [];
+      return [answers.slice(LAST_RESULT).filter(({ car }) => inStandout(car, group)).length];
+    });
+    expect(insides.length).toBeGreaterThan(10);
+    expect(Math.max(...insides)).toBeLessThanOrEqual(CHECK_CARDS / 2);
+    // Fewer only when the cars kept back for the results leave too few.
+    expect(insides.filter(n => n === CHECK_CARDS / 2).length / insides.length).toBeGreaterThan(0.8);
   });
 
   it('copes with an empty catalog', () => {

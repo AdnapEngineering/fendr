@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Car } from '../lib/catalog';
 import { cardsAhead, nextCards } from '../lib/deck';
 import type { Swipe, SwipeState, SwipeStore } from '../lib/swipes';
-import { favorites, resultsDue, type Answer } from '../lib/taste';
+import { favorites, resultsAt, resultsDue, type Answer } from '../lib/taste';
 import { AboutSign, PhoneSign } from './About';
 import { LaneLine } from './LaneLine';
 import { Results } from './Results';
@@ -31,12 +31,15 @@ export function SwipeScreen({
   state,
   store,
   onResults,
+  alwaysCheck = false,
 }: {
   cars: Car[];
   state: SwipeState;
   store: SwipeStore;
   /** Called with whether results with likes are showing, which is when installing is offered. */
   onResults: (showing: boolean) => void;
+  /** Deals the cards that check what stood out without asking first, as for a tester. */
+  alwaysCheck?: boolean;
 }) {
   const byId = useMemo(() => new Map(cars.map(car => [car.id, car])), [cars]);
   // An undone car goes back on top, even if the deck would now deal another.
@@ -46,9 +49,9 @@ export function SwipeScreen({
     const answers = withCars(state.swipes, byId);
     const first = answers.some(({ car }) => car === undone) ? undefined : undone;
     const cards = nextCards(cars, state.seed, answers, first);
-    const due = !cards.length || resultsDue(answers, state.resumedAt);
+    const due = !cards.length || resultsDue(answers, state.resumedAt, { alwaysCheck });
     return { answers, cards, first, due };
-  }, [cars, byId, state, undone]);
+  }, [cars, byId, state, undone, alwaysCheck]);
 
   const worthKeeping = due && answers.some(({ liked }) => liked);
   useEffect(() => {
@@ -60,7 +63,9 @@ export function SwipeScreen({
     store.record(car.id, liked);
     const next = cards[1];
     const now = store.get();
-    return resultsDue(withCars(now.swipes, byId), now.resumedAt) ? undefined : next;
+    return resultsDue(withCars(now.swipes, byId), now.resumedAt, { alwaysCheck })
+      ? undefined
+      : next;
   }
 
   return (
@@ -91,7 +96,7 @@ export function SwipeScreen({
             answers={answers}
             total={cars.length}
             body={cards[0]?.body}
-            resumed={state.resumedAt !== null}
+            goal={resultsAt(answers, state.resumedAt, { alwaysCheck })}
             onResults={favorites(answers).length > 0 ? () => store.showResults() : undefined}
           />
         }

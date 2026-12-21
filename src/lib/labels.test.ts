@@ -62,6 +62,8 @@ it('names a body style, a trait and a price, on a sign and in a sentence', () =>
   expect(groupPlural({ kind: 'trait', value: 'sporty' })).toBe('sporty cars');
   expect(groupLabel({ kind: 'price', value: 1 })).toBe('Under $30k');
   expect(groupPlural({ kind: 'price', value: 2 })).toBe('cars that start at $30k to $45k');
+  expect(groupLabel({ kind: 'body', value: 'truck', size: 'large' })).toBe('Full-size truck');
+  expect(groupPlural({ kind: 'body', value: 'truck', size: 'midsize' })).toBe('midsize trucks');
 });
 
 it('says what stood out as counts', () => {
@@ -75,8 +77,16 @@ it('says what stood out as counts', () => {
     '6 of 11 SUVs and none of the 9 other cars'
   );
   expect(standoutsLabel([suvs], { liked: 8, seen: 20 })).toBe('6 of 11 SUVs');
-  const fullSize = { group: { kind: 'trucks', size: 'large' }, liked: 4, seen: 4 } as const;
-  const compact = { group: { kind: 'trucks', size: 'small' }, liked: 3, seen: 3 } as const;
+  const fullSize = {
+    group: { kind: 'body', value: 'truck', size: 'large' },
+    liked: 4,
+    seen: 4,
+  } as const;
+  const compact = {
+    group: { kind: 'body', value: 'truck', size: 'small' },
+    liked: 3,
+    seen: 3,
+  } as const;
   expect(standoutsLabel([fullSize], { liked: 7, seen: 20 })).toBe('4 of 4 full-size trucks');
   expect(standoutsLabel([compact, sporty], { liked: 8, seen: 20 })).toBe(
     '3 of 3 compact trucks and 5 of 5 sporty cars'

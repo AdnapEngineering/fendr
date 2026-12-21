@@ -5,6 +5,9 @@ import { priceBand } from './price-band.ts';
 import { randomFrom } from './random';
 import { simulate } from './simulate';
 import {
+  canCheck,
+  CHECK_CARDS,
+  checking,
   favorites,
   guesses,
   sameGroup,
@@ -99,6 +102,65 @@ it.each([0.2, 0.35, 0.5, 0.65])(
     expect(fooled.length / people.length).toBeLessThanOrEqual(0.1);
   }
 );
+
+it.each([0.2, 0.35, 0.5, 0.65])(
+  'rarely finds a pattern in someone who likes cars at random and checks what stood out, at %s',
+  chance => {
+    const people = Array.from({ length: 400 }, (_, i) => i);
+    const fooled = people.filter(
+      i => favorites(simulate(cars, i * 977 + 3, LAST_RESULT + CHECK_CARDS, () => chance)).length
+    );
+    expect(fooled.length / people.length).toBeLessThanOrEqual(0.1);
+  },
+  30_000
+);
+
+describe('checking what stood out', () => {
+  // The third tester's swipes, in order: all 4 full-size trucks, none of the 3 midsize ones, and 3
+  // of the 13 others. "+" is a like.
+  const third: Answer[] = (
+    '+ford-f-150 -honda-cr-v -toyota-gr86 -tesla-model-3 +kia-telluride -honda-odyssey ' +
+    '+toyota-crown-signia -ford-mustang-convertible -jeep-wrangler -volkswagen-golf-gti ' +
+    '+gmc-sierra-1500 -toyota-grand-highlander -jeep-gladiator +chevrolet-silverado-1500 ' +
+    '+volvo-xc90 +toyota-tundra -bmw-4-series-convertible -volvo-v90-cross-country ' +
+    '-toyota-tacoma -ford-ranger'
+  )
+    .split(' ')
+    .map(swipe => ({ car: cars.find(car => car.id === swipe.slice(1))!, liked: swipe[0] === '+' }));
+  const fullSize = { kind: 'body', value: 'truck', size: 'large' } as const;
+  const notTrucks = cars
+    .filter(car => car.body !== 'truck' && !third.some(answer => answer.car === car))
+    .slice(0, CHECK_CARDS);
+  const then = (liked: boolean) => [...third, ...notTrucks.map(car => ({ car, liked }))];
+
+  it('checks what stood out, when no pattern was clear by 20 swipes', () => {
+    expect(favorites(third)).toEqual([]);
+    expect(checking(third)).toEqual(fullSize);
+    expect(canCheck(third)).toBe(true);
+    expect(canCheck(then(false))).toBe(false);
+    expect(checking(third.slice(0, 19))).toBeUndefined();
+  });
+
+  it('names what stood out if the six cards bear it out, and nothing if they do not', () => {
+    // Passing 6 more cars that are not full-size trucks makes 4 of 4 against 3 of 22.
+    expect(favorites(then(false))).toEqual([fullSize]);
+    // Liking all 6 makes 4 of 4 against 9 of 22, which chance could do.
+    expect(favorites(then(true))).toEqual([]);
+    // Nothing is named partway. More swipes can change the result but never take it away.
+    expect(favorites(then(false).slice(0, -1))).toEqual([]);
+    expect(favorites([...then(false), { car: cars.at(-1)!, liked: true }])).not.toEqual([]);
+  });
+
+  it('shows the results after the six cards, not after ten', () => {
+    expect(resultsDue(third, null)).toBe(true);
+    expect(resultsDue(third, LAST_RESULT)).toBe(false);
+    expect(resultsDue(then(true).slice(0, -1), LAST_RESULT)).toBe(false);
+    expect(resultsDue(then(true), LAST_RESULT)).toBe(true);
+    // A tester doesn't choose: the check comes first.
+    expect(resultsDue(third, null, { alwaysCheck: true })).toBe(false);
+    expect(resultsDue(then(true), null, { alwaysCheck: true })).toBe(true);
+  });
+});
 
 /**
  * People who tried the app (2026-12) often reached "No clear pattern yet", more than once, because
@@ -210,24 +272,29 @@ describe('a person whose taste crosses body styles', () => {
  * testers (2026-12) were less clear-cut: one liked 4 of their 4 cars and 3 of the 16 others, another
  * 6 of 11 and none of the other 9. These people like 75% of the cars in their taste and 20% of the
  * rest, or have the shape of a tester's taste. Measured 2026-12-20 by 20 swipes: one to three styles
- * 0.42, one trait 0.26, tester shapes 0.26, 0.65 and 0.16. The limits keep what they have.
+ * 0.42, one trait 0.26, tester shapes 0.26, 0.65 and 0.16. With the six cards that check what stood
+ * out, by 26: 0.46, 0.41, and 0.35, 0.67 and 0.24. The limits keep what they have.
  */
 describe('a person whose taste is less clear-cut, as real testers were', () => {
   const has = (car: TasteCar, trait: Trait) => car.traits.includes(trait);
+  /** With the check. The first 20 swipes are the same as a run that stops at 20. */
   const play = (chance: (deck: number) => (car: TasteCar) => number) =>
-    decks.map(deck => simulate(cars, deck * 977 + 3, LAST_RESULT, chance(deck)));
-  const found = (people: Answer[][]) =>
-    people.filter(answers => favorites(answers).length).length / people.length;
+    decks.map(deck => simulate(cars, deck * 977 + 3, LAST_RESULT + CHECK_CARDS, chance(deck)));
+  const found = (people: Answer[][], by = LAST_RESULT) =>
+    people.filter(answers => favorites(answers.slice(0, by)).length).length / people.length;
+  const checked = (people: Answer[][]) => found(people, LAST_RESULT + CHECK_CARDS);
 
   it('who likes one to three styles gets results by 20 swipes at least 40% of the time', () => {
     const people = play(deck => car => (fan(deck).loves.includes(car.body) ? 0.75 : 0.2));
     expect(found(people)).toBeGreaterThanOrEqual(0.4);
-  });
+    expect(checked(people)).toBeGreaterThanOrEqual(0.45);
+  }, 30_000);
 
   it('who likes one trait gets results by 20 swipes at least 25% of the time', () => {
     const people = play(deck => car => (has(car, TRAITS[deck % TRAITS.length]!) ? 0.75 : 0.2));
     expect(found(people)).toBeGreaterThanOrEqual(0.25);
-  });
+    expect(checked(people)).toBeGreaterThanOrEqual(0.4);
+  }, 30_000);
 
   it('with the taste of one of the first three testers, gets results as often as before', () => {
     const truckOrSuv = (car: TasteCar) => car.body === 'truck' || car.body.endsWith('-suv');
@@ -242,7 +309,10 @@ describe('a person whose taste is less clear-cut, as real testers were', () => {
     expect(found(first)).toBeGreaterThanOrEqual(0.25);
     expect(found(second)).toBeGreaterThanOrEqual(0.6);
     expect(found(third)).toBeGreaterThanOrEqual(0.15);
-  });
+    expect(checked(first)).toBeGreaterThanOrEqual(0.33);
+    expect(checked(second)).toBeGreaterThanOrEqual(0.65);
+    expect(checked(third)).toBeGreaterThanOrEqual(0.22);
+  }, 30_000);
 });
 
 describe('a catalog of 150 cars', () => {
@@ -378,7 +448,7 @@ describe('results', () => {
       standouts(answers).map(({ group, liked, seen }) => [
         group.kind === 'suv'
           ? 'suv'
-          : group.kind === 'trucks'
+          : group.kind === 'body' && group.size
             ? `${group.size} trucks`
             : group.value,
         liked,
