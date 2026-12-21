@@ -205,6 +205,46 @@ describe('a person whose taste crosses body styles', () => {
   });
 });
 
+/**
+ * The people above like 90% of the cars in their taste and 10% of the rest. The first three real
+ * testers (2026-12) were less clear-cut: one liked 4 of their 4 cars and 3 of the 16 others, another
+ * 6 of 11 and none of the other 9. These people like 75% of the cars in their taste and 20% of the
+ * rest, or have the shape of a tester's taste. Measured 2026-12-20 by 20 swipes: one to three styles
+ * 0.42, one trait 0.26, tester shapes 0.26, 0.65 and 0.16. The limits keep what they have.
+ */
+describe('a person whose taste is less clear-cut, as real testers were', () => {
+  const has = (car: TasteCar, trait: Trait) => car.traits.includes(trait);
+  const play = (chance: (deck: number) => (car: TasteCar) => number) =>
+    decks.map(deck => simulate(cars, deck * 977 + 3, LAST_RESULT, chance(deck)));
+  const found = (people: Answer[][]) =>
+    people.filter(answers => favorites(answers).length).length / people.length;
+
+  it('who likes one to three styles gets results by 20 swipes at least 40% of the time', () => {
+    const people = play(deck => car => (fan(deck).loves.includes(car.body) ? 0.75 : 0.2));
+    expect(found(people)).toBeGreaterThanOrEqual(0.4);
+  });
+
+  it('who likes one trait gets results by 20 swipes at least 25% of the time', () => {
+    const people = play(deck => car => (has(car, TRAITS[deck % TRAITS.length]!) ? 0.75 : 0.2));
+    expect(found(people)).toBeGreaterThanOrEqual(0.25);
+  });
+
+  it('with the taste of one of the first three testers, gets results as often as before', () => {
+    const truckOrSuv = (car: TasteCar) => car.body === 'truck' || car.body.endsWith('-suv');
+    // Sporty cars, and rugged trucks and SUVs.
+    const first = play(
+      () => car => (has(car, 'sporty') || (has(car, 'rugged') && truckOrSuv(car)) ? 0.85 : 0.2)
+    );
+    // SUVs of any kind, and nothing else.
+    const second = play(() => car => (car.body.endsWith('-suv') ? 0.6 : 0.05));
+    // Full-size trucks.
+    const third = play(() => car => (car.body === 'truck' && car.size === 'large' ? 0.95 : 0.2));
+    expect(found(first)).toBeGreaterThanOrEqual(0.25);
+    expect(found(second)).toBeGreaterThanOrEqual(0.6);
+    expect(found(third)).toBeGreaterThanOrEqual(0.15);
+  });
+});
+
 describe('a catalog of 150 cars', () => {
   const random = randomFrom(42);
   const one = <T>(from: readonly T[]) => from[Math.floor(random() * from.length)]!;

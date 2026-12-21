@@ -83,19 +83,24 @@ The third tester had both changes, but neither fit their taste. One change came 
 
 ### With simulated people
 
-Automated tests swipe as hundreds of made-up people and fail if the results fall below these limits.
+Automated tests swipe as hundreds of made-up people and fail if the results fall below these limits. Most of them like 90% of the cars in their taste and 10% of the rest.
 
-| Who is swiping                 | What must hold                                                                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Likes one to three body styles | Half get results within 16 swipes, and the top style is right at least 95% of the time            |
-| Likes any SUV                  | At least 90% get a result by 20 swipes, and it names an SUV                                       |
-| Likes one look                 | At least 50% get results by 20 swipes, and 70% by 30                                              |
-| Likes either of two looks      | At least 40% by 20 swipes, and 60% by 30                                                          |
-| Likes one price range          | At least 40% by 20 swipes, and 70% by 30                                                          |
-| Any of the three groups above  | At least 85% of results name the look or price they like, not just a body style that goes with it |
-| Likes cars at random           | At most 10% get a result by 20 swipes. This is already close to the limit                         |
+| Who is swiping                                        | What must hold                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Likes one to three body styles                        | Half get results within 16 swipes, and the top style is right at least 95% of the time            |
+| Likes any SUV                                         | At least 90% get a result by 20 swipes, and it names an SUV                                       |
+| Likes one look                                        | At least 50% get results by 20 swipes, and 70% by 30                                              |
+| Likes either of two looks                             | At least 40% by 20 swipes, and 60% by 30                                                          |
+| Likes one price range                                 | At least 40% by 20 swipes, and 70% by 30                                                          |
+| Any of the three groups above                         | At least 85% of results name the look or price they like, not just a body style that goes with it |
+| Likes cars at random                                  | At most 10% get a result by 20 swipes. This is already close to the limit                         |
+| Less clear-cut: one to three body styles, 75% and 20% | At least 40% get results by 20 swipes                                                             |
+| Less clear-cut: one look, 75% and 20%                 | At least 25% by 20 swipes                                                                         |
+| Shaped like one of the first three testers            | At least 25%, 60% and 15% by 20 swipes                                                            |
 
 The tests also check that the deck keeps narrowing, that suggestions beat a random deck, and that more swipes don't make them worse.
+
+Real testers were less clear-cut than 90% and 10%. The third liked 4 of the 4 cars in their taste and 3 of the 16 others. With people like that, about half as many get a result, so the last three rows hold the engine to them too.
 
 These people like cars exactly as they are tagged. Only real testers can show whether the tags are right.
 
