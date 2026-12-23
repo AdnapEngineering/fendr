@@ -40,32 +40,66 @@ const PRICE_WEIGHT = 0.8;
 /** How far apart two prices can be and still say much about each other: 0.15 is about 15%. */
 const PRICE_REACH = 0.15;
 
+/** The bars a pattern has to clear. Every number comes from simulated swipers. */
+export type Rules = {
+  /**
+   * How much better "likes these styles more" must explain the swipes than "likes cars at random".
+   * Checking after every swipe gives chance many tries, so the bar is high until the last one.
+   * taste.test.ts holds them to the limits in PLAN.md.
+   */
+  readonly clear: number;
+  readonly clearAtLast: number;
+  /**
+   * Added to the bar for patterns that are not body styles. There are more traits and prices to
+   * choose from, which gives chance more tries; taste.test.ts holds random swipers to the same limit.
+   */
+  readonly extra: Readonly<Record<Kind, number>>;
+  /** What each group after the first costs a pattern: one more chance to fit noise. */
+  readonly eachMore: number;
+  /**
+   * What it costs on top to name every SUV and other styles too. Measured on 400 simulated random
+   * swipers who do the check: 10.5% get a result by 26 swipes without it, over the limit of 10%.
+   */
+  readonly suvsAndMore: number;
+  /**
+   * How much better what stood out must explain all 26 swipes, once its cards are in. Only one thing
+   * is tested, and nothing else is looked for while its cards are dealt, so that chance gets no more
+   * tries. Measured on 400 simulated random swipers who do the check: at most 9.8% get a result by
+   * 26 swipes. taste.test.ts holds them to the same limit as everyone else.
+   */
+  readonly checkBar: number;
+  /**
+   * How much better a standout must explain the swipes than no preference. Far below the bar for a
+   * result, because it is shown as a count of what they did and not as their taste.
+   */
+  readonly standsOut: number;
+};
+
+export const RULES: Rules = {
+  clear: 5.3,
+  clearAtLast: 4.6,
+  extra: { body: 0, trait: 2.5, price: 2.5 },
+  eachMore: 1.2,
+  suvsAndMore: 0.5,
+  checkBar: 5.5,
+  standsOut: 1.5,
+};
+
+let rules = RULES;
+
 /**
- * How much better "likes these styles more" must explain the swipes than "likes cars at random".
- * Checking after every swipe gives chance many tries, so the bar is high until the last one. The
- * numbers come from simulated swipers; taste.test.ts holds them to the limits in PLAN.md.
+ * Runs `run` with some of the rules changed, then puts the real ones back. Only for the lab
+ * (`npm run lab`), to try other bars without editing this file.
  */
-const CLEAR = 5.3;
-const CLEAR_AT_LAST = 4.6;
-/**
- * Added to the bar for patterns that are not body styles. There are more traits and prices to
- * choose from, which gives chance more tries; taste.test.ts holds random swipers to the same limit.
- */
-const EXTRA: Record<'body' | 'trait' | 'price', number> = { body: 0, trait: 2.5, price: 2.5 };
-/** What each group after the first costs a pattern: one more chance to fit noise. */
-const EACH_MORE = 1.2;
-/**
- * What it costs on top to name every SUV and other styles too. Measured on 400 simulated random
- * swipers who do the check: 10.5% get a result by 26 swipes without it, over the limit of 10%.
- */
-const SUVS_AND_MORE = 0.5;
-/**
- * How much better what stood out must explain all 26 swipes, once its cards are in. Only one thing
- * is tested, and nothing else is looked for while its cards are dealt, so that chance gets no more
- * tries. Measured on 400 simulated random swipers who do the check: at most 9.8% get a result by
- * 26 swipes. taste.test.ts holds them to the same limit as everyone else.
- */
-const CHECK_BAR = 5.5;
+export function withRules<T>(changes: Partial<Rules>, run: () => T): T {
+  const before = rules;
+  rules = { ...rules, ...changes };
+  try {
+    return run();
+  } finally {
+    rules = before;
+  }
+}
 
 /** What a car has in common with others, and how much each part says about taste. */
 function features(car: TasteCar): [name: string, weight: number][] {
@@ -206,7 +240,7 @@ function leading(answers: Answer[], kind: Kind): { groups: Group[]; evidence: nu
       likelihood(inLiked, inside.length) +
       likelihood(liked - inLiked, outSeen) -
       none -
-      index * EACH_MORE;
+      index * rules.eachMore;
     if (evidence > best.evidence) best = { groups: [...chosen], evidence };
   }
   // Many people think of SUVs as one kind of car, so all of them together count as one choice and
@@ -226,7 +260,7 @@ function leading(answers: Answer[], kind: Kind): { groups: Group[]; evidence: nu
         likelihood(inLiked, seen) +
         likelihood(liked - inLiked, outSeen) -
         none -
-        (more && more * EACH_MORE + SUVS_AND_MORE);
+        (more && more * rules.eachMore + rules.suvsAndMore);
       if (evidence > best.evidence) best = { groups: some.map(({ group }) => group), evidence };
     }
   }
@@ -265,11 +299,6 @@ export type Standout = {
   liked: number;
   seen: number;
 };
-/**
- * How much better a standout must explain the swipes than no preference. Far below the bar for a
- * result, because it is shown as a count of what they did and not as their taste.
- */
-const STANDS_OUT = 1.5;
 const MOST_STANDOUTS = 2;
 
 /**
@@ -304,7 +333,9 @@ export function standouts(answers: Answer[]): Standout[] {
         likelihood(within.liked, within.seen) +
         likelihood(outside.liked, outside.seen) -
         likelihood(all.liked, all.seen);
-      if (evidence >= STANDS_OUT && evidence > (best?.evidence ?? 0)) best = { group, evidence };
+      if (evidence >= rules.standsOut && evidence > (best?.evidence ?? 0)) {
+        best = { group, evidence };
+      }
     }
     if (!best) break;
     const { group } = best;
@@ -346,7 +377,7 @@ function checked(answers: Answer[], group: Standout['group']): Group[] {
     likelihood(likedWithin, within.length) +
     likelihood(liked - likedWithin, outside) -
     likelihood(liked, some.length);
-  if (evidence < CHECK_BAR) return [];
+  if (evidence < rules.checkBar) return [];
   if (group.kind !== 'suv') return [group];
   return countGroups(some, 'body')
     .map(count => count.group)
@@ -369,10 +400,10 @@ function margin(answers: Answer[], kind: Kind): number | undefined {
   const [top] = groups;
   if (!top) return undefined;
   const likedInTop = answers.filter(({ car, liked }) => liked && inGroup(car, top)).length;
-  const bar = answers.length === LAST_RESULT ? CLEAR_AT_LAST : CLEAR;
+  const bar = answers.length === LAST_RESULT ? rules.clearAtLast : rules.clear;
   // The extra bar decides whether a pattern counts, not which one wins, so that a strong trait
   // isn't beaten by a body style that only goes along with it.
-  return likedInTop >= 3 && evidence >= bar + EXTRA[kind] ? evidence - bar : undefined;
+  return likedInTop >= 3 && evidence >= bar + rules.extra[kind] ? evidence - bar : undefined;
 }
 
 /** The kind of pattern that clears its bar by the most, if any does. */
