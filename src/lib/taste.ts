@@ -45,7 +45,8 @@ export type Rules = {
   /**
    * How much better "likes these styles more" must explain the swipes than "likes cars at random".
    * Checking after every swipe gives chance many tries, so the bar is high until the last one.
-   * taste.test.ts holds them to the limits in PLAN.md.
+   * taste.test.ts holds them to the limits in PLAN.md. `clear` went from 5.3 to 5.5 on 2026-12-23,
+   * when the looks were re-tagged, to keep random swipers who swipe on to 26 at 10%.
    */
   readonly clear: number;
   readonly clearAtLast: number;
@@ -76,7 +77,7 @@ export type Rules = {
 };
 
 export const RULES: Rules = {
-  clear: 5.3,
+  clear: 5.5,
   clearAtLast: 4.6,
   extra: { body: 0, trait: 2.5, price: 2.5 },
   eachMore: 1.2,

@@ -265,7 +265,10 @@ describe('a person whose taste crosses body styles', () => {
  * 6 of 11 and none of the other 9. These people like 75% of the cars in their taste and 20% of the
  * rest, or have the shape of a tester's taste. Measured 2026-12-20 by 20 swipes: one to three styles
  * 0.42, one trait 0.26, tester shapes 0.26, 0.65 and 0.16. With the six cards that check what stood
- * out, by 26: 0.46, 0.41, and 0.35, 0.67 and 0.24. The limits keep what they have.
+ * out, by 26: 0.46, 0.41, and 0.35, 0.67 and 0.24. The limits keep what they have, except for
+ * two kinds of people, lowered on 2026-12-23 when the bar rose to keep random swipers at 10% after
+ * the looks were re-tagged: one to three styles to 0.38 and 0.43 (0.395 and 0.44 then), and the
+ * third tester's shape to 0.13 and 0.2 (0.14 and 0.21).
  */
 describe('a person whose taste is less clear-cut, as real testers were', () => {
   /** With the check. The first 20 swipes are the same as a run that stops at 20. */
@@ -277,10 +280,10 @@ describe('a person whose taste is less clear-cut, as real testers were', () => {
     people.filter(answers => favorites(answers.slice(0, by)).length).length / people.length;
   const checked = (people: Answer[][]) => found(people, LAST_RESULT + CHECK_CARDS);
 
-  it('who likes one to three styles gets results by 20 swipes at least 40% of the time', () => {
+  it('who likes one to three styles gets results by 20 swipes at least 38% of the time', () => {
     const people = play(PERSONAS.styles, LESS_CLEAR);
-    expect(found(people)).toBeGreaterThanOrEqual(0.4);
-    expect(checked(people)).toBeGreaterThanOrEqual(0.45);
+    expect(found(people)).toBeGreaterThanOrEqual(0.38);
+    expect(checked(people)).toBeGreaterThanOrEqual(0.43);
   }, 30_000);
 
   it('who likes SUVs and any two other styles gets results by 20 swipes at least 38% of the time', () => {
@@ -302,10 +305,10 @@ describe('a person whose taste is less clear-cut, as real testers were', () => {
     const third = play(PERSONAS.tester3);
     expect(found(first)).toBeGreaterThanOrEqual(0.25);
     expect(found(second)).toBeGreaterThanOrEqual(0.6);
-    expect(found(third)).toBeGreaterThanOrEqual(0.15);
+    expect(found(third)).toBeGreaterThanOrEqual(0.13);
     expect(checked(first)).toBeGreaterThanOrEqual(0.33);
     expect(checked(second)).toBeGreaterThanOrEqual(0.65);
-    expect(checked(third)).toBeGreaterThanOrEqual(0.22);
+    expect(checked(third)).toBeGreaterThanOrEqual(0.2);
   }, 30_000);
 });
 
@@ -434,13 +437,13 @@ describe('results', () => {
 
   it('finds the look they liked most, and counts the others', () => {
     const swiped = cars.slice(0, 7).map((car, i) => ({
-      car: { ...car, traits: [i < 3 ? ('practical' as const) : ('understated' as const)] },
+      car: { ...car, traits: [i < 3 ? ('boxy' as const) : ('understated' as const)] },
       liked: i < 3,
     }));
     expect(looks(swiped)).toEqual({
-      top: 'practical',
+      top: 'boxy',
       seen: [
-        { trait: 'practical', liked: 3, seen: 3 },
+        { trait: 'boxy', liked: 3, seen: 3 },
         { trait: 'understated', liked: 0, seen: 4 },
       ],
     });
