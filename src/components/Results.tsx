@@ -2,12 +2,15 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSign } from './About';
 import type { Car, Model } from '../lib/catalog';
 import {
+  besidesLabel,
   groupLabel,
   groupPlural,
   listed,
   reasonLabel,
-  standoutsLabel,
+  resultLines,
+  standoutLabel,
   startLabel,
+  type ResultLine,
 } from '../lib/labels';
 import { FILTER_NAMES, matching, readFilters, saveFilters, type Chosen } from '../lib/filters';
 import {
@@ -35,32 +38,31 @@ import { PassSign } from './signs';
 import { Silhouette } from './Silhouette';
 
 /** "5 of 6 off-road SUVs", "7 of 9 sporty cars" */
-const share = ({ liked, seen, group }: GroupResult<Car>) =>
-  `${liked.length} of ${seen} ${groupPlural(group)}`;
+const share = ({ liked, seen, plural }: ResultLine) => `${liked} of ${seen} ${plural}`;
 
 const groupKey = ({ kind, value }: Group) => `${kind}-${value}`;
 
 /** A distance sign: places on the left, how many were liked on the right. */
-function GroupSign({ groups, shared }: { groups: GroupResult<Car>[]; shared: boolean }) {
+function GroupSign({ lines, shared }: { lines: ResultLine[]; shared: boolean }) {
   return (
     <div className="guide-sign z-10 mt-5 overflow-hidden rounded-sign px-6 pt-5 pb-4 lg:max-w-[26rem]">
       <h2 className="font-semibold">{shared ? 'Cars they liked' : 'Cars you liked'}</h2>
       <dl className="mt-2 grid gap-1">
-        {groups.map(({ group, liked }, index) => (
+        {lines.map(({ label, body, liked }, index) => (
           <div
-            key={groupKey(group)}
+            key={label}
             className="flex items-center gap-3 text-xl font-extrabold min-[360px]:text-2xl"
           >
             <dt className="flex items-center gap-3">
               {/* Silhouettes are body shapes, so a trait or a price goes without one. */}
-              {group.kind === 'body' && (
+              {body && (
                 <span className="arrive" style={{ animationDelay: `${index * 120}ms` }}>
-                  <Silhouette body={group.value} className="mb-1.5 w-12 min-[360px]:w-14" />
+                  <Silhouette body={body} className="mb-1.5 w-12 min-[360px]:w-14" />
                 </span>
               )}
-              {groupLabel(group)}
+              {label}
             </dt>
-            <dd className="ml-auto">{liked.length}</dd>
+            <dd className="ml-auto">{liked}</dd>
           </div>
         ))}
       </dl>
@@ -217,8 +219,8 @@ function useModels(): { models: Model[]; status: 'loading' | 'loaded' | 'failed'
 
 /**
  * What the swipes say so far: the body styles, looks or prices someone likes, with cars to look at
- * next. Without a clear pattern it says so, and calls the few cars it shows a guess, so that they
- * never look as sure as a real answer.
+ * next. Without a clear pattern it leads with a count of what stood out, says that it is only a hint,
+ * and calls the few cars it shows a guess, so that they never look as sure as a real answer.
  */
 export function ResultsView({
   cars,
@@ -277,7 +279,9 @@ export function ResultsView({
     guessed.length +
     sections.reduce((sum, { result, more }) => sum + result.suggestions.length + more.length, 0);
   const liked = answers.filter(answer => answer.liked).map(({ car }) => car);
+  const lines = resultLines(groups);
   const stoodOut = groups.length ? [] : standouts(answers);
+  const besides = besidesLabel(stoodOut, { liked: liked.length, seen: answers.length });
   const checkedAlready = answers.length >= LAST_RESULT + CHECK_CARDS && !!checking(answers);
   return (
     <>
@@ -285,18 +289,19 @@ export function ResultsView({
         <>
           <h1 className={heading}>{shared ? 'Their kind of car' : 'Your kind of car'}</h1>
           <p className="mt-3">
-            {who} liked {listed(groups.map(share))}.
+            {who} liked {listed(lines.map(share))}.
           </p>
-          <GroupSign groups={groups} shared={shared} />
+          <GroupSign lines={lines} shared={shared} />
         </>
       ) : liked.length > 0 ? (
         <>
-          <h1 className={heading}>No clear pattern yet</h1>
+          <h1 className={heading}>
+            {stoodOut[0] ? `${who} liked ${standoutLabel(stoodOut[0])}` : 'No clear pattern yet'}
+          </h1>
           <p className="mt-3">
-            {who} liked{' '}
-            {stoodOut.length
-              ? `${standoutsLabel(stoodOut, { liked: liked.length, seen: answers.length })}. That’s not enough to be sure.`
-              : `${liked.length} of ${answers.length}, but no body style, look or price stands out.`}
+            {!stoodOut.length
+              ? `${who} liked ${liked.length} of ${answers.length}, but no body style, look or price stands out.`
+              : `${besides ? `${who} ${besides}. ` : ''}That’s a hint, not a clear pattern yet.`}
             {!shared && checkedAlready && ` The ${CHECK_CARDS} extra cards didn’t settle it.`}
             {!shared &&
               canContinue &&

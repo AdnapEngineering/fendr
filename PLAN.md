@@ -45,10 +45,10 @@ Three things must never get worse: swiping feels instant, the app works offline,
 
 1. **The deck starts broad.** The first ten cards show a typical car of each body style.
 2. **It narrows.** As likes add up, most cards come from the two or three body styles the person likes best. Cars with a look they like, such as sporty, also come up more often. A few cards from other styles stay in, so one pass never rules a style out.
-3. **It stops when a pattern is clear,** after 12 swipes at the earliest and 20 at the latest. A pattern is one to three body styles, one or two looks, or one or two neighboring price ranges.
+3. **It stops when a pattern is clear,** after 12 swipes at the earliest and 20 at the latest. A pattern is one to three body styles, one or two looks, or one or two neighboring price ranges. All SUVs together can be one of the three styles, as in SUVs, sedans and minivans.
 4. **It shows matches.** Cars are ranked by body style, look, price, size and fuel. A few of the best matches are held back from the deck, so there is something new to suggest.
 5. **It describes their taste.** A "car personality", such as "The Driver", sums up the look they liked most, with the counts behind it. Filters for price, seats, fuel, size and what is still on sale narrow the list without changing the taste.
-6. **If nothing is clear, it says so,** along with anything that stood out, and shows the four closest cars, labeled as a guess. If something stood out, 6 more cards can check it: half are in it and half are not.
+6. **If nothing is clear, it leads with what stood out,** such as "You liked 17 of 21 SUVs", says that this is a hint and not a pattern, and shows the four closest cars, labeled as a guess. If something stood out, 6 more cards can check it: half are in it and half are not.
 
 A look or a price range needs stronger evidence than a body style. There are more of them, so one is more likely to fit by chance.
 
@@ -64,7 +64,7 @@ Testing now uses [/test](https://fendr.adnapengineering.workers.dev/test). Peopl
 | ----------------------------------------------------- | ---------------------------------- |
 | People like at least 6 of 10 suggestions              | 6 of 12, all labeled as a guess    |
 | They like the suggestions more often than random cars | 6 of 12, against 9 of 30 at random |
-| At most 1 in 3 people see "No clear pattern yet"      | 3 of 3                             |
+| At most 1 in 3 people get no clear pattern            | 3 of 3                             |
 
 Three people are too few to judge by, but none got a clear result, and each for a different reason:
 
@@ -82,6 +82,13 @@ The third tester had both changes, but neither fit their taste. One change came 
 - **The no-pattern screen counts full-size, midsize and compact trucks apart,** so the third tester would have seen "You liked 4 of 4 full-size trucks". Results still don't name a size of truck. Random swipers already get a result up to 9.3% of the time, against a limit of 10%, and each new group gives chance another try.
 - **Six more cards can check what stood out.** Three are in it and three are not, and only that one thing is tested, so the bar can be lower without fooling random swipers more often. In simulations of less clear-cut people, results by 26 swipes go from 26% to 41% for one look, and from 16% to 24% for full-size trucks. Testers get the check without being asked, so a test can end at 26 swipes.
 
+Someone outside the test then shared 36 swipes with no pattern: they liked 17 of 21 SUVs, 4 of 5 sedans, 2 of 3 minivans and none of the 7 other cars. All SUVs together counted as one choice, but only on their own. Two changes came from that:
+
+- **SUVs can be named with up to two other styles,** whichever they are. A "family cars" group would have fit that person better, but only that person. In simulations of less clear-cut people who like SUVs and any two other styles, results by 26 swipes go from about 34% to 40%. That person would have had a result at swipe 27. People who like one look, or only trucks, get a result as often as before.
+- **The no-pattern screen leads with the count,** instead of calling 17 of 21 "not enough to be sure".
+
+Mixing more cars from outside the likely pattern into "Keep swiping" was tried too. It made no difference that could be told from chance, so it was left out.
+
 ### With simulated people
 
 Automated tests swipe as hundreds of made-up people and fail if the results fall below these limits. Most of them like 90% of the cars in their taste and 10% of the rest.
@@ -95,14 +102,17 @@ Automated tests swipe as hundreds of made-up people and fail if the results fall
 | Likes one price range                                 | At least 40% by 20 swipes, and 70% by 30                                                          |
 | Any of the three groups above                         | At least 85% of results name the look or price they like, not just a body style that goes with it |
 | Likes cars at random                                  | At most 10% get a result by 20 swipes. This is already close to the limit                         |
-| Likes cars at random, and checks what stood out       | At most 10% get a result by 26 swipes                                                             |
+| Likes cars at random, and checks what stood out       | At most 10% get a result by 26 swipes. This is at the limit                                       |
 | Less clear-cut: one to three body styles, 75% and 20% | At least 40% get results by 20 swipes, and 45% by 26 with the check                               |
+| Less clear-cut: SUVs and any two other styles         | At least 38% by 20 swipes, and 40% by 26 with the check                                           |
 | Less clear-cut: one look, 75% and 20%                 | At least 25% by 20 swipes, and 40% by 26 with the check                                           |
 | Shaped like one of the first three testers            | At least 25%, 60% and 15% by 20 swipes, and 33%, 65% and 22% by 26 with the check                 |
 
 The tests also check that the deck keeps narrowing, that suggestions beat a random deck, and that more swipes don't make them worse.
 
-Real testers were less clear-cut than 90% and 10%. The third liked 4 of the 4 cars in their taste and 3 of the 16 others. With people like that, about half as many get a result, so the last three rows hold the engine to them too.
+Real testers were less clear-cut than 90% and 10%. The third liked 4 of the 4 cars in their taste and 3 of the 16 others. With people like that, about half as many get a result, so the last four rows hold the engine to them too.
+
+The 10% limit for random swipers holds for the 400 people the tests use. On 1,200 others who like about half of the cars, measured 2026-12-23, about 11% got a result by 26 swipes, both before and after SUVs could be named with other styles.
 
 These people like cars exactly as they are tagged. Only real testers can show whether the tags are right.
 
@@ -185,6 +195,7 @@ Each one has a cost, which is listed with it.
 | Decision                                             | Why                                                                                       | Cost                                                  |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | A look or a price can be the result                  | Testers' tastes crossed body styles                                                       | More ways to be wrong by chance, so the bar is higher |
+| SUVs and up to two other styles can be the result    | Someone who liked SUVs, sedans and minivans got no result                                 | Results by chance are at the limit                    |
 | Check what stood out, instead of more swipes for all | 25 swipes for everyone needed a higher bar and added only 2 to 4 points in simulations    | 6 more swipes for some, and only if they choose       |
 | The best matches are held back from the deck         | Otherwise swiping would use up the good suggestions                                       | Slightly fewer likes while swiping                    |
 | Filters change the results, not the deck             | Only 26 of the 127 deck cars start under $30,000, too few to learn a taste from           | People swipe on cars they wouldn't pay for            |

@@ -220,6 +220,23 @@ test.describe('installing on an iPhone', () => {
   });
 });
 
+test('SUVs named with other styles are one line on the sign', async ({ page }) => {
+  const some = (count: number, ...bodies: string[]) =>
+    bodies.flatMap(body => cars.filter(car => car.body === body).slice(0, count));
+  const passed = some(1, 'truck', 'hatchback', 'wagon', 'coupe', 'convertible', 'minivan');
+  const liked = some(3, 'large-suv', 'compact-suv', 'off-road-suv', 'sedan');
+  await save(page, [
+    ...passed.map(({ id }) => ({ car: id, liked: false })),
+    ...liked.map(({ id }) => ({ car: id, liked: true })),
+  ]);
+  await expect(heading(page, 'Your kind of car')).toBeVisible();
+  await expect(page.getByText('You liked 9 of 9 SUVs and 3 of 3 sedans.')).toBeVisible();
+  await expect(page.locator('.guide-sign').getByRole('term')).toHaveText(['SUV', 'Sedan']);
+  // Each kind still has its own section to browse.
+  await expect(heading(page, 'Off-road SUV')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test('with no clear pattern, a few cars are still suggested, as a guess', async ({ page }) => {
   // One car of each body style, every other one liked.
   const styles = new Set<string>();
@@ -228,7 +245,7 @@ test('with no clear pattern, a few cars are still suggested, as a guess', async 
     .map((car, i) => ({ car: car.id, liked: i % 2 === 0 }));
   const rest = cars.filter(car => !mixed.some(each => each.car === car.id)).slice(0, 10);
   await save(page, [...mixed, ...rest.map((car, i) => ({ car: car.id, liked: i % 2 === 0 }))]);
-  await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+  await expect(page.getByText('That’s a hint, not a clear pattern yet.')).toBeVisible();
   const guess = page.locator('section', { has: heading(page, 'Our best guess so far') });
   await expect(guess.getByRole('listitem')).toHaveCount(4);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -248,11 +265,9 @@ test('with no clear pattern, it still says what stood out', async ({ page }) => 
     page,
     order.sort((a, b) => a.at - b.at).map(({ car }) => ({ car: car.id, liked: !passed.has(car) }))
   );
-  await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+  await expect(heading(page, 'You liked 5 of 5 sporty cars')).toBeVisible();
   await expect(
-    page.getByText(
-      'You liked 5 of 5 sporty cars and 5 of 8 rugged cars. That’s not enough to be sure.'
-    )
+    page.getByText('You also liked 5 of 8 rugged cars. That’s a hint, not a clear pattern yet.')
   ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
@@ -272,11 +287,9 @@ test.describe('checking what stood out', () => {
 
   test.beforeEach(async ({ page }) => {
     await save(page, third);
-    await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+    await expect(heading(page, 'You liked 4 of 4 full-size trucks')).toBeVisible();
     await expect(
-      page.getByText(
-        'You liked 4 of 4 full-size trucks. That’s not enough to be sure. Another 6 cards can check it.'
-      )
+      page.getByText('That’s a hint, not a clear pattern yet. Another 6 cards can check it.')
     ).toBeVisible();
     await button(page, 'Check with 6 more').click();
     await expect(page.getByText('20 of 26 swipes, 7 liked')).toBeVisible();
@@ -292,7 +305,7 @@ test.describe('checking what stood out', () => {
 
   test('says so when they do not', async ({ page }) => {
     for (let n = 0; n < 6; n++) await page.keyboard.press('ArrowRight');
-    await expect(heading(page, 'No clear pattern yet')).toBeVisible();
+    await expect(heading(page, 'Your kind of car')).toHaveCount(0);
     await expect(page.getByText('The 6 extra cards didn’t settle it.')).toBeVisible();
     await expect(button(page, 'Keep swiping')).toBeVisible();
   });
