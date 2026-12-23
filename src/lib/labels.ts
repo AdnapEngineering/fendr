@@ -1,5 +1,5 @@
 import type { BodyStyle, Car, Fuel, Size, Trait } from './catalog';
-import type { Group, Standout } from './taste';
+import { isSuvStyle, MOST_STYLES, type Group, type Standout } from './taste';
 
 export const BODY_LABELS: Record<BodyStyle, string> = {
   'compact-suv': 'Compact SUV',
@@ -116,20 +116,61 @@ export function groupPlural(group: Group): string {
 export const standoutPlural = (group: Standout['group']): string =>
   group.kind === 'suv' ? 'SUVs' : groupPlural(group);
 
+/** What stood out, as a plain count: "17 of 21 SUVs". */
+export const standoutLabel = ({ group, liked, seen }: Standout): string =>
+  `${liked} of ${seen} ${standoutPlural(group)}`;
+
 /**
- * What stood out, as plain counts: "5 of 5 sporty cars and 5 of 8 rugged cars", or "6 of 11 SUVs and
- * none of the 9 other cars" when they liked nothing else.
+ * What to say after the first thing that stood out: "also liked 5 of 8 rugged cars", or "liked none
+ * of the 9 other cars" when they liked nothing else. Undefined when there is nothing to add.
  */
-export function standoutsLabel(found: Standout[], all: { liked: number; seen: number }): string {
-  const parts = found.map(
-    ({ group, liked, seen }) => `${liked} of ${seen} ${standoutPlural(group)}`
-  );
-  const [only] = found;
-  const others = all.seen - (only?.seen ?? 0);
-  if (found.length === 1 && only!.liked === all.liked && others > 1) {
-    parts.push(`none of the ${others} other cars`);
-  }
-  return listed(parts);
+export function besidesLabel(
+  [first, second]: Standout[],
+  all: { liked: number; seen: number }
+): string | undefined {
+  if (second) return `also liked ${standoutLabel(second)}`;
+  const others = all.seen - (first?.seen ?? 0);
+  if (first?.liked === all.liked && others > 1) return `liked none of the ${others} other cars`;
+  return undefined;
+}
+
+/** One line of a result: what it is called, and how many they liked of those they saw. */
+export type ResultLine = {
+  label: string;
+  plural: string;
+  /** For a silhouette, which only body styles have. */
+  body: BodyStyle | undefined;
+  liked: number;
+  seen: number;
+};
+
+/**
+ * A result as lines to read, one for each group. More than three groups are always every SUV style
+ * and others, so there the SUVs are one line, as they were one choice.
+ */
+export function resultLines(
+  groups: { group: Group; liked: unknown[]; seen: number }[]
+): ResultLine[] {
+  const lines = groups.map(({ group, liked, seen }) => ({
+    label: groupLabel(group),
+    plural: groupPlural(group),
+    body: group.kind === 'body' ? group.value : undefined,
+    liked: liked.length,
+    seen,
+  }));
+  if (groups.length <= MOST_STYLES) return lines;
+  const suvs = lines.filter((_, i) => isSuvStyle(groups[i]!.group));
+  const total = (key: 'liked' | 'seen') => suvs.reduce((sum, line) => sum + line[key], 0);
+  return [
+    {
+      label: 'SUV',
+      plural: 'SUVs',
+      body: suvs[0]?.body,
+      liked: total('liked'),
+      seen: total('seen'),
+    },
+    ...lines.filter(line => !suvs.includes(line)),
+  ];
 }
 
 /** The US model years of the generation shown: "2021 to now", "2017 to 2020" or "2019". */

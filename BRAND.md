@@ -71,7 +71,7 @@ From top to bottom: the body style on a tab, the photo, the make, the model, the
 On the sky:
 
 - "Your kind of car", then one line saying why, such as "You liked 5 of 6 off-road SUVs".
-- A distance sign with each body style, look or price, and how many they liked. Only body styles get a silhouette, because silhouettes are body shapes.
+- A distance sign with each body style, look or price, and how many they liked. When every kind of SUV is named along with other styles, the SUVs are one line. Only body styles get a silhouette, because silhouettes are body shapes.
 
 On the road, in this order:
 
@@ -85,7 +85,7 @@ On the road, in this order:
 
 Other cases:
 
-- **No pattern:** there is no sign. Say so plainly, with what stood out as counts ("You liked 5 of 5 sporty cars"), never as their taste. When something stood out, offer "Check with 6 more" in place of "Keep swiping". Then show "Our best guess so far", and say that it is only a guess.
+- **No pattern:** there is no sign. Lead with what stood out as a count ("You liked 5 of 5 sporty cars"), never as their taste, and say under it that it is a hint and not a clear pattern. When nothing stood out, the heading is "No clear pattern yet". When something stood out, offer "Check with 6 more" in place of "Keep swiping". Then show "Our best guess so far", and say that it is only a guess.
 - **A shared link** shows the same results with "they" and "their", since they may be a friend's.
 - **Details:** tapping a car opens a green window with the photo, the facts, the photo credit and Close. It comes from the bottom on a phone and is centered on a wider screen. Tapping outside closes it too.
 

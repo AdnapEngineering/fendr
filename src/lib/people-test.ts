@@ -6,7 +6,7 @@ const RANDOM_CARS = 10;
 
 /** A round as it is saved, by car id, so that a new catalog or new scoring can't change it. */
 export type TestRound = {
-  /** The kind of pattern the results named, or "none" for "No clear pattern yet". */
+  /** The kind of pattern the results named, or "none" when no pattern was clear. */
   kind: Group['kind'] | 'none';
   /** How many swipes it took. */
   swipes: number;
