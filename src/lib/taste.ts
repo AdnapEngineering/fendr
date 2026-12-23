@@ -10,8 +10,11 @@ export type Answer<T extends TasteCar = TasteCar> = { car: T; liked: boolean };
 const FIRST_RESULT = 12;
 /** By now there is an answer, even if it is that no pattern shows. */
 export const LAST_RESULT = 20;
-/** Most body styles a result can name. More than this is liking cars in general. */
-const MOST_STYLES = 3;
+/**
+ * Most body styles a result can name, where all SUVs together can be one. More than this is liking
+ * cars in general.
+ */
+export const MOST_STYLES = 3;
 /** Swipes between one look at the results and the next. */
 const MORE_SWIPES = 10;
 /**
@@ -49,6 +52,13 @@ const CLEAR_AT_LAST = 4.6;
  * choose from, which gives chance more tries; taste.test.ts holds random swipers to the same limit.
  */
 const EXTRA: Record<'body' | 'trait' | 'price', number> = { body: 0, trait: 2.5, price: 2.5 };
+/** What each group after the first costs a pattern: one more chance to fit noise. */
+const EACH_MORE = 1.2;
+/**
+ * What it costs on top to name every SUV and other styles too. Measured on 400 simulated random
+ * swipers who do the check: 10.5% get a result by 26 swipes without it, over the limit of 10%.
+ */
+const SUVS_AND_MORE = 0.5;
 /**
  * How much better what stood out must explain all 26 swipes, once its cards are in. Only one thing
  * is tested, and nothing else is looked for while its cards are dealt, so that chance gets no more
@@ -148,7 +158,7 @@ export const inGroup = (car: TasteCar, group: Group): boolean =>
 const inAny = (car: TasteCar, groups: Group[]) => groups.some(group => inGroup(car, group));
 
 const isSuv = (body: BodyStyle) => body.endsWith('-suv');
-const isSuvStyle = (group: Group) => group.kind === 'body' && isSuv(group.value);
+export const isSuvStyle = (group: Group) => group.kind === 'body' && isSuv(group.value);
 
 type Count = { group: Group; seen: number; liked: number };
 
@@ -196,20 +206,28 @@ function leading(answers: Answer[], kind: Kind): { groups: Group[]; evidence: nu
       likelihood(inLiked, inside.length) +
       likelihood(liked - inLiked, outSeen) -
       none -
-      index * 1.2;
+      index * EACH_MORE;
     if (evidence > best.evidence) best = { groups: [...chosen], evidence };
   }
   // Many people think of SUVs as one kind of car, so all of them together count as one choice and
   // not as three. Measured on 1000 simulated people who like any SUV: 94% get a result by 20 swipes,
-  // up from 87%, and at most 9.3% of random swipers do, up from 9.1%.
+  // up from 87%, and at most 9.3% of random swipers do, up from 9.1%. Other styles can join them, as
+  // for someone who likes SUVs and sedans, up to as many choices as any result can name.
   const suvs = kind === 'body' ? counts.filter(({ group }) => isSuvStyle(group)) : [];
   if (suvs.length > 1) {
-    const seen = suvs.reduce((sum, count) => sum + count.seen, 0);
-    const suvLikes = suvs.reduce((sum, count) => sum + count.liked, 0);
-    const others = answers.length - seen;
-    if (others && suvLikes / seen > (liked - suvLikes) / others) {
-      const evidence = likelihood(suvLikes, seen) + likelihood(liked - suvLikes, others) - none;
-      if (evidence > best.evidence) best = { groups: suvs.map(({ group }) => group), evidence };
+    const others = counts.filter(({ group }) => !isSuvStyle(group));
+    for (let more = 0; more < MOST[kind] && more <= others.length; more++) {
+      const some = [...suvs, ...others.slice(0, more)];
+      const seen = some.reduce((sum, count) => sum + count.seen, 0);
+      const inLiked = some.reduce((sum, count) => sum + count.liked, 0);
+      const outSeen = answers.length - seen;
+      if (!outSeen || inLiked / seen <= (liked - inLiked) / outSeen) break;
+      const evidence =
+        likelihood(inLiked, seen) +
+        likelihood(liked - inLiked, outSeen) -
+        none -
+        (more && more * EACH_MORE + SUVS_AND_MORE);
+      if (evidence > best.evidence) best = { groups: some.map(({ group }) => group), evidence };
     }
   }
   return best;
@@ -335,7 +353,7 @@ function checked(answers: Answer[], group: Standout['group']): Group[] {
     .filter(isSuvStyle);
 }
 
-/** The one to three body styles that best explain the answers, best first. The deck uses it. */
+/** The body styles that best explain the answers, best first. The deck uses it. */
 export function leadingStyles(answers: Answer[]): { styles: BodyStyle[]; evidence: number } {
   const { groups, evidence } = leading(answers, 'body');
   return { styles: groups.map(group => group.value as BodyStyle), evidence };

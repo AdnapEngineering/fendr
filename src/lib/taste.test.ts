@@ -290,6 +290,17 @@ describe('a person whose taste is less clear-cut, as real testers were', () => {
     expect(checked(people)).toBeGreaterThanOrEqual(0.45);
   }, 30_000);
 
+  it('who likes SUVs and any two other styles gets results by 20 swipes at least 38% of the time', () => {
+    // Every pair of the other styles in turn, so that this holds for no pair in particular.
+    const others = BODY_STYLES.filter(body => !body.endsWith('-suv'));
+    const pairs = others.flatMap((one, i) => others.slice(i + 1).map(two => [one, two]));
+    const likes = (deck: number, { body }: TasteCar) =>
+      body.endsWith('-suv') || pairs[deck % pairs.length]!.includes(body);
+    const people = play(deck => car => (likes(deck, car) ? 0.75 : 0.2));
+    expect(found(people)).toBeGreaterThanOrEqual(0.38);
+    expect(checked(people)).toBeGreaterThanOrEqual(0.4);
+  }, 30_000);
+
   it('who likes one trait gets results by 20 swipes at least 25% of the time', () => {
     const people = play(deck => car => (has(car, TRAITS[deck % TRAITS.length]!) ? 0.75 : 0.2));
     expect(found(people)).toBeGreaterThanOrEqual(0.25);
@@ -395,6 +406,22 @@ describe('results', () => {
     );
     for (const { traits, like } of style!.suggestions) {
       for (const trait of traits) expect(like!.traits).toContain(trait);
+    }
+  });
+
+  it('names SUVs together with up to two other styles', () => {
+    const some = (count: number, ...bodies: BodyStyle[]) =>
+      bodies.flatMap(body => cars.filter(car => car.body === body).slice(0, count));
+    const suvs = ['large-suv', 'compact-suv', 'off-road-suv'] as const;
+    const swipes = (...also: BodyStyle[]) => [
+      ...some(1, ...BODY_STYLES)
+        .filter(({ body }) => !suvs.some(suv => suv === body) && !also.includes(body))
+        .map(car => ({ car, liked: false })),
+      ...some(3, ...suvs, ...also).map(car => ({ car, liked: true })),
+    ];
+    for (const also of [['truck'], ['sedan', 'minivan'], ['wagon', 'coupe']] as BodyStyle[][]) {
+      const named = favorites(swipes(...also)).map(({ value }) => value);
+      expect(named.sort()).toEqual([...suvs, ...also].sort());
     }
   });
 
