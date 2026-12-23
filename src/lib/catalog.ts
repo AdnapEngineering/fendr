@@ -17,21 +17,28 @@ export const BODY_STYLES = [
   'minivan',
 ] as const;
 /**
- * What a car is known for, in the words of someone looking at it. Only its main appeal counts: a
- * trait that fits nearly every car says nothing about taste, and two that always go together can't
- * be told apart. Versions of one car, such as a coupe and its convertible, share their traits.
- * "practical" is for cars chosen for room and usefulness above all, such as minivans and family
- * SUVs, and not for one that is merely sensible or cheap. "understated" is for plain looks.
+ * How a car looks, in the words of someone seeing its photo. A look goes on a car only when the
+ * photo shows it, never for its badge or what it is known for. A car gets one to three, for what
+ * stands out most: a look that fits nearly every car says nothing about taste, and two that always go
+ * together can't be told apart. Versions of one car, such as a coupe and its convertible, share their
+ * looks.
  */
 export const TRAITS = [
+  // Low, wide and aggressive: big wheels, vents, a short tail.
   'sporty',
+  // Built for rough ground: high clearance, chunky tires, plastic cladding.
   'rugged',
+  // Upright and square: flat sides, a flat roof, an upright nose and tail.
   'boxy',
+  // Smooth, flowing lines: a sloping roof, a rounded nose, few hard edges.
   'sleek',
+  // Looks expensive in the photo: chrome, a large or ornate grille, a long hood. Not the badge.
   'luxurious',
-  'practical',
+  // Styled after an older car: round lamps, classic shapes, old badges.
   'retro',
+  // Ahead of its time: light bars, unusual shapes, little or no grille.
   'futuristic',
+  // Plain: nothing stands out.
   'understated',
 ] as const;
 export const SIZES = ['small', 'midsize', 'large'] as const;
