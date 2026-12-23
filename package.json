@@ -22,7 +22,8 @@
     "preview-image": "tsx scripts/build-preview-image.tsx",
     "deploy": "wrangler deploy",
     "qr": "tsx scripts/build-qr.ts",
-    "testers": "tsx scripts/testers.ts"
+    "testers": "tsx scripts/testers.ts",
+    "lab": "tsx scripts/taste-lab.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

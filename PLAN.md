@@ -116,6 +116,29 @@ The 10% limit for random swipers holds for the 400 people the tests use. On 1,20
 
 These people like cars exactly as they are tagged. Only real testers can show whether the tags are right.
 
+### In the lab
+
+`npm run lab` measures the engine on seeds the tests don't use, so a change can't pass by fitting them. It uses 400 made-up people of each kind (from `src/lib/personas.ts`, the same people the tests use) and 2,000 random swipers at each like rate. It also replays the share links in `testers.txt`, as a check only. Testers' tastes are never something to tune to.
+
+A change to the engine goes in only if the lab shows all of these:
+
+- Random swipers get a result at most 9% of the time, by 20 swipes and by 26 with the check. That leaves room under the tests' 10%.
+- No kind of person gets results more than 3 points less often.
+- On average, less clear-cut people get results more often.
+- Results still name the right group: at least 95% of the time for body-style fans, 85% for look fans.
+
+Measured 2026-12-23, before any of the looks-first changes:
+
+| Who is swiping                                                  | Result by 20 swipes | By 26, with the check |
+| --------------------------------------------------------------- | ------------------- | --------------------- |
+| Less clear-cut people (75% and 20%) and tester shapes, averaged | 31%                 | 38%                   |
+| Less clear-cut, one look                                        | 22%                 | 36%                   |
+| Shaped like tester 1: sporty, or rugged trucks and SUVs         | 24%                 | 34%                   |
+| Shaped like tester 3: full-size trucks                          | 15%                 | 21%                   |
+| Random swipers, worst of the four like rates                    | 10.1%               | 10.9%                 |
+
+Random swipers are already over the 9% target on these seeds, and over the tests' 10%. Replayed, only the second of the three testers gets a result by 20 swipes.
+
 ## Milestones
 
 ### M1 Live, installable app
@@ -222,5 +245,5 @@ A few cars that people are unlikely to thank us for come last among equal matche
 ## For contributors
 
 - **Built with:** React 19, TypeScript, Vite, Tailwind and `vite-plugin-pwa`, hosted on Cloudflare
-- **Where things are:** deck cars in `data/cars.ts`, other models in `data/models.ts`, scoring in `src/lib/taste.ts`, and sources in `data/sources.json` and `data/model-prices.json`
-- **Before a pull request:** run `npm test`, `npm run check`, `npm run format:check` and `npm run test:e2e`
+- **Where things are:** deck cars in `data/cars.ts`, other models in `data/models.ts`, scoring in `src/lib/taste.ts`, the made-up people who test it in `src/lib/personas.ts`, and sources in `data/sources.json` and `data/model-prices.json`
+- **Before a pull request:** run `npm test`, `npm run check`, `npm run format:check` and `npm run test:e2e`. For a change to the engine, also run `npm run lab` before and after, and put both tables in the pull request

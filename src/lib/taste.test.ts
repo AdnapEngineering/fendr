@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { cars } from '../../data/cars';
 import { BODY_STYLES, FUELS, SIZES, TRAITS, type BodyStyle, type Trait } from './catalog';
+import {
+  chanceOf,
+  LESS_CLEAR,
+  PERSONAS,
+  stylesOf,
+  traitOf,
+  type Persona,
+  type Rates,
+} from './personas';
 import { priceBand } from './price-band.ts';
 import { randomFrom } from './random';
 import { simulate } from './simulate';
@@ -11,7 +20,6 @@ import {
   favorites,
   guesses,
   sameGroup,
-  type Group,
   LAST_RESULT,
   leadingStyles,
   looks,
@@ -28,14 +36,7 @@ const decks = Array.from({ length: DECKS }, (_, i) => i);
 const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /** A person who likes 90% of cars in one to three styles, and 10% of the rest. */
-function fan(deck: number) {
-  const random = randomFrom(deck * 13 + 1);
-  const loves = BODY_STYLES.map(body => ({ body, order: random() }))
-    .sort((a, b) => a.order - b.order)
-    .slice(0, 1 + (deck % 3))
-    .map(({ body }) => body);
-  return { loves, chance: (car: TasteCar) => (loves.includes(car.body) ? 0.9 : 0.1) };
-}
+const fan = (deck: number) => ({ loves: stylesOf(deck), chance: chanceOf(PERSONAS.styles, deck) });
 const share = (answers: Answer[], loves: BodyStyle[]) =>
   average(answers.map(({ car }) => Number(loves.includes(car.body))));
 
@@ -72,10 +73,10 @@ describe('a person with a taste', () => {
 
   it('who likes any SUV nearly always gets results, naming an SUV', () => {
     const suv = (body: BodyStyle) => body.endsWith('-suv');
-    const tops = decks.map(deck => {
-      const chance = (car: TasteCar) => (suv(car.body) ? 0.9 : 0.1);
-      return favorites(simulate(cars, deck * 977 + 3, LAST_RESULT, chance))[0];
-    });
+    const tops = decks.map(
+      deck =>
+        favorites(simulate(cars, deck * 977 + 3, LAST_RESULT, chanceOf(PERSONAS.anySuv, deck)))[0]
+    );
     const named = tops.filter(top => top?.kind === 'body' && suv(top.value));
     expect(named.length / DECKS).toBeGreaterThanOrEqual(0.9);
   });
@@ -172,28 +173,24 @@ describe('checking what stood out', () => {
 describe('a person whose taste crosses body styles', () => {
   const has = (car: TasteCar, trait: Trait) => car.traits.includes(trait);
   /** Thirty swipes each. The first twenty are the same as a run that stops at twenty. */
-  const play = (likes: (deck: number) => (car: TasteCar) => boolean) =>
-    decks.map(deck => simulate(cars, deck * 977 + 3, 30, car => (likes(deck)(car) ? 0.9 : 0.1)));
+  const play = (persona: Persona) =>
+    decks.map(deck => simulate(cars, deck * 977 + 3, 30, chanceOf(persona, deck)));
   /** The share of people with a result by this swipe. */
   const found = (people: Answer[][], by: number) =>
     people.filter(answers => favorites(answers.slice(0, by)).length).length / people.length;
   /** Of those with a result at 30 swipes, the share whose top group is one they like. */
-  const right = (people: Answer[][], loves: (deck: number) => Group[]) => {
+  const right = (people: Answer[][], { groups }: Persona) => {
     const named = people.map((answers, deck) => ({ top: favorites(answers)[0], deck }));
     const some = named.filter(({ top }) => top);
     return (
-      some.filter(({ top, deck }) => loves(deck).some(g => sameGroup(g, top!))).length / some.length
+      some.filter(({ top, deck }) => groups(deck).some(g => sameGroup(g, top!))).length /
+      some.length
     );
   };
 
-  const traitOf = (deck: number): Trait => TRAITS[deck % TRAITS.length]!;
-  const otherTraitOf = (deck: number): Trait => TRAITS[(deck * 5 + 2) % TRAITS.length]!;
-  // Price 4 is left out: only a few best sellers in the deck have it.
-  const priceOf = (deck: number) => (1 + (deck % 3)) as 1 | 2 | 3;
-
-  const traitFans = play(deck => car => has(car, traitOf(deck)));
-  const twoTraitFans = play(deck => car => has(car, traitOf(deck)) || has(car, otherTraitOf(deck)));
-  const priceFans = play(deck => car => car.price === priceOf(deck));
+  const traitFans = play(PERSONAS.oneLook);
+  const twoTraitFans = play(PERSONAS.twoLooks);
+  const priceFans = play(PERSONAS.onePrice);
 
   it('has a taste the deck can show: every trait is on cars of at least five body styles', () => {
     for (const trait of TRAITS) {
@@ -245,14 +242,9 @@ describe('a person whose taste crosses body styles', () => {
   });
 
   it('is told the trait or price they like, not only a body style that goes with it', () => {
-    const trait = (value: Trait): Group => ({ kind: 'trait', value });
-    expect(right(traitFans, deck => [trait(traitOf(deck))])).toBeGreaterThanOrEqual(0.85);
-    expect(
-      right(twoTraitFans, deck => [trait(traitOf(deck)), trait(otherTraitOf(deck))])
-    ).toBeGreaterThanOrEqual(0.85);
-    expect(
-      right(priceFans, deck => [{ kind: 'price', value: priceOf(deck) }])
-    ).toBeGreaterThanOrEqual(0.85);
+    expect(right(traitFans, PERSONAS.oneLook)).toBeGreaterThanOrEqual(0.85);
+    expect(right(twoTraitFans, PERSONAS.twoLooks)).toBeGreaterThanOrEqual(0.85);
+    expect(right(priceFans, PERSONAS.onePrice)).toBeGreaterThanOrEqual(0.85);
   });
 
   it('gets suggestions with the trait they like, from any body style', () => {
@@ -276,47 +268,38 @@ describe('a person whose taste crosses body styles', () => {
  * out, by 26: 0.46, 0.41, and 0.35, 0.67 and 0.24. The limits keep what they have.
  */
 describe('a person whose taste is less clear-cut, as real testers were', () => {
-  const has = (car: TasteCar, trait: Trait) => car.traits.includes(trait);
   /** With the check. The first 20 swipes are the same as a run that stops at 20. */
-  const play = (chance: (deck: number) => (car: TasteCar) => number) =>
-    decks.map(deck => simulate(cars, deck * 977 + 3, LAST_RESULT + CHECK_CARDS, chance(deck)));
+  const play = (persona: Persona, rates?: Rates) =>
+    decks.map(deck =>
+      simulate(cars, deck * 977 + 3, LAST_RESULT + CHECK_CARDS, chanceOf(persona, deck, rates))
+    );
   const found = (people: Answer[][], by = LAST_RESULT) =>
     people.filter(answers => favorites(answers.slice(0, by)).length).length / people.length;
   const checked = (people: Answer[][]) => found(people, LAST_RESULT + CHECK_CARDS);
 
   it('who likes one to three styles gets results by 20 swipes at least 40% of the time', () => {
-    const people = play(deck => car => (fan(deck).loves.includes(car.body) ? 0.75 : 0.2));
+    const people = play(PERSONAS.styles, LESS_CLEAR);
     expect(found(people)).toBeGreaterThanOrEqual(0.4);
     expect(checked(people)).toBeGreaterThanOrEqual(0.45);
   }, 30_000);
 
   it('who likes SUVs and any two other styles gets results by 20 swipes at least 38% of the time', () => {
     // Every pair of the other styles in turn, so that this holds for no pair in particular.
-    const others = BODY_STYLES.filter(body => !body.endsWith('-suv'));
-    const pairs = others.flatMap((one, i) => others.slice(i + 1).map(two => [one, two]));
-    const likes = (deck: number, { body }: TasteCar) =>
-      body.endsWith('-suv') || pairs[deck % pairs.length]!.includes(body);
-    const people = play(deck => car => (likes(deck, car) ? 0.75 : 0.2));
+    const people = play(PERSONAS.suvsAndTwo, LESS_CLEAR);
     expect(found(people)).toBeGreaterThanOrEqual(0.38);
     expect(checked(people)).toBeGreaterThanOrEqual(0.4);
   }, 30_000);
 
   it('who likes one trait gets results by 20 swipes at least 25% of the time', () => {
-    const people = play(deck => car => (has(car, TRAITS[deck % TRAITS.length]!) ? 0.75 : 0.2));
+    const people = play(PERSONAS.oneLook, LESS_CLEAR);
     expect(found(people)).toBeGreaterThanOrEqual(0.25);
     expect(checked(people)).toBeGreaterThanOrEqual(0.4);
   }, 30_000);
 
   it('with the taste of one of the first three testers, gets results as often as before', () => {
-    const truckOrSuv = (car: TasteCar) => car.body === 'truck' || car.body.endsWith('-suv');
-    // Sporty cars, and rugged trucks and SUVs.
-    const first = play(
-      () => car => (has(car, 'sporty') || (has(car, 'rugged') && truckOrSuv(car)) ? 0.85 : 0.2)
-    );
-    // SUVs of any kind, and nothing else.
-    const second = play(() => car => (car.body.endsWith('-suv') ? 0.6 : 0.05));
-    // Full-size trucks.
-    const third = play(() => car => (car.body === 'truck' && car.size === 'large' ? 0.95 : 0.2));
+    const first = play(PERSONAS.tester1);
+    const second = play(PERSONAS.tester2);
+    const third = play(PERSONAS.tester3);
     expect(found(first)).toBeGreaterThanOrEqual(0.25);
     expect(found(second)).toBeGreaterThanOrEqual(0.6);
     expect(found(third)).toBeGreaterThanOrEqual(0.15);
