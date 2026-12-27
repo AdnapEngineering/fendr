@@ -84,7 +84,7 @@ const written: Omit<Model, 'price'>[] = [
   { id: 'chevrolet-blazer', make: 'Chevrolet', model: 'Blazer', lastYear: null, body: 'large-suv', size: 'midsize', seats: 5, fuels: ['gas'], startsAt: 36295, traits: ['sporty','sleek'] },
   { id: 'chevrolet-blazer-ev', make: 'Chevrolet', model: 'Blazer EV', lastYear: null, body: 'large-suv', size: 'midsize', seats: 5, fuels: ['electric'], startsAt: 47395, traits: ['sporty','futuristic','sleek'] },
   { id: 'chevrolet-bolt-euv', make: 'Chevrolet', model: 'Bolt EUV', lastYear: 2023, body: 'compact-suv', size: 'small', seats: 5, fuels: ['electric'], startsAt: 28795, traits: ['futuristic'] },
-  { id: 'chevrolet-camaro-convertible', make: 'Chevrolet', model: 'Camaro Convertible', lastYear: 2024, body: 'convertible', size: 'midsize', seats: 4, fuels: ['gas'], startsAt: 38495, traits: ['sporty','retro'] },
+  { id: 'chevrolet-camaro-convertible', make: 'Chevrolet', model: 'Camaro Convertible', lastYear: 2024, body: 'convertible', size: 'midsize', seats: 4, fuels: ['gas'], startsAt: 38495, traits: ['sporty'] },
   { id: 'chevrolet-cruze', make: 'Chevrolet', model: 'Cruze', lastYear: 2019, body: 'sedan', size: 'small', seats: 5, fuels: ['gas','diesel'], startsAt: 18870, traits: ['understated'] },
   { id: 'chevrolet-impala', make: 'Chevrolet', model: 'Impala', lastYear: 2020, body: 'sedan', size: 'large', seats: 5, fuels: ['gas'], startsAt: 28895, traits: ['understated'] },
   { id: 'chevrolet-malibu', make: 'Chevrolet', model: 'Malibu', lastYear: 2025, body: 'sedan', size: 'midsize', seats: 5, fuels: ['gas','hybrid'], startsAt: 26995, traits: ['understated'] },
