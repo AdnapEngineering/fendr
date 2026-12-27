@@ -3,7 +3,7 @@ import { cars } from '../../data/cars';
 import modelPrices from '../../data/model-prices.json';
 import { models } from '../../data/models';
 import nhtsa from '../../data/nhtsa.json';
-import { BODY_STYLES, modelSchema, TRAITS } from './catalog';
+import { BODY_STYLES, modelSchema, TRAITS, type Trait } from './catalog';
 import { moreThatFit, results, type Answer } from './taste';
 
 type Entry = { from: number; to: number; models?: string[]; leftOut?: string };
@@ -90,10 +90,23 @@ describe('traits', () => {
     expect(traits(a)).toEqual(traits(b));
   });
 
-  it('each say something: none is on more than 40% of the deck', () => {
+  // A look on few cars rarely comes up in 20 swipes, and one on most of them says little.
+  it('each say something: every look is on 15% to 35% of the deck', () => {
     for (const trait of TRAITS) {
       const share = cars.filter(car => car.traits.includes(trait)).length / cars.length;
-      expect(share, trait).toBeLessThanOrEqual(0.4);
+      expect(share, trait).toBeGreaterThanOrEqual(0.15);
+      expect(share, trait).toBeLessThanOrEqual(0.35);
+    }
+  });
+
+  it('can be told apart: no two looks share more than 60% of the cars with the rarer one', () => {
+    const having = (trait: Trait) => cars.filter(car => car.traits.includes(trait));
+    for (const [i, one] of TRAITS.entries()) {
+      for (const two of TRAITS.slice(i + 1)) {
+        const both = having(one).filter(car => car.traits.includes(two)).length;
+        const fewer = Math.min(having(one).length, having(two).length);
+        expect(both / fewer, `${one} and ${two}`).toBeLessThanOrEqual(0.6);
+      }
     }
   });
 });

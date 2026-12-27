@@ -77,10 +77,6 @@ export const PERSONALITIES: Record<Trait, { name: string; line: string }> = {
     name: 'The Lounger',
     line: 'Good seats, a quiet cabin and no hurry.',
   },
-  practical: {
-    name: 'The Planner',
-    line: 'Room for everyone and everything, and a place for every cup.',
-  },
   retro: {
     name: 'The Nostalgic',
     line: 'They don’t make them like that anymore, except when they do.',

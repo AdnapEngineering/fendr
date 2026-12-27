@@ -70,7 +70,7 @@ describe('nextCards', () => {
   });
 
   it('checks what stood out with half its cards in it and half not', () => {
-    const traits = ['sporty', 'rugged', 'practical', 'luxurious', 'sleek'] as const;
+    const traits = ['sporty', 'rugged', 'boxy', 'luxurious', 'sleek'] as const;
     const insides = seeds.flatMap((seed, i) => {
       const trait = traits[i % traits.length]!;
       const answers = simulate(cars, seed, LAST_RESULT + CHECK_CARDS, car =>
